@@ -396,6 +396,10 @@ what's pending.
   files, QM C2→C1, SRI, MRM, NM both ways (500 B), abort (receiver gives up, no file). Repo checks: fw 318, proto all
   scenarios + 116 usb, phy_config all OK. Santiago: keep both branches local for now (no push). Manual test lines
   for C1/C2 given in the chat (config.json per role, receiver first, NM Ctrl+C on both).
+- **Config per mode (`modes` 3ba5b26, both Pis):** `configs/qm|sri|mrm|nm.json` in git (stick /mnt/usb, ch 74,
+  250 kbps, PA min, address **TeamC** instead of pyrf24's example 1Node); `main.py --mode X --role tx|rx [--usb P]`;
+  merge = mode file < config.json (per box) < flags. Pis: old config.json → config.json.bak, new box file = usual
+  role (C1 `tx`, C2 `rx`). 52 tests; SRI on the radios OK. Manual test: C2's stick (USB DISK) is `/dev/sda`.
 - **Start next session with:** write access to the GitHub repo (or a fork) → push `sp4-bench` + `modes`; distance
   tests (T4/T5); MRM hopping in Python; NM GO/STOP on the button; bz2/lzma codec byte (team call).
 
