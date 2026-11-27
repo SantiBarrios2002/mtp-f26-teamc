@@ -392,6 +392,10 @@ what's pending.
   **GitHub push refused** (SantiBarrios2002 has no write access to ddries/mtp_transciever): the branches live on
   the Pis only. Note: NMP-1 (ch 79, 1 Mbps) replaces our `radio/NM_SPEC.md` (ch 77, 250 kbps) in practice; NMP-1's
   "20 dBm" is only legal with hopping, so NM runs at PA min.
+- **Full clean run (18:2x): 19/19 PASS** — clean state + 50 unit tests on laptop/C1/C2; QM C1→C2 all 8 compression
+  files, QM C2→C1, SRI, MRM, NM both ways (500 B), abort (receiver gives up, no file). Repo checks: fw 318, proto all
+  scenarios + 116 usb, phy_config all OK. Santiago: keep both branches local for now (no push). Manual test lines
+  for C1/C2 given in the chat (config.json per role, receiver first, NM Ctrl+C on both).
 - **Start next session with:** write access to the GitHub repo (or a fork) → push `sp4-bench` + `modes`; distance
   tests (T4/T5); MRM hopping in Python; NM GO/STOP on the button; bz2/lzma codec byte (team call).
 
