@@ -383,7 +383,17 @@ what's pending.
   raw only with compression off), sender deadline 30 s (was ~1.7 s), receiver lingers 0.5 s to ACK a resent last
   packet, fsync before rename, boolean `compression`. Real radios: rerun of the 8 cases OK; sender killed 5 s into
   the 1 MB file → C2 gave up 35 s later, no file left. Laptop copy of `mtp_transciever/` lacks 61102bf + dd7e990.
-- **Start next session with:** distance tests (T4/T5); bz2/lzma codec byte (team call); push `sp4-bench` to GitHub?
+- **Per-mode structure → branch `modes` (09220d0, on both Pis, checked out there):** `main.py --mode qm|sri|mrm|nm`
+  (or `"mode"` in config.json); `mtp/` = hardware.py (CE 22, CSN spidev0.0, SPI 4 MHz), usb.py, codec.py, p2p.py
+  (was radio.py, + run()), modes/qm|sri|mrm.py (profile each: TEAM_250K ch 74, 250 kbps, PA min; MRM = 10 mW
+  fixed-channel fallback, no hopping yet), modes/nm/ = Sofia's NMP-1 (sofiavaleero/MTP-Protocol-NM c77ce69:
+  ch 79, 1 Mbps, no auto-ACK; only package imports + optional --spi-hz changed). 50 tests. Real radios: QM 35 kB
+  0.95 s, NM 500 B source C1 → relay C2, both output.txt MD5-identical at STOP.
+  **GitHub push refused** (SantiBarrios2002 has no write access to ddries/mtp_transciever): the branches live on
+  the Pis only. Note: NMP-1 (ch 79, 1 Mbps) replaces our `radio/NM_SPEC.md` (ch 77, 250 kbps) in practice; NMP-1's
+  "20 dBm" is only legal with hopping, so NM runs at PA min.
+- **Start next session with:** write access to the GitHub repo (or a fork) → push `sp4-bench` + `modes`; distance
+  tests (T4/T5); MRM hopping in Python; NM GO/STOP on the button; bz2/lzma codec byte (team call).
 
 ### 2026-11-27 — cloned the teammate's transceiver repo
 - Santiago: clone https://github.com/ddries/mtp_transciever and git-ignore it, the team will work on it. Cloned to
