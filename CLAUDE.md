@@ -348,6 +348,17 @@ pattern had put gate/LED nets at 1 mm). ET reviews 5 points in DESIGN_NOTES, the
 Newest first. One entry per session: what was done, what was decided (and by whom),
 what's pending.
 
+### 2026-11-27 (later) — Pis checked; mtp_transciever `sp4-bench` on both; no SP4 answering yet
+- Both Pis up on the `teamc-pi` hotspot (C1 172.22.240.69, C2 172.22.240.209; `.local` resolves only via
+  Windows), `throttled=0x0`, SPI on. Their clones were at b2bedd3 with pyrf24 0.6.0 in `~/mtp_transciever/.venv`.
+- The local `sp4-bench` branch (893c548: PA min, 250 kbps, SPI 4 MHz, ch ≤ 83, sync) pushed over SSH into the Pis'
+  clones (not to GitHub) and checked out; 6/6 unit tests pass on both. Pi configs untouched (C1 rx → home dir,
+  C2 tx → `/mnt/usb`, empty).
+- **No radio on either Pi:** pyrf24 `begin()` False, raw SPI reads all 0x00, IRQ (GPIO 24) low → breakout not
+  wired or not powered. Wiring table in `mtp_transciever/README.md` (CE GPIO 22, CSN CE0, IRQ GPIO 24).
+- **Start next session with:** breakout wired + 3.3 V → `/tmp/probe.py`-style `begin()` check, then RX on C1
+  first, TX on C2 with a file in its `usb_device`. Push `sp4-bench` to GitHub? (Santiago).
+
 ### 2026-11-27 — cloned the teammate's transceiver repo
 - Santiago: clone https://github.com/ddries/mtp_transciever and git-ignore it, the team will work on it. Cloned to
   `mtp_transciever/` (master @ 7c751e4, also has `lossless-compression`); `.gitignore` entry added.
