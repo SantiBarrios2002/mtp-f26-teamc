@@ -356,8 +356,13 @@ what's pending.
   C2 tx → `/mnt/usb`, empty).
 - **No radio on either Pi:** pyrf24 `begin()` False, raw SPI reads all 0x00, IRQ (GPIO 24) low → breakout not
   wired or not powered. Wiring table in `mtp_transciever/README.md` (CE GPIO 22, CSN CE0, IRQ GPIO 24).
-- **Start next session with:** breakout wired + 3.3 V → `/tmp/probe.py`-style `begin()` check, then RX on C1
-  first, TX on C2 with a file in its `usb_device`. Push `sp4-bench` to GitHub? (Santiago).
+- Later: breakout wired to **C1** (VCC from the Pi's 3V3 pin, fine at PA min, `throttled=0x0`). SPI OK but CE dead:
+  Pi pin 15 read high with any pull; with the jumper off it followed the pulls → **CE–CSN short on the breakout**
+  (J1 pins 3–4 beeped; CSN idles high, so CE followed it). Santiago cleared it. Now: CE test 15 retries/packet
+  (no RX), RPD sees the WiFi (ch 12 20 %, ch 40 8 %, ch 76 0.04 %). Lesson: beep every adjacent J1 pair after
+  soldering; a pin that reads high with a pull-down = external drive, check before driving it.
+- **Start next session with:** wire C2's breakout (beep J1 neighbours first), then RX on C1 + TX on C2 with a file in
+  its `usb_device`. Push `sp4-bench` to GitHub? (Santiago).
 
 ### 2026-11-27 — cloned the teammate's transceiver repo
 - Santiago: clone https://github.com/ddries/mtp_transciever and git-ignore it, the team will work on it. Cloned to
