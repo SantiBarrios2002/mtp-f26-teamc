@@ -361,8 +361,10 @@ what's pending.
   (J1 pins 3–4 beeped; CSN idles high, so CE followed it). Santiago cleared it. Now: CE test 15 retries/packet
   (no RX), RPD sees the WiFi (ch 12 20 %, ch 40 8 %, ch 76 0.04 %). Lesson: beep every adjacent J1 pair after
   soldering; a pin that reads high with a pull-down = external drive, check before driving it.
-- **Start next session with:** wire C2's breakout (beep J1 neighbours first), then RX on C1 + TX on C2 with a file in
-  its `usb_device`. Push `sp4-bench` to GitHub? (Santiago).
+- C2's breakout wired: SPI, CE and RPD OK first time. **First box-to-box transfer (17:18):** C2 → C1, `main.py` from
+  a `/tmp/run` copy (Pi configs untouched), ch 76, PA min, 250 kbps, on the same desk: GPL-3 text 35 149 B → zlib
+  12 118 B, 433 packets in 0.91 s (≈ 107 kbps payload = the model), MD5 identical.
+- **Start next session with:** distance tests (T4/T5) and a stick on `/mnt/usb`; push `sp4-bench` to GitHub? (Santiago).
 
 ### 2026-11-27 — cloned the teammate's transceiver repo
 - Santiago: clone https://github.com/ddries/mtp_transciever and git-ignore it, the team will work on it. Cloned to
