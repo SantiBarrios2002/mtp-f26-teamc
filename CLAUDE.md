@@ -400,6 +400,10 @@ what's pending.
   250 kbps, PA min, address **TeamC** instead of pyrf24's example 1Node); `main.py --mode X --role tx|rx [--usb P]`;
   merge = mode file < config.json (per box) < flags. Pis: old config.json → config.json.bak, new box file = usual
   role (C1 `tx`, C2 `rx`). 52 tests; SRI on the radios OK. Manual test: C2's stick (USB DISK) is `/dev/sda`.
+- **NM safe save (`modes` 436df55, both Pis):** Sofia's STOP wrote output.txt with write_bytes, no flush → now
+  `mtp.codec.save_payload` (temp, fsync, rename) + os.sync; failed write keeps the old file. 53 tests; NM on the real
+  sticks (`--mode nm --usb /mnt/usb/nm`): C1 + C2 output.txt fresh, MD5 = nm.txt, no `.mtp-*` left. Old manual-run
+  outputs kept as `/mnt/usb/nm/output_prev.bak` on both sticks.
 - **Start next session with:** write access to the GitHub repo (or a fork) → push `sp4-bench` + `modes`; distance
   tests (T4/T5); MRM hopping in Python; NM GO/STOP on the button; bz2/lzma codec byte (team call).
 
