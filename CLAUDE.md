@@ -369,6 +369,9 @@ what's pending.
   same 0.91 s, MD5 identical. Found first: `usb.py` would have sent `desktop.ini` (it only skipped dotfiles) → fixed on
   `sp4-bench` 61102bf (skip `~*`, desktop.ini, Thumbs.db; largest `.txt`), 10 tests, on both Pis. The laptop copy of
   `mtp_transciever/` still lacks 61102bf (pull it from a Pi).
+- **C1 → radio → C2 → stick (17:25):** Santiago's 3.7 GB stick has FAT on the whole device (no partition table:
+  mount `/dev/sda`, not `sda1`) and a dirty flag (last used on a Mac; harmless). RX into `/mnt/usb/radio_test/` so the
+  stick's own `output.txt` stayed (MD5 unchanged): 433 packets in 0.95 s, saved + synced 2 s later, MD5 identical.
 - **Start next session with:** distance tests (T4/T5); push `sp4-bench` to GitHub? (Santiago).
 
 ### 2026-11-27 — cloned the teammate's transceiver repo
