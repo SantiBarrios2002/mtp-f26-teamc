@@ -404,6 +404,13 @@ what's pending.
   `mtp.codec.save_payload` (temp, fsync, rename) + os.sync; failed write keeps the old file. 53 tests; NM on the real
   sticks (`--mode nm --usb /mnt/usb/nm`): C1 + C2 output.txt fresh, MD5 = nm.txt, no `.mtp-*` left. Old manual-run
   outputs kept as `/mnt/usb/nm/output_prev.bak` on both sticks.
+- Santiago: don't change Sofia's NM code further for now (the safe save 436df55, imports and --spi-hz stay unless
+  he says otherwise). **Serial + sticks for competition day (`modes` 7113faa):** C2's serial console checked
+  (ttyAMA0, 115200, getty active); CP2102 wiring in the transceiver README + PI_ACCESS.md (GND pin 9).
+  `tools/teamc-stick mount|umount|status` (finds sda1 or whole-disk sda, vfat/exfat/ntfs, owned by the caller;
+  tested on both stick layouts). `tools/install-stick.sh` = /usr/local/sbin copy + NOPASSWD sudoers rule: **installed
+  on C2 only** (the C1 install was blocked by the auto-mode classifier as a sudoers change; Santiago decides). Undo on
+  C2: `sudo rm /usr/local/sbin/teamc-stick /etc/sudoers.d/teamc-stick`.
 - **Start next session with:** write access to the GitHub repo (or a fork) → push `sp4-bench` + `modes`; distance
   tests (T4/T5); MRM hopping in Python; NM GO/STOP on the button; bz2/lzma codec byte (team call).
 

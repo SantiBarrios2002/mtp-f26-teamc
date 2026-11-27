@@ -135,9 +135,12 @@ The Pi is somewhere it knows no network and you cannot log in. Options, quickest
    `sudo nmtui`.
 3. **USB-Ethernet adapter** in the USB-A port, cable to the router: the Pi gets an address by DHCP; find it as in
    step 2, SSH in, add the WiFi.
-4. **Serial console:** a 3.3 V USB-serial adapter on header pins 8 (Pi TX), 10 (Pi RX), 6 (GND), 115200 baud
-   (with the carrier HAT on: its 3-pin UART header J13). Ready on both Pis since 22-Oct: `enable_uart=1`,
-   `/dev/serial0 → ttyAMA0` with a login prompt. Cross the wires: adapter RX to pin 8, adapter TX to pin 10.
+4. **Serial console:** a 3.3 V USB-serial adapter (the team's CP2102) on header pins 8 (Pi TX), 10 (Pi RX) and
+   a GND pin, 115200 baud (with the carrier HAT on: its 3-pin UART header J13). Ready on both Pis since 22-Oct:
+   `enable_uart=1`, `/dev/serial0 → ttyAMA0` with a login prompt (checked again 27-Nov on C2). Cross the wires:
+   adapter RX to pin 8, adapter TX to pin 10; GND on pin 9 when the SP4 breakout already uses pin 6; leave the
+   adapter's 3V3/5V pin unconnected. Windows: "Silicon Labs CP210x (COMn)" in Device Manager, PuTTY Serial,
+   115200 8N1, no flow control; press Enter for the login prompt.
 5. **Re-flash the card** with Raspberry Pi Imager (hostname, user, password, WiFi, Pi Connect token as before).
    This erases the Pi: redo Pi setup step 1 afterwards. C1 needed this once on 22-Oct: the first WiFi entry in
    Imager never joined.
