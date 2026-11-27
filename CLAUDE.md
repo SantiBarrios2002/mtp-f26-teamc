@@ -110,9 +110,12 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   2.5 via DSN/SES; needs a portable Java 25 + the jar, not in the repo), finish_carrier.py, silk_carrier.py,
   fab_carrier.py, render_board.py + fetch_3d.py** (stock 3D models into the ignored `hw/.3dmodels/`), build_bom.py).
   The `.kicad_sch` files are generated: edit `hw/teamc-carrier/sheets/*.py`, then `python3 hw/scripts/build_carrier.py`.
-- **`mtp_transciever/` (27-Nov, git-ignored): a teammate's separate, cleaner code repo**, cloned here to work on
-  (https://github.com/ddries/mtp_transciever, branch `master`; Python: `main.py`, `radio.py`, `codec.py` (zlib), `usb.py`,
-  `config.py`, `tests/`). It has its own git history: commit and push inside that folder, never from this repo.
+- **`mtp_transciever/` (27-Nov, git-ignored): Adrián's (ddries) transceiver repo = the team's Python code**, cloned here
+  (https://github.com/ddries/mtp_transciever). **Our work is on branch `modes`** (pushed 27-Nov; Santiago has write
+  access; `master` untouched): `main.py --mode qm|sri|mrm|nm [--role tx|rx] [--usb P] [--out NAME]`, `configs/<mode>.json`,
+  `mtp/` (hardware, usb, codec, p2p, modes/qm|sri|mrm, modes/nm = Sofia's NMP-1), `tools/teamc-stick`, 59 tests
+  (`python -m unittest discover -s tests -t .`). Both Pis run `modes` tracking `origin/modes`; each box's
+  `config.json` = its usual role (C1 tx, C2 rx). Own git history: commit and push inside that folder, never from this repo.
 - `.env.example` (22-Oct) — per-box access to the Pis (hostname, user, password, IP); copy to `.env` (git-ignored,
   Santiago's has the passwords). WiFi and the Raspberry Pi Connect token are set in Raspberry Pi Imager. How
   teammates connect, other WiFi, no network: `PI_ACCESS.md`. WiFi + Connect off before QM.
@@ -389,8 +392,7 @@ what's pending.
   fixed-channel fallback, no hopping yet), modes/nm/ = Sofia's NMP-1 (sofiavaleero/MTP-Protocol-NM c77ce69:
   ch 79, 1 Mbps, no auto-ACK; only package imports + optional --spi-hz changed). 50 tests. Real radios: QM 35 kB
   0.95 s, NM 500 B source C1 → relay C2, both output.txt MD5-identical at STOP.
-  **GitHub push refused** (SantiBarrios2002 has no write access to ddries/mtp_transciever): the branches live on
-  the Pis only. Note: NMP-1 (ch 79, 1 Mbps) replaces our `radio/NM_SPEC.md` (ch 77, 250 kbps) in practice; NMP-1's
+  (GitHub push was refused at first; it worked later the same day.) Note: NMP-1 (ch 79, 1 Mbps) replaces our `radio/NM_SPEC.md` (ch 77, 250 kbps) in practice; NMP-1's
   "20 dBm" is only legal with hopping, so NM runs at PA min.
 - **Full clean run (18:2x): 19/19 PASS** — clean state + 50 unit tests on laptop/C1/C2; QM C1→C2 all 8 compression
   files, QM C2→C1, SRI, MRM, NM both ways (500 B), abort (receiver gives up, no file). Repo checks: fw 318, proto all
@@ -417,7 +419,16 @@ what's pending.
   mode and unmounts after (also on failure/Ctrl+C; `--keep-mounted`, `--no-mount`); `--out NAME` names the received
   file (test_qm.txt …). 59 tests; QM check on the radios with auto mount + --out OK, both sticks left unmounted.
   Next: Santiago tests all modes with C2 on the CP2102 serial console, off the hotspot.
-- **Start next session with:** write access to the GitHub repo (or a fork) → push `sp4-bench` + `modes`; distance
+- **SRI → 2 Mbps** (Santiago; `modes` d89792a; chip readback of 250k/1M/2M OK on C1; ~12 dB less sensitivity than
+  250 kbps, margin at 70 m ~+15 dB estimated: check at distance). C2 tested over the CP2102 serial console with WiFi
+  off (Santiago drives PuTTY himself, COM4), then WiFi back on.
+- **Close:** branch `modes` pushed to GitHub `ddries/mtp_transciever` (write access now works; PR link
+  .../pull/new/modes). Both Pis cleaned: `modes` @ d89792a tracking origin, `master` = origin, local `sp4-bench` deleted
+  (contained in `modes`), test files in /tmp and old config.json.bak/.old removed, sticks unmounted, 59 tests each.
+  `teamc-stick` sudoers rule still on C2 only. Laptop copy `mtp_transciever/` still on the old `sp4-bench`:
+  `git -C mtp_transciever fetch origin && git -C mtp_transciever switch -c modes --track origin/modes`.
+- **Start next session with:** distance tests (T4/T5, SRI at 2 Mbps vs 250 kbps); MRM hopping in Python; NM GO/STOP
+  on the button (Sofia's code: ask first); bz2/lzma codec (team call); PR `modes` → `master` when the team agrees. → push `sp4-bench` + `modes`; distance
   tests (T4/T5); MRM hopping in Python; NM GO/STOP on the button; bz2/lzma codec byte (team call).
 
 ### 2026-11-27 — cloned the teammate's transceiver repo
