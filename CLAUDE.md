@@ -171,6 +171,15 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
 
 ## Status (keep current)
 
+- **27-Nov-26: both boxes talk over the SP4 breakouts; the team's Python transceiver runs every mode.** Breakouts on
+  C1 + C2 (C1 had a CE–CSN solder short, fixed). Code = `ddries/mtp_transciever` branch **`modes`** (d89792a; laptop
+  copy and both Pis on it): `main.py --mode qm|sri|mrm|nm`, one `configs/<mode>.json` each, box role in `config.json`
+  (C1 tx, C2 rx), stick mounted/unmounted by `main.py` via `teamc-stick` (password-free on both), `--out NAME`.
+  Profiles: QM/MRM ch 74, 250 kbps, PA min; **SRI ch 74, 2 Mbps**; NM = Sofia's NMP-1 (ch 79, 1 Mbps). Verified on
+  the radios: 19/19 clean run (8 compression files, both directions, NM both ways, abort), 1 MB in 21 s (~107 kbps at
+  250 kbps), NM relay OK; C2 runs over the CP2102 serial console with WiFi off. Not yet: distance tests, MRM hopping,
+  GO/STOP button, PR to `master`. Details: session log 27-Nov.
+
 - **24-Oct-26: carrier rev C ("simple") on `main`, ready to order and build** (`hw/teamc-carrier-simple/`, DRAFT): THT
   parts + Pololu U3V70F5 / #5388 / Adafruit #5580 modules, 18650 holder on the board, MCP1700 TO-92 radio LDO, 5×20 fuse
   + 1N5822, P4KE10A TVS per panel lead, Adafruit #4410 USB-C charger off-board. One copper layer, no vias, 4 wire
@@ -351,7 +360,7 @@ pattern had put gate/LED nets at 1 mm). ET reviews 5 points in DESIGN_NOTES, the
 Newest first. One entry per session: what was done, what was decided (and by whom),
 what's pending.
 
-### 2026-11-27 (later) — Pis checked; mtp_transciever `sp4-bench` on both; no SP4 answering yet
+### 2026-11-27 (later) — SP4 breakouts up, first radio transfers, transceiver restructured per mode (`modes`)
 - Both Pis up on the `teamc-pi` hotspot (C1 172.22.240.69, C2 172.22.240.209; `.local` resolves only via
   Windows), `throttled=0x0`, SPI on. Their clones were at b2bedd3 with pyrf24 0.6.0 in `~/mtp_transciever/.venv`.
 - The local `sp4-bench` branch (893c548: PA min, 250 kbps, SPI 4 MHz, ch ≤ 83, sync) pushed over SSH into the Pis'
@@ -425,11 +434,14 @@ what's pending.
 - **Close:** branch `modes` pushed to GitHub `ddries/mtp_transciever` (write access now works; PR link
   .../pull/new/modes). Both Pis cleaned: `modes` @ d89792a tracking origin, `master` = origin, local `sp4-bench` deleted
   (contained in `modes`), test files in /tmp and old config.json.bak/.old removed, sticks unmounted, 59 tests each.
-  `teamc-stick` sudoers rule still on C2 only. Laptop copy `mtp_transciever/` still on the old `sp4-bench`:
-  `git -C mtp_transciever fetch origin && git -C mtp_transciever switch -c modes --track origin/modes`.
-- **Start next session with:** distance tests (T4/T5, SRI at 2 Mbps vs 250 kbps); MRM hopping in Python; NM GO/STOP
-  on the button (Sofia's code: ask first); bz2/lzma codec (team call); PR `modes` → `master` when the team agrees. → push `sp4-bench` + `modes`; distance
-  tests (T4/T5); MRM hopping in Python; NM GO/STOP on the button; bz2/lzma codec byte (team call).
+  Santiago then asked for password-free sudo on both: `teamc-stick` + sudoers rule now on **C1 and C2** (checked with
+  `sudo -k; sudo -n teamc-stick status`; undo: `sudo rm /usr/local/sbin/teamc-stick /etc/sudoers.d/teamc-stick`).
+  Laptop `mtp_transciever/` switched to `modes` (tracking origin, local `sp4-bench` deleted, 59 tests); main repo
+  fast-forwarded. Both Pis shut down cleanly (`systemctl poweroff`) for unplugging.
+- Checks at the end: fw 318, proto all scenarios + 116 usb, phy_config all OK (nothing outside docs changed here).
+- **Start next session with:** boot both Pis (they rejoin `teamc-pi`), README "Competition day" in `mtp_transciever`;
+  distance tests (T4/T5, SRI at 2 Mbps vs 250 kbps); MRM hopping in Python; NM GO/STOP on the button (Sofia's code:
+  ask first); bz2/lzma codec (team call); PR `modes` → `master` when the team agrees.
 
 ### 2026-11-27 — cloned the teammate's transceiver repo
 - Santiago: clone https://github.com/ddries/mtp_transciever and git-ignore it, the team will work on it. Cloned to
