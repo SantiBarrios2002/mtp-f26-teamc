@@ -372,7 +372,18 @@ what's pending.
 - **C1 → radio → C2 → stick (17:25):** Santiago's 3.7 GB stick has FAT on the whole device (no partition table:
   mount `/dev/sda`, not `sda1`) and a dirty flag (last used on a Mac; harmless). RX into `/mnt/usb/radio_test/` so the
   stick's own `output.txt` stayed (MD5 unchanged): 433 packets in 0.95 s, saved + synced 2 s later, MD5 identical.
-- **Start next session with:** distance tests (T4/T5); push `sp4-bench` to GitHub? (Santiago).
+- **Compression test set** (`compression_test/` on both sticks, 8 cases: English, random, UTF-8+BOM+CRLF, UTF-16,
+  1 line x 22 000, 1 byte, empty, 1 MB English) C1 → C2 over the radio: all MD5-identical; 1 MB = 10 240 packets in
+  21.3 s. Pi 3 timing of compressors (C2, core 3): all compress 1 MB in <= 1.3 s; vs zlib 6 the total for 1 MB
+  English drops 21.7 → 11.1 s (bz2 9) / 9.2 s (lzma 6); 145 KB of non-repeating English 3.4 → 2.7 s (bz2).
+  zlib 9 = zlib 6. Multi-codec not done (needs a header change: team decision).
+- Reviewer subagent on the compression path: zlib path never saved a wrong file; found 4 transfer bugs →
+  **`sp4-bench` dd7e990** (on both Pis, 17 tests, each new test fails on the old code): receiver gives up after
+  35 s without a valid packet (was: hangs forever), incompressible data as zlib stored blocks (+11 B, Adler-32;
+  raw only with compression off), sender deadline 30 s (was ~1.7 s), receiver lingers 0.5 s to ACK a resent last
+  packet, fsync before rename, boolean `compression`. Real radios: rerun of the 8 cases OK; sender killed 5 s into
+  the 1 MB file → C2 gave up 35 s later, no file left. Laptop copy of `mtp_transciever/` lacks 61102bf + dd7e990.
+- **Start next session with:** distance tests (T4/T5); bz2/lzma codec byte (team call); push `sp4-bench` to GitHub?
 
 ### 2026-11-27 — cloned the teammate's transceiver repo
 - Santiago: clone https://github.com/ddries/mtp_transciever and git-ignore it, the team will work on it. Cloned to
