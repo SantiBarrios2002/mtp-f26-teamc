@@ -110,6 +110,9 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   2.5 via DSN/SES; needs a portable Java 25 + the jar, not in the repo), finish_carrier.py, silk_carrier.py,
   fab_carrier.py, render_board.py + fetch_3d.py** (stock 3D models into the ignored `hw/.3dmodels/`), build_bom.py).
   The `.kicad_sch` files are generated: edit `hw/teamc-carrier/sheets/*.py`, then `python3 hw/scripts/build_carrier.py`.
+- **`mtp_transciever/` (27-Nov, git-ignored): a teammate's separate, cleaner code repo**, cloned here to work on
+  (https://github.com/ddries/mtp_transciever, branch `master`; Python: `main.py`, `radio.py`, `codec.py` (zlib), `usb.py`,
+  `config.py`, `tests/`). It has its own git history: commit and push inside that folder, never from this repo.
 - `.env.example` (22-Oct) — per-box access to the Pis (hostname, user, password, IP); copy to `.env` (git-ignored,
   Santiago's has the passwords). WiFi and the Raspberry Pi Connect token are set in Raspberry Pi Imager. How
   teammates connect, other WiFi, no network: `PI_ACCESS.md`. WiFi + Connect off before QM.
@@ -344,6 +347,10 @@ pattern had put gate/LED nets at 1 mm). ET reviews 5 points in DESIGN_NOTES, the
 
 Newest first. One entry per session: what was done, what was decided (and by whom),
 what's pending.
+
+### 2026-11-27 — cloned the teammate's transceiver repo
+- Santiago: clone https://github.com/ddries/mtp_transciever and git-ignore it, the team will work on it. Cloned to
+  `mtp_transciever/` (master @ 7c751e4, also has `lossless-compression`); `.gitignore` entry added.
 
 ### 2026-10-24 (later) — rev C fixes after Santiago's questions; order-ready cart
 - Breakout J2 (bench pins, pointing down) sat over TP2 (5 V): TP2 moved, "no J2 on box breakouts" in the guide;

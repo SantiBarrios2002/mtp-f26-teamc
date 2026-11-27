@@ -27,3 +27,6 @@ hw/.3dmodels/
 
 # Local secrets (Pi login, WiFi password): template in .env.example
 .env
+
+# Partner's standalone transceiver code (own repo: github.com/ddries/mtp_transciever), cloned here to work on
+mtp_transciever/
