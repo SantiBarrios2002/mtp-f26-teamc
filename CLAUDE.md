@@ -411,6 +411,12 @@ what's pending.
   tested on both stick layouts). `tools/install-stick.sh` = /usr/local/sbin copy + NOPASSWD sudoers rule: **installed
   on C2 only** (the C1 install was blocked by the auto-mode classifier as a sudoers change; Santiago decides). Undo on
   C2: `sudo rm /usr/local/sbin/teamc-stick /etc/sudoers.d/teamc-stick`.
+- **Sticks backed up and reset (19:00):** full copies, MD5-verified, in `~/mtp-usb-backup/2026-11-27/` (MARCOS 22
+  files, USB_DISK 225 files / 736 MB). MARCOS now = `test.txt` (145 kB licences, eb003ee3…), `nm/nm.txt` (500 B,
+  be5e4a09…), `CHECKSUMS.md5`; USB DISK = empty `nm/`. **`modes` adbc7a3:** main.py mounts the stick before the
+  mode and unmounts after (also on failure/Ctrl+C; `--keep-mounted`, `--no-mount`); `--out NAME` names the received
+  file (test_qm.txt …). 59 tests; QM check on the radios with auto mount + --out OK, both sticks left unmounted.
+  Next: Santiago tests all modes with C2 on the CP2102 serial console, off the hotspot.
 - **Start next session with:** write access to the GitHub repo (or a fork) → push `sp4-bench` + `modes`; distance
   tests (T4/T5); MRM hopping in Python; NM GO/STOP on the button; bz2/lzma codec byte (team call).
 
