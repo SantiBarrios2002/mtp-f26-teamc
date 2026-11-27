@@ -364,7 +364,12 @@ what's pending.
 - C2's breakout wired: SPI, CE and RPD OK first time. **First box-to-box transfer (17:18):** C2 → C1, `main.py` from
   a `/tmp/run` copy (Pi configs untouched), ch 76, PA min, 250 kbps, on the same desk: GPL-3 text 35 149 B → zlib
   12 118 B, 433 packets in 0.91 s (≈ 107 kbps payload = the model), MD5 identical.
-- **Start next session with:** distance tests (T4/T5) and a stick on `/mnt/usb`; push `sp4-bench` to GitHub? (Santiago).
+- **Stick → radio → C2 (17:23):** Marcos's stick (FAT32, Windows leftovers) on C1, mounted with
+  `sudo mount -o uid=$(id -u),gid=$(id -g),umask=022 /dev/sda1 /mnt/usb` (udisksctl is refused over SSH); C1 TX → C2 RX:
+  same 0.91 s, MD5 identical. Found first: `usb.py` would have sent `desktop.ini` (it only skipped dotfiles) → fixed on
+  `sp4-bench` 61102bf (skip `~*`, desktop.ini, Thumbs.db; largest `.txt`), 10 tests, on both Pis. The laptop copy of
+  `mtp_transciever/` still lacks 61102bf (pull it from a Pi).
+- **Start next session with:** distance tests (T4/T5); push `sp4-bench` to GitHub? (Santiago).
 
 ### 2026-11-27 — cloned the teammate's transceiver repo
 - Santiago: clone https://github.com/ddries/mtp_transciever and git-ignore it, the team will work on it. Cloned to
