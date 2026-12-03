@@ -36,6 +36,19 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
 
 ## Layout
 
+- **`archive/` (3-Dec-26, Santiago): superseded work, moved with `git mv` (history kept), see `archive/README.md`.** Carrier
+  rev A `hw/teamc-carrier/` and rev B `hw/teamc-carrier-lab/` (+ their scripts, BoMs, REVB_*/KICAD prompt), the C
+  software the team dropped for the Python transceiver: all of `proto/` except Guillem's `proto/test_encoding_text/`,
+  and `radio/fw/`. **In the bullets below, `proto/…` (other than test_encoding_text), `radio/fw/…`, `hw/teamc-carrier/`
+  and `hw/teamc-carrier-lab/` now mean `archive/…`** (e.g. `make -C archive/radio/fw test`, `make -C archive/proto test`);
+  `radio/phy_config.py` writes `archive/radio/fw/nrf24_config.h`. Rev A/B pipelines run from commit 9b4232b (before the move).
+  The top-level `README.md` is written for the report (the box, radio choices, software pointer, repo map).
+- **`tools/boardview/` (3-Dec): live localhost viewer of both boxes** — `python3 tools/boardview/boardview.py --c1
+  mtp-team-c1@<ip> --c2 mtp-team-c2@<ip>` (defaults from `.env`), http://localhost:8765. Read-only probe over SSH (GPIO at
+  200 Hz from /dev/gpiomem, panel button/switch/LEDs, power/throttle, MAX17048, nRF24 registers when idle, stick, running
+  main.py, `~/teamc-run.log`, radio scheme per mode read from the transceiver's configs + git commit). `--demo` without Pis.
+- **`hw/panel_wiring/` (3-Dec): panel harness page** (board picture, wire list, per-lead drawings, tests) = artifact
+  https://claude.ai/artifact/D1qTMQKw99B1Lm61gsWF4p (private).
 - `docs/` — course material: competition rules PDF, Session #1 and PM slides, AN5142
   (annotated PDF + course-corrected `.xls`), CNAF poster, Project Definition example, `.mpp`
   example plan.
@@ -116,6 +129,13 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   `mtp/` (hardware, usb, codec, p2p, modes/qm|sri|mrm, modes/nm = Sofia's NMP-1), `tools/teamc-stick`, 59 tests
   (`python -m unittest discover -s tests -t .`). Both Pis run `modes` tracking `origin/modes`; each box's
   `config.json` = its usual role (C1 tx, C2 rx). Own git history: commit and push inside that folder, never from this repo.
+  **3-Dec: `modes` @ 830f214** (on GitHub, both Pis): SRI back to 250 kbps (0889891; all p2p modes ch 74 / 250 kbps / PA
+  min); **`panel.py`** = offline launcher (GO/STOP GPIO 17 starts/stops `main.py --mode --role` like Ctrl+C, ON-OFF-ON
+  mode switch GPIO 23 NM / 16 MRM / centre SRI, role from config.json or `--role-switch` GPIO 27, LEDs GPIO 5 blink while
+  running / GPIO 6 on = ready-OK, fast blink = failed; pull-ups via gpiozero, system python3; log `~/teamc-run.log`;
+  `--check` = print presses only) + **systemd user service** `tools/teamc-panel.service` (`bash tools/install-panel.sh`,
+  no sudo, lingering on; installed + enabled on both Pis, ready ~25 s after boot). 65 tests (6 panel tests run on a Pi
+  with the system python3 + gpiozero mock pins).
 - `.env.example` (22-Oct) — per-box access to the Pis (hostname, user, password, IP); copy to `.env` (git-ignored,
   Santiago's has the passwords). WiFi and the Raspberry Pi Connect token are set in Raspberry Pi Imager. How
   teammates connect, other WiFi, no network: `PI_ACCESS.md`. WiFi + Connect off before QM.
@@ -157,8 +177,9 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   venvs under /tmp disappear, so recreate it when needed.
 - After changing scenarios: also extend `RX_BW_KHZ` / `NF_DB` in `build_workbook.py` (one
   entry per scenario) and add any new carrier frequency to its `REG` table.
-- Before ending a session: `make -C radio/fw test` and `make -C proto test` must pass, and
-  `python3 radio/phy_config.py` must report all checks OK.
+- Before ending a session: `make -C archive/radio/fw test` and `make -C archive/proto test` must pass (archived since
+  3-Dec, still in CI), `python3 radio/phy_config.py` must report all checks OK, and if the transceiver changed, its 65
+  tests (`python -m unittest discover -s tests -t .` in `mtp_transciever/`).
 - The Sept-18 `mtp-f26.zip` "advisory kit" in Downloads is **not** team work (assumes
   "Team X", wrong dates, pre-picked RFM69/nRF24/Black Pill). Use its analysis as input only;
   never present its choices as team decisions.
@@ -170,6 +191,15 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   the team's own Task 11 report and reproducible validation are tracked. Put PDF exports of the pages in `briefs/` too.
 
 ## Status (keep current)
+
+- **3-Dec-26: the team runs the Python transceiver only; boxes work offline via `panel.py`.** Santiago dropped our C
+  software (teamc-node, C driver) → `archive/`, with rev A/B. Both radios pass a per-wire test (C1 MISO fixed, C2 IRQ wire
+  link fitted); on the desk: QM both ways, SRI, MRM, NM byte-identical; via the panel (mock presses, real radios) SRI 1 MB
+  in 21 s + NM with STOP byte-identical; panel service autostarts (~25 s after boot). `modes` @ 830f214 on GitHub + both
+  Pis. **Open:** real GO/STOP + mode switch + LEDs once soldered (pull-ups come from panel.py); role switch not fitted
+  (role from config.json); **cells low** (C2 3.36–3.40 V under load, below the 3.4 V line: charge); **fuel gauge SOC %
+  untrusted** (RI=1 after boot, 0.1 %; VCELL is fine): beep SJ2 centre ↔ BAT on both #5580s (VIN = 3V3_PI on rev C);
+  distance tests (T4/T5); sticks out at the end of the session (1 MB stick test still to run with sticks).
 
 - **27-Nov-26: both boxes talk over the SP4 breakouts; the team's Python transceiver runs every mode.** Breakouts on
   C1 + C2 (C1 had a CE–CSN solder short, fixed). Code = `ddries/mtp_transciever` branch **`modes`** (d89792a; laptop
@@ -359,6 +389,31 @@ pattern had put gate/LED nets at 1 mm). ET reviews 5 points in DESIGN_NOTES, the
 
 Newest first. One entry per session: what was done, what was decided (and by whom),
 what's pending.
+
+### 2026-12-03 — radios fixed, all modes on air, offline panel, live viewer, repo archived for the report
+- Pis on the `teamc-pi` hotspot (C1 172.22.240.69, C2 .209). **C1 radio:** per-wire test (IRQ pull test, MISO under
+  pd/pu, blind TX → MAX_RT on IRQ) found **only MISO open** (path SP4 pad 7 → breakout J1-7 → J30-7 → **R84 33 Ω** →
+  J1-21); fixed by the team. **C2:** SPI fine, **IRQ open** (the rev C IRQ **wire link** not fitted); fixed. Both now pass.
+- Desk tests (stick, PA min): QM C1→C2 + C2→C1, SRI (2 Mbps then), MRM, NM, all MD5-identical. Santiago: **SRI back to
+  250 kbps** (`modes` 0889891). Santiago: **drop our C code, use only the tested Python**; no changes to main.py.
+- **`panel.py` + systemd user service** (830f214, pushed to `modes` with Santiago's OK; my first push was blocked by the
+  permission check): mock-pin tests on both Pis, real pins claimed without root, e2e through the panel on the real
+  radios (SRI 1 MB 21.2 s, NM + STOP) byte-identical; installed on both; **reboot test** (Santiago ran `sudo reboot`):
+  ready 25.2 / 25.8 s after boot. `systemctl reboot` needs a password (polkit); only teamc-stick is NOPASSWD.
+- **`tools/boardview/`** (subagent + me): live localhost viewer; later the radio-scheme-per-mode table (55addc9).
+  **`hw/panel_wiring/`** page (subagent, artifact D1qTMQKw99B1Lm61gsWF4p): J12/J14 pin 1 = right-hand pad in top view;
+  toggle lever ↔ mode is a suggestion (lever down = NM).
+- Mode switch in hand = DPDT ON-OFF-ON (2×3 lugs): one column, middle → J12-2 (GND), ends → J12-1 (NM) / J12-3 (MRM).
+- Fuel gauges: genuine MAX17048 (VERSION 0x0012); VCELL trusted, SOC not (restarts under load; RI=1 after every boot so
+  far, but the cell was pulled each time — no power toggle fitted yet, so SJ2 must be checked with a meter).
+  The Pi's `throttled=0x0` says nothing about the cell (the boost hides it); watch VCELL.
+- **Repo cleanup** (Santiago: archive, pointer only): subagent moved rev A/B + C software to `archive/` (436cc6d renames,
+  53936df paths/READMEs/CI); rev C pipeline rerun in scratch identical (ERC 0, DRC 0/0/0), phy_config 57 OK, fw 318,
+  proto all + 116 usb, Task 11 172/172. Stale on purpose: Guillem's guide `main.tex` (no pdflatex here), breakout
+  schematic note text. Pages not republished (their path text was updated in the sources).
+- Laptop copy `mtp_transciever/` (shared checkout) was still at d89792a during the session: `git pull` it.
+- **Start next session with:** sticks back in → 1 MB test per mode with sticks; charge both cells; SJ2 beep on both
+  #5580s; real GO/STOP/mode/LED test (viewer shows them); distance tests T4/T5.
 
 ### 2026-11-27 (later) — SP4 breakouts up, first radio transfers, transceiver restructured per mode (`modes`)
 - Both Pis up on the `teamc-pi` hotspot (C1 172.22.240.69, C2 172.22.240.209; `.local` resolves only via
