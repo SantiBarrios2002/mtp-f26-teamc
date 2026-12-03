@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team C panel wiring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a printed harness / assembly drawing for the person holding the soldering iron
+   IDEA the drawing sheet: title block, board view, wire list, one harness detail per lead, test sheet
+   PICTURE the annotated carrier render, then six inline harness details in the same wire colours
+   COLOUR white sheet, black ink; one wire colour per lead (as on the board picture); black = ground
+   TYPE Barlow Semi Condensed for titles (drawing lettering) + Barlow text + JetBrains Mono for pins and commands
+   LAYOUT title + title block across the top, warning, full-width board, table, 2-column details, 2-column tests */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#111111,#e9e9e6);--mute:light-dark(#555555,#a7a7a2);--rule:light-dark(#111111,#d8d8d3);--hair:light-dark(#d4d4d0,#34373a);--warnbg:light-dark(#fff3ef,#2a1a16);--warn:light-dark(#c2361a,#ff7a5c);
+--c10:light-dark(#e24a28,#ff7a5c);--c11:light-dark(#2070d6,#6aa8ff);--c12:light-dark(#8840ba,#c48af0);--c14:light-dark(#0e966e,#3fd0a0);--c22:light-dark(#e29600,#ffb733);--c23:light-dark(#464646,#a8a8a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(38px,6vw,52px);font-weight:700}
+h2{font-size:28px;font-weight:700;margin-bottom:14px;text-wrap:balance}
+h3{font-size:21px;font-weight:600;display:flex;gap:10px;align-items:center}
+p{margin:0 0 10px;max-width:72ch}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.88em}
+code{overflow-wrap:anywhere}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end;border-bottom:3px solid var(--rule)}
+.lede{font-size:18px;margin-top:12px}
+.tb{border:2px solid var(--rule);border-collapse:collapse;width:100%;font-size:15px}
+.tb td{border:1px solid var(--rule);padding:5px 9px;vertical-align:top}
+.tb td:first-child{color:var(--mute);width:7.5em}
+.tb b{font-size:17px}
+.warn{border:2px solid var(--warn);background:var(--warnbg);padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px}
+.warn h2{grid-column:1/-1;color:var(--warn);font-size:24px;margin:0}
+.warn p{margin:0}
+.cmd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.cmd code{background:color-mix(in srgb,var(--ink) 7%,transparent);padding:4px 8px;border-radius:3px}
+.cmd button{font:600 14px Barlow,sans-serif;min-height:36px;padding:4px 12px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
+.cmd button:focus-visible{outline:3px solid var(--c11);outline-offset:2px}
+figure{margin:0}
+.board img{display:block;width:100%;max-width:100%;height:auto;border:1px solid var(--hair);background:#fff}
+figcaption{color:var(--mute);font-size:15px;margin-top:8px;max-width:none}
+.scroll{overflow-x:auto}
+table.wl{border-collapse:collapse;width:100%;font-size:15px}
+.wl th{text-align:left;font-weight:600;border-bottom:2px solid var(--rule);padding:6px 8px;vertical-align:bottom}
+.wl td{border-bottom:1px solid var(--hair);padding:7px 8px;vertical-align:top}
+.wl td:first-child{font-weight:600;white-space:nowrap}
+.nw{white-space:nowrap}
+.sw{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:7px;flex:none}
+.leads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 30px}
+.lead{border-top:2px solid var(--rule);padding-top:12px}
+.lead svg{display:block;width:100%;min-width:500px;height:auto;margin:6px 0 4px;color:var(--ink)}
+.lead p,.lead li{font-size:15.5px}
+.lead ul{margin:4px 0 0;padding-left:20px}
+svg text{font-family:Barlow,Arial,sans-serif;font-size:13px;fill:currentColor}
+svg .s{font-size:11.5px;fill:var(--mute)}
+svg .b{font-weight:600}
+svg .k{stroke:currentColor;fill:none;stroke-width:1.6}
+svg .g{stroke:currentColor;fill:none;stroke-width:3}
+svg .box{stroke:var(--mute);fill:none;stroke-dasharray:5 4}
+table.tt{border-collapse:collapse;font-size:14.5px;margin-top:6px}
+.tt th,.tt td{border:1px solid var(--hair);padding:4px 8px;text-align:left}
+.tt th{font-weight:600}
+.tests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+.tests ol{margin:0;padding-left:22px}
+.tests li{margin-bottom:9px}
+.tests h3{margin-bottom:8px}
+footer{border-top:3px solid var(--rule);color:var(--mute);font-size:14.5px}
+footer p{max-width:none}
+@media(max-width:900px){.leads,.tests{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.head,.warn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--hair)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="gnd"><path d="M0 0V7M-9 7H9M-6 12H6M-3 17H3" stroke="currentColor" stroke-width="1.6" fill="none"/></g>
+<g id="tvs" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M0 0V14M-9 11L-6 14H6L9 17M0 27V34M-9 34H9M-6 39H6M-3 44H3"/><path d="M0 14L-7 27H7Z"/></g>
+<g id="cap" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M0 0V14M-9 14H9M-9 20H9M0 20V27M-9 27H9M-6 32H6M-3 37H3"/></g>
+</defs></svg>
+
+<header class="band head">
+  <div>
+    <h1>Panel wiring</h1>
+    <p class="lede">Six JST-XH leads run from the box wall to the carrier. The button and the toggles pull a Pi GPIO to ground. Each LED lights while its GPIO is high.</p>
+  </div>
+  <table class="tb" aria-label="Title block">
+    <tr><td>Drawing</td><td><b>Panel harness, Team C box (C1, C2)</b></td></tr>
+    <tr><td>Board</td><td>Carrier rev C ("simple"), Raspberry Pi 3 A+ on a 40-wire ribbon</td></tr>
+    <tr><td>Status</td><td>DRAFT · 3-Dec-26</td></tr>
+    <tr><td>Wires</td><td>Lead colour = signal, black = ground. ■ = pin 1 (square pad).</td></tr>
+  </table>
+</header>
+
+<section class="band" style="padding-top:22px;padding-bottom:10px">
+  <div class="warn" role="note">
+    <h2>Set the pull-ups first, or every switch reads "on"</h2>
+    <p>The team's Python transceiver (<code>main.py</code>) does not turn on the Pi's pull-ups, and at reset the Pi pulls GPIO 9–27 <b>down</b>. A switch to ground on GPIO 16, 17, 23 or 27 then reads low in both positions. Only the C node (<code>ui.c</code>) requests the pull-ups. On each Pi, add this line to <code>/boot/firmware/config.txt</code> and reboot:</p>
+    <div>
+      <div class="cmd"><code>gpio=16,17,23,27=ip,pu</code><button type="button" data-c="gpio=16,17,23,27=ip,pu">Copy</button></div>
+      <p>Until the next reboot only:</p>
+      <div class="cmd"><code>pinctrl set 16,17,23,27 ip pu</code><button type="button" data-c="pinctrl set 16,17,23,27 ip pu">Copy</button></div>
+      <p>The LEDs (GPIO 5, 6) start as inputs and only light when software drives them; nothing in <code>main.py</code> reads the button or switches or drives the LEDs yet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:18px">
+  <figure class="board">
+    <img src="board.png" width="1562" height="1335" alt="Component-side render of carrier rev C. Each panel connector is boxed in its lead colour: J12 mode (purple) top centre, J14 LEDs (green) left of centre, J10 GO/STOP (red-orange), J11 role (blue), J23 charger (grey) and J22 power (amber) along the bottom right, J30 radio (grey) top left, J1 ribbon header (black) in the middle. Rings on J1 mark pins 11, 13, 16, 29, 31 and 36.">
+    <figcaption>Pin 1 of J1 is the bottom-right pad (white dot); the odd pins run along the bottom row.</figcaption>
+  </figure>
+</section>
+
+<section class="band" style="padding-top:8px">
+  <h2>Wire list: six leads, four GPIO inputs, two LED outputs</h2>
+  <div class="scroll">
+  <table class="wl stack">
+    <thead><tr><th>Lead</th><th>Panel part</th><th>Carrier connector pins</th><th>On the carrier</th><th>J1 / Pi pin</th><th>GPIO</th><th>Reads as</th></tr></thead>
+    <tbody>
+      <tr><td><span class="sw" style="background:var(--c10)"></span>GO/STOP</td><td>E-Switch PS1024ABLK momentary button, Ø7.5 mm hole</td><td>J10 (XH 2): 1 line, 2 GND; button has no polarity</td><td>D12 TVS at the lead, R54 1 kΩ</td><td class="nw">pin 11</td><td>17</td><td>low = pressed</td></tr>
+      <tr><td><span class="sw" style="background:var(--c11)"></span>Role</td><td>E-Switch 100SP1T1B1M1QEH toggle, Ø6.5 mm; common + one throw</td><td>J11 (XH 2): 1 line, 2 GND</td><td>D13 TVS, R55 1 kΩ</td><td class="nw">pin 13</td><td>27</td><td>closed / low = TX, open / high = RX (may stay unfitted until Atenea Q8)</td></tr>
+      <tr><td><span class="sw" style="background:var(--c12)"></span>Mode</td><td>E-Switch 100SP3T1B1M1QEH ON-OFF-ON toggle, Ø6.5 mm</td><td>J12 (XH 3): 1 NM throw, 2 common (GND), 3 MRM throw</td><td>NM: D14, R56 · MRM: D15, R57</td><td class="nw">NM 16, MRM 36</td><td class="nw">23, 16</td><td>GPIO 23 low = NM; else GPIO 16 low = MRM; both high = SRI</td></tr>
+      <tr><td><span class="sw" style="background:var(--c14)"></span>LEDs</td><td>5 mm green (activity) + red (status) in Ø8 mm panel clips</td><td>J14 (XH 3): 1 green long leg, 2 red long leg, 3 both short legs</td><td>R60 330 Ω (green), R61 330 Ω (red), ≈ 4 mA</td><td class="nw">29, 31</td><td class="nw">5, 6</td><td>high = on; red / green / yellow only</td></tr>
+      <tr><td><span class="sw" style="background:var(--c22)"></span>Power</td><td>100SP1T1B1M1QEH toggle, common + one throw</td><td>J22 (XH 2): 1 PWR_SW, 2 GND</td><td>R9 1 kΩ to the boost ENABLE, C18 100 nF, D16 TVS</td><td>—</td><td>—</td><td>closed = boost asleep = box OFF</td></tr>
+      <tr><td><span class="sw" style="background:var(--c23)"></span>Charger</td><td>Adafruit Micro-Lipo USB-C #4410 at the box wall</td><td>J23 (XH 2): 1 BAT (+), 2 GND (−), from its BAT / GND pads, not its JST socket</td><td>On VBAT behind fuse F1</td><td>—</td><td>—</td><td>close its 500 mA jumper (~7–8 h); charge with the box OFF</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="margin-top:12px"><b>Toggles:</b> the lever connects the common lug to the lug on the <i>opposite</i> side, so lever down closes the top lug. The drawings below wire the top lug in every toggle, which makes "lever down" = closed = TX, NM or box OFF. If NM/MRM or TX/RX reads the wrong way round in the viewer, swap the two throw wires or the panel label.</p>
+</section>
+
+<section class="band" style="padding-top:8px">
+  <h2>Harness details, panel to GPIO</h2>
+  <div class="leads">
+
+  <article class="lead">
+    <h3><span class="sw" style="background:var(--c10)"></span>J10 GO/STOP: pressing pulls GPIO 17 low</h3>
+    <div class="scroll"><svg viewBox="0 0 560 160" role="img" aria-label="GO/STOP button: one terminal to J10 pin 1, the other to pin 2 (GND). On the carrier pin 1 has TVS D12 to ground, then R54 1 kilohm to J1 pin 11, GPIO 17.">
+      <text x="20" y="20" class="b">PS1024ABLK button</text>
+      <path class="k" d="M140 55H100V72M140 115H100V98M86 66V104M86 85H60M60 77V93"/>
+      <circle cx="140" cy="55" r="4" class="k"/><circle cx="140" cy="115" r="4" class="k"/>
+      <path d="M144 55H250" stroke="var(--c10)" stroke-width="3"/><path class="g" d="M144 115H250"/>
+      <text x="196" y="48" text-anchor="middle" class="s">line</text><text x="196" y="108" text-anchor="middle" class="s">GND</text>
+      <rect x="250" y="38" width="30" height="94" class="k"/><text x="265" y="32" text-anchor="middle" class="b">J10</text>
+      <rect x="253" y="51" width="7" height="7" fill="currentColor"/><text x="270" y="60" text-anchor="middle">1</text><text x="270" y="120" text-anchor="middle">2</text>
+      <rect x="292" y="28" width="262" height="124" class="box"/><text x="300" y="146" class="s">carrier rev C</text>
+      <path class="k" d="M280 55H370M404 55H440M280 115H305"/><use href="#gnd" x="305" y="115"/>
+      <use href="#tvs" x="328" y="55"/><text x="338" y="88" class="s">D12</text>
+      <rect x="370" y="49" width="34" height="12" class="k"/><text x="387" y="43" text-anchor="middle" class="s">R54 1 kΩ</text>
+      <circle cx="440" cy="55" r="3" fill="currentColor"/>
+      <text x="448" y="52" class="b">J1 pin 11</text><text x="448" y="69">GPIO 17</text><text x="448" y="86" class="s">low = pressed</text>
+    </svg></div>
+    <p>The button has no polarity. J10 is also the bench button: bridge its two pins.</p>
+  </article>
+
+  <article class="lead">
+    <h3><span class="sw" style="background:var(--c11)"></span>J11 role: closed pulls GPIO 27 low = TX</h3>
+    <div class="scroll"><svg viewBox="0 0 560 150" role="img" aria-label="Role toggle: top lug to J11 pin 1, common to pin 2 (GND), bottom lug not wired. On the carrier pin 1 has TVS D13 to ground, then R55 1 kilohm to J1 pin 13, GPIO 27.">
+      <text x="20" y="20" class="b">100SP1T1B1M1QEH toggle</text>
+      <text x="92" y="59" text-anchor="end" class="s">top lug</text><text x="92" y="89" text-anchor="end" class="s">common</text><text x="92" y="119" text-anchor="end" class="s">no wire</text>
+      <path class="k" d="M136 55H102M136 85H116M136 115H102M116 85L104 63"/><circle cx="116" cy="85" r="2.5" fill="currentColor"/>
+      <circle cx="140" cy="55" r="4" class="k"/><circle cx="140" cy="85" r="4" class="k"/><circle cx="140" cy="115" r="4" class="k"/>
+      <path d="M144 55H250" stroke="var(--c11)" stroke-width="3"/><path class="g" d="M144 85H250"/>
+      <text x="196" y="48" text-anchor="middle" class="s">TX line</text><text x="196" y="78" text-anchor="middle" class="s">GND</text>
+      <rect x="250" y="38" width="30" height="64" class="k"/><text x="265" y="32" text-anchor="middle" class="b">J11</text>
+      <rect x="253" y="51" width="7" height="7" fill="currentColor"/><text x="270" y="60" text-anchor="middle">1</text><text x="270" y="90" text-anchor="middle">2</text>
+      <rect x="292" y="28" width="262" height="114" class="box"/><text x="300" y="136" class="s">carrier rev C</text>
+      <path class="k" d="M280 55H370M404 55H440M280 85H300"/><use href="#gnd" x="300" y="85"/>
+      <use href="#tvs" x="340" y="55"/><text x="350" y="88" class="s">D13</text>
+      <rect x="370" y="49" width="34" height="12" class="k"/><text x="387" y="43" text-anchor="middle" class="s">R55 1 kΩ</text>
+      <circle cx="440" cy="55" r="3" fill="currentColor"/>
+      <text x="448" y="52" class="b">J1 pin 13</text><text x="448" y="69">GPIO 27</text><text x="448" y="86" class="s">low = TX</text><text x="448" y="102" class="s">high = RX</text>
+    </svg></div>
+    <p>Lever down closes the top lug: TX. Lever up: RX. The role toggle may stay unfitted until Atenea Q8 is answered.</p>
+  </article>
+
+  <article class="lead">
+    <h3><span class="sw" style="background:var(--c12)"></span>J12 mode: one lug low per end position, centre = SRI</h3>
+    <div class="scroll"><svg viewBox="0 0 560 215" role="img" aria-label="Mode toggle ON-OFF-ON: top lug to J12 pin 1 (NM), common to pin 2 (GND), bottom lug to pin 3 (MRM). Pin 1 through TVS D14 and R56 to J1 pin 16, GPIO 23. Pin 3 through TVS D15 and R57 to J1 pin 36, GPIO 16.">
+      <text x="20" y="20" class="b">100SP3T1B1M1QEH ON-OFF-ON</text>
+      <text x="92" y="59" text-anchor="end" class="s">top lug</text><text x="92" y="109" text-anchor="end" class="s">common</text><text x="92" y="159" text-anchor="end" class="s">bottom lug</text>
+      <path class="k" d="M136 55H102M136 105H116M136 155H102M116 105L100 105"/><circle cx="116" cy="105" r="2.5" fill="currentColor"/>
+      <circle cx="140" cy="55" r="4" class="k"/><circle cx="140" cy="105" r="4" class="k"/><circle cx="140" cy="155" r="4" class="k"/>
+      <path d="M144 55H250M144 155H250" stroke="var(--c12)" stroke-width="3"/><path class="g" d="M144 105H250"/>
+      <text x="196" y="48" text-anchor="middle" class="s">NM</text><text x="196" y="98" text-anchor="middle" class="s">GND</text><text x="196" y="148" text-anchor="middle" class="s">MRM</text>
+      <rect x="250" y="38" width="30" height="134" class="k"/><text x="265" y="32" text-anchor="middle" class="b">J12</text>
+      <rect x="253" y="51" width="7" height="7" fill="currentColor"/><text x="270" y="60" text-anchor="middle">1</text><text x="270" y="110" text-anchor="middle">2</text><text x="270" y="160" text-anchor="middle">3</text>
+      <rect x="292" y="28" width="262" height="180" class="box"/><text x="440" y="202" class="s">carrier rev C</text>
+      <path class="k" d="M280 55H370M404 55H440M280 155H370M404 155H440M280 105H305"/><use href="#gnd" x="305" y="105"/>
+      <use href="#tvs" x="328" y="55"/><text x="338" y="88" class="s">D14</text>
+      <use href="#tvs" x="328" y="155"/><text x="338" y="188" class="s">D15</text>
+      <rect x="370" y="49" width="34" height="12" class="k"/><text x="387" y="43" text-anchor="middle" class="s">R56 1 kΩ</text>
+      <rect x="370" y="149" width="34" height="12" class="k"/><text x="387" y="143" text-anchor="middle" class="s">R57 1 kΩ</text>
+      <circle cx="440" cy="55" r="3" fill="currentColor"/><circle cx="440" cy="155" r="3" fill="currentColor"/>
+      <text x="448" y="52" class="b">J1 pin 16</text><text x="448" y="69">GPIO 23</text><text x="448" y="86" class="s">low = NM</text>
+      <text x="448" y="152" class="b">J1 pin 36</text><text x="448" y="169">GPIO 16</text><text x="448" y="186" class="s">low = MRM</text>
+    </svg></div>
+    <table class="tt" aria-label="Mode switch logic, wired as drawn">
+      <thead><tr><th>Lever</th><th>Closes</th><th>GPIO 23</th><th>GPIO 16</th><th>Mode</th></tr></thead>
+      <tbody>
+        <tr><td>down</td><td>top lug, pin 1</td><td>low</td><td>high</td><td><b>NM</b></td></tr>
+        <tr><td>centre</td><td>nothing</td><td>high</td><td>high</td><td><b>SRI</b></td></tr>
+        <tr><td>up</td><td>bottom lug, pin 3</td><td>high</td><td>low</td><td><b>MRM</b></td></tr>
+      </tbody>
+    </table>
+  </article>
+
+  <article class="lead">
+    <h3><span class="sw" style="background:var(--c14)"></span>J14 LEDs: long legs on pins 1 and 2, short legs on pin 3</h3>
+    <div class="scroll"><svg viewBox="0 0 560 190" role="img" aria-label="Green LED anode to J14 pin 1, red LED anode to pin 2, both cathodes to pin 3. On the carrier pin 1 goes through R60 330 ohm to J1 pin 29, GPIO 5; pin 2 through R61 330 ohm to J1 pin 31, GPIO 6; pin 3 to ground.">
+      <text x="20" y="20" class="b">5 mm LEDs in panel clips</text>
+      <text x="128" y="42" text-anchor="middle" class="s">long leg</text><text x="80" y="42" text-anchor="middle" class="s">short leg</text>
+      <path class="k" d="M136 55H117M99 55H60V155H136M136 105H117M99 105H60"/>
+      <path d="M117 46V64L99 55Z" fill="#19a84a" stroke="currentColor" stroke-width="1.4"/><path class="k" d="M99 46V64"/>
+      <path d="M117 96V114L99 105Z" fill="#e0322b" stroke="currentColor" stroke-width="1.4"/><path class="k" d="M99 96V114"/>
+      <circle cx="60" cy="105" r="2.5" fill="currentColor"/>
+      <circle cx="140" cy="55" r="4" class="k"/><circle cx="140" cy="105" r="4" class="k"/><circle cx="140" cy="155" r="4" class="k"/>
+      <text x="20" y="59" class="s">green</text><text x="20" y="109" class="s">red</text>
+      <path d="M144 55H250M144 105H250" stroke="var(--c14)" stroke-width="3"/><path class="g" d="M144 155H250"/>
+      <text x="196" y="48" text-anchor="middle" class="s">green +</text><text x="196" y="98" text-anchor="middle" class="s">red +</text><text x="196" y="148" text-anchor="middle" class="s">cathodes</text>
+      <rect x="250" y="38" width="30" height="134" class="k"/><text x="265" y="32" text-anchor="middle" class="b">J14</text>
+      <rect x="253" y="51" width="7" height="7" fill="currentColor"/><text x="270" y="60" text-anchor="middle">1</text><text x="270" y="110" text-anchor="middle">2</text><text x="270" y="160" text-anchor="middle">3</text>
+      <rect x="292" y="28" width="262" height="156" class="box"/><text x="440" y="178" class="s">carrier rev C</text>
+      <path class="k" d="M280 55H340M374 55H440M280 105H340M374 105H440M280 155H305"/><use href="#gnd" x="305" y="155"/>
+      <rect x="340" y="49" width="34" height="12" class="k"/><text x="357" y="43" text-anchor="middle" class="s">R60 330 Ω</text>
+      <rect x="340" y="99" width="34" height="12" class="k"/><text x="357" y="93" text-anchor="middle" class="s">R61 330 Ω</text>
+      <circle cx="440" cy="55" r="3" fill="currentColor"/><circle cx="440" cy="105" r="3" fill="currentColor"/>
+      <text x="448" y="52" class="b">J1 pin 29</text><text x="448" y="69">GPIO 5</text>
+      <text x="448" y="102" class="b">J1 pin 31</text><text x="448" y="119">GPIO 6</text><text x="448" y="140" class="s">high = on</text>
+    </svg></div>
+    <p>Long leg = anode (+); short leg and the flat side of the rim = cathode. Green = activity, red = status, about 4 mA each. Red, green or yellow only: blue and white need more than 3.3 V leaves.</p>
+  </article>
+
+  <article class="lead">
+    <h3><span class="sw" style="background:var(--c22)"></span>J22 power: closed puts the boost to sleep = box OFF</h3>
+    <div class="scroll"><svg viewBox="0 0 560 150" role="img" aria-label="Power toggle: top lug to J22 pin 1, common to pin 2 (GND), bottom lug not wired. On the carrier pin 1 has C18 100 nanofarad and TVS D16 to ground, then R9 1 kilohm to the ENABLE pin of boost module U2.">
+      <text x="20" y="20" class="b">100SP1T1B1M1QEH toggle</text>
+      <text x="92" y="59" text-anchor="end" class="s">top lug</text><text x="92" y="89" text-anchor="end" class="s">common</text><text x="92" y="119" text-anchor="end" class="s">no wire</text>
+      <path class="k" d="M136 55H102M136 85H116M136 115H102M116 85L104 63"/><circle cx="116" cy="85" r="2.5" fill="currentColor"/>
+      <circle cx="140" cy="55" r="4" class="k"/><circle cx="140" cy="85" r="4" class="k"/><circle cx="140" cy="115" r="4" class="k"/>
+      <path d="M144 55H250" stroke="var(--c22)" stroke-width="3"/><path class="g" d="M144 85H250"/>
+      <text x="196" y="48" text-anchor="middle" class="s">PWR_SW</text><text x="196" y="78" text-anchor="middle" class="s">GND</text>
+      <rect x="250" y="38" width="30" height="64" class="k"/><text x="265" y="32" text-anchor="middle" class="b">J22</text>
+      <rect x="253" y="51" width="7" height="7" fill="currentColor"/><text x="270" y="60" text-anchor="middle">1</text><text x="270" y="90" text-anchor="middle">2</text>
+      <rect x="292" y="28" width="262" height="114" class="box"/><text x="300" y="136" class="s">carrier rev C</text>
+      <path class="k" d="M280 55H386M420 55H450M280 85H300"/><use href="#gnd" x="300" y="85"/>
+      <use href="#cap" x="332" y="55"/><text x="332" y="116" text-anchor="middle" class="s">C18 100 nF</text>
+      <use href="#tvs" x="368" y="55"/><text x="372" y="130" text-anchor="middle" class="s">D16</text>
+      <rect x="386" y="49" width="34" height="12" class="k"/><text x="403" y="43" text-anchor="middle" class="s">R9 1 kΩ</text>
+      <circle cx="450" cy="55" r="3" fill="currentColor"/>
+      <text x="456" y="52" class="b">U2 boost</text><text x="456" y="69">ENABLE</text><text x="456" y="86" class="s">low = asleep</text>
+    </svg></div>
+    <p>Not a GPIO: the toggle only tells the boost to sleep, and the battery current never passes through it. Lever <b>down</b> = closed = OFF. A broken lead leaves the box <b>on</b>, on purpose. Before mounting, beep which two lugs close with the lever down and wire those.</p>
+  </article>
+
+  <article class="lead">
+    <h3><span class="sw" style="background:var(--c23)"></span>J23 charger: BAT pad to pin 1, GND pad to pin 2</h3>
+    <div class="scroll"><svg viewBox="0 0 560 140" role="img" aria-label="Adafruit 4410 charger: BAT pad to J23 pin 1, GND pad to pin 2. On the carrier pin 1 is VBAT behind fuse F1, pin 2 is ground.">
+      <text x="20" y="20" class="b">Adafruit Micro-Lipo #4410</text>
+      <rect x="30" y="34" width="120" height="88" rx="4" class="k"/>
+      <rect x="20" y="62" width="22" height="30" rx="6" class="k"/><text x="48" y="82" class="s">USB-C</text>
+      <circle cx="140" cy="55" r="4" class="k"/><circle cx="140" cy="100" r="4" class="k"/>
+      <text x="130" y="59" text-anchor="end" class="s">BAT</text><text x="130" y="104" text-anchor="end" class="s">GND</text>
+      <path d="M144 55H250" stroke="var(--c23)" stroke-width="3"/><path class="g" d="M144 100H250"/>
+      <text x="196" y="48" text-anchor="middle" class="s">BAT +</text><text x="196" y="93" text-anchor="middle" class="s">GND −</text>
+      <rect x="250" y="38" width="30" height="79" class="k"/><text x="265" y="32" text-anchor="middle" class="b">J23</text>
+      <rect x="253" y="51" width="7" height="7" fill="currentColor"/><text x="270" y="60" text-anchor="middle">1</text><text x="270" y="105" text-anchor="middle">2</text>
+      <rect x="292" y="28" width="262" height="104" class="box"/><text x="300" y="126" class="s">carrier rev C</text>
+      <path class="k" d="M280 55H440M280 100H305"/><use href="#gnd" x="305" y="100"/>
+      <circle cx="440" cy="55" r="3" fill="currentColor"/>
+      <text x="448" y="52" class="b">VBAT</text><text x="448" y="69">behind fuse F1</text>
+    </svg></div>
+    <p>Use its BAT and GND pads, not its JST socket. Close its 500 mA solder jumper first (100 mA otherwise; ~7–8 h from empty at 500 mA). Charge with the box OFF. The charger has no cell protection of its own: the protected 18650 has it.</p>
+  </article>
+
+  </div>
+</section>
+
+<section class="band" style="padding-top:8px">
+  <h2>Test each lead before the box is closed</h2>
+  <div class="tests">
+    <div>
+      <h3>Box off, Pi not on the ribbon: beep checks</h3>
+      <ol>
+        <li><b>Leads unplugged:</b> J10 pin 1, J11 pin 1, J12 pins 1 and 3, J22 pin 1 must <b>not</b> beep to GND (TP3). A beep = a TVS (D12–D16) in backwards: that input always reads "pressed".</li>
+        <li>Pin 2 of J10, J11, J12, J22, J23 and pin 3 of J14 <b>do</b> beep to GND.</li>
+        <li>Each lead: every housing pin beeps to the panel terminal in its drawing, and to nothing else.</li>
+        <li><b>J10</b> plugged: pin 1 to pin 2 beeps only while the button is held.</li>
+        <li><b>J11</b>: pin 1 to 2 beeps in the TX position only. <b>J12</b>: pin 1 to 2 in the NM position, pin 3 to 2 in the MRM position, neither in the centre.</li>
+        <li><b>J14</b>, meter on diode test, red probe on pin 1, black on pin 3: the green LED glows faintly; pin 2: the red one. Reversed probes: nothing. An LED that never glows is in backwards.</li>
+        <li><b>J22</b>, fuse in, Pi and breakout off: lever down → TP2 ≈ 0 V; lever up → TP2 4.8–5.2 V and TP4 3.2–3.4 V.</li>
+        <li><b>J23</b>: the charger's BAT pad beeps to J23 pin 1 (VBAT, TP1 with the cell out), its GND pad to pin 2. With the box OFF, plug USB-C: its charge LED lights.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Pi on, pull-ups set, viewer open</h3>
+      <p>On the laptop, from the repo root, then open <span class="nw">http://localhost:8765</span>:</p>
+      <div class="cmd"><code>python3 tools/boardview/boardview.py</code><button type="button" data-c="python3 tools/boardview/boardview.py">Copy</button></div>
+      <p>Each control shows "no change seen yet" until it has changed once (an unwired input looks like an idle switch), so work each one.</p>
+      <table class="tt">
+        <thead><tr><th>Do this</th><th>Expect</th></tr></thead>
+        <tbody>
+          <tr><td>Press, release GO/STOP</td><td>GPIO 17 low, then high</td></tr>
+          <tr><td>Role lever down / up</td><td>GPIO 27 low (TX) / high (RX)</td></tr>
+          <tr><td>Mode lever down</td><td>GPIO 23 low, 16 high: NM</td></tr>
+          <tr><td>Mode lever centre</td><td>23 and 16 high: SRI</td></tr>
+          <tr><td>Mode lever up</td><td>GPIO 16 low, 23 high: MRM</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px">LEDs, by hand on the Pi (6 instead of 5 for the red one):</p>
+      <div class="cmd"><code>pinctrl set 5 op dh</code><button type="button" data-c="pinctrl set 5 op dh">Copy</button><span>green on</span></div>
+      <div class="cmd"><code>pinctrl set 5 op dl</code><button type="button" data-c="pinctrl set 5 op dl">Copy</button><span>green off</span></div>
+      <p>Reads backwards? Swap the two throw wires of that toggle (or its panel label) and check again.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <p>Carrier rev C ("simple"), DRAFT, 3-Dec-26. Sources: <code>hw/teamc-carrier-simple/sheets/ui.py</code> (J10–J12, J14, D12–D15, R54–R57, R60–R61), <code>sheets/power.py</code> (J22, R9, C18, D16, J23), <code>sheets/pi_link.py</code> (J1 pin map), <code>hw/REVC_GUIDE.md</code> (panel holes, charger jumper, tests), <code>proto/port/linux/ui.c</code> (software contract: pull-ups, 30 ms debounce, mode logic), <code>tools/boardview/README.md</code> (pull-up note, LED test). Board picture: KiCad render of <code>hw/teamc-carrier-simple</code> with the lead pads marked.</p>
+</footer>
+
+<script>{
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const t=b.textContent;
+const done=m=>{b.textContent=m;setTimeout(()=>{b.textContent=t},1400)};
+try{navigator.clipboard.writeText(b.dataset.c).then(()=>done('Copied'),()=>done('Select it'))}catch(err){done('Select it')}});
+}</script>
+</body>
+</html>
