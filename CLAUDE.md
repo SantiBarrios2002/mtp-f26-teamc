@@ -134,8 +134,12 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   mode switch GPIO 23 NM / 16 MRM / centre SRI, role from config.json or `--role-switch` GPIO 27, LEDs GPIO 5 blink while
   running / GPIO 6 on = ready-OK, fast blink = failed; pull-ups via gpiozero, system python3; log `~/teamc-run.log`;
   `--check` = print presses only) + **systemd user service** `tools/teamc-panel.service` (`bash tools/install-panel.sh`,
-  no sudo, lingering on; installed + enabled on both Pis, ready ~25 s after boot). 65 tests (6 panel tests run on a Pi
-  with the system python3 + gpiozero mock pins).
+  no sudo, lingering on; installed + enabled on both Pis, ready ~25 s after boot). **867bb45** (3-Dec, pushed): STOP of a
+  running QM/SRI/MRM = "stopped by STOP", status LED **slow** blink (fast blink = real failure; main.py prints a
+  KeyboardInterrupt traceback there, harmless). 66 tests (7 panel tests run on a Pi with the system python3 + gpiozero
+  mock pins). **Per-box override** `~/.config/systemd/user/teamc-panel.service.d/role-switch.conf` on **both** Pis =
+  `panel.py --role-switch` (role from the toggle on GPIO 27, closed = TX; an unwired pin reads RX); undo = delete it +
+  `systemctl --user daemon-reload && systemctl --user restart teamc-panel`.
 - `.env.example` (22-Oct) — per-box access to the Pis (hostname, user, password, IP); copy to `.env` (git-ignored,
   Santiago's has the passwords). WiFi and the Raspberry Pi Connect token are set in Raspberry Pi Imager. How
   teammates connect, other WiFi, no network: `PI_ACCESS.md`. WiFi + Connect off before QM.
@@ -195,11 +199,15 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
 - **3-Dec-26: the team runs the Python transceiver only; boxes work offline via `panel.py`.** Santiago dropped our C
   software (teamc-node, C driver) → `archive/`, with rev A/B. Both radios pass a per-wire test (C1 MISO fixed, C2 IRQ wire
   link fitted); on the desk: QM both ways, SRI, MRM, NM byte-identical; via the panel (mock presses, real radios) SRI 1 MB
-  in 21 s + NM with STOP byte-identical; panel service autostarts (~25 s after boot). `modes` @ 830f214 on GitHub + both
-  Pis. **Open:** real GO/STOP + mode switch + LEDs once soldered (pull-ups come from panel.py); role switch not fitted
-  (role from config.json); **cells low** (C2 3.36–3.40 V under load, below the 3.4 V line: charge); **fuel gauge SOC %
-  untrusted** (RI=1 after boot, 0.1 %; VCELL is fine): beep SJ2 centre ↔ BAT on both #5580s (VIN = 3V3_PI on rev C);
-  distance tests (T4/T5); sticks out at the end of the session (1 MB stick test still to run with sticks).
+  in 21 s + NM with STOP byte-identical; panel service autostarts (~25 s after boot). `modes` @ **867bb45** on GitHub + both
+  Pis + laptop. **Real buttons (evening):** panel parts on a protoboard, first on C1, then **moved to C2 (C1 is
+  buttonless now; start C1 over SSH)**. GO from a real button: C1→C2 and C2→C1 SRI 35 kB in 0.9 s, MD5-identical; GO
+  without a receiver → 31 s → "Receiver did not answer" (fast blink); role toggles work on both (role-switch override).
+  **Open:** **C1 red LED fault**: J14 pin 2 reads 1.8 V with the LED cable unplugged (should be 3.3 V; pin 1 ≈ 0 V, so not
+  a pin1–pin2 short): something loads the red line on C1's carrier — measure Pi pin 31, R61 both legs (on), J14-2 ↔ GND
+  resistance (off); is C2's red LED lit? **Cells low** (C1 3.35 V, C2 3.26 V under load at ~19:00: charge, box off);
+  **fuel gauge:** C1 SJ2 OK (RI stayed 0 across a power-toggle off/on), SOC % still wrong until a rest start or a full
+  charge (VCELL fine); C2 same check once its toggle is fitted. Distance tests (T4/T5); 1 MB stick test per mode.
 
 - **27-Nov-26: both boxes talk over the SP4 breakouts; the team's Python transceiver runs every mode.** Breakouts on
   C1 + C2 (C1 had a CE–CSN solder short, fixed). Code = `ddries/mtp_transciever` branch **`modes`** (d89792a; laptop
@@ -412,8 +420,16 @@ what's pending.
   proto all + 116 usb, Task 11 172/172. Stale on purpose: Guillem's guide `main.tex` (no pdflatex here), breakout
   schematic note text. Pages not republished (their path text was updated in the sources).
 - Laptop copy `mtp_transciever/` (shared checkout) was still at d89792a during the session: `git pull` it.
-- **Start next session with:** sticks back in → 1 MB test per mode with sticks; charge both cells; SJ2 beep on both
-  #5580s; real GO/STOP/mode/LED test (viewer shows them); distance tests T4/T5.
+- Later (evening): viewer got the **radio scheme per mode** table. Gauge test with C1's new power toggle: RI cleared,
+  toggled off/on, RI stayed 0 → C1's SJ2 is on BAT. Panel parts wired (protoboard; LEDs via J14, which already carries
+  R60/R61 330 Ω: pin 1 green anode, pin 2 red anode, pin 3 GND, pin 1 = the pin nearest R60/R61); first real GO on C1
+  (C1→C2 OK), then parts moved to C2 (C2→C1 OK). Role toggles: hardware fine on both (GPIO 27 clean), panel needed
+  `--role-switch` → per-box systemd drop-in on both. Edge case found by Santiago: GO as RX with no sender, then STOP →
+  traceback + "FAILED" → panel fix **867bb45** (slow blink = stopped by STOP), pushed to `modes` with his OK, deployed.
+  C1 red LED: J14 pin 2 = 1.8 V unloaded (fault on C1's carrier, open). Pitfall: `pgrep -f` inside `ssh '…'` matches its
+  own command line — pipe a script with `ssh … 'bash -s' < file` instead.
+- **Start next session with:** C1 red-LED fault (J14-2 1.8 V); charge both cells; C2 gauge check after its toggle; 1 MB
+  test per mode with sticks; NM via the panel (STOP = save); distance tests T4/T5.
 
 ### 2026-11-27 (later) — SP4 breakouts up, first radio transfers, transceiver restructured per mode (`modes`)
 - Both Pis up on the `teamc-pi` hotspot (C1 172.22.240.69, C2 172.22.240.209; `.local` resolves only via
