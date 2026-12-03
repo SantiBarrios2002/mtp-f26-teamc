@@ -203,9 +203,14 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   Pis + laptop. **Real buttons (evening):** panel parts on a protoboard, first on C1, then **moved to C2 (C1 is
   buttonless now; start C1 over SSH)**. GO from a real button: C1→C2 and C2→C1 SRI 35 kB in 0.9 s, MD5-identical; GO
   without a receiver → 31 s → "Receiver did not answer" (fast blink); role toggles work on both (role-switch override).
-  **Open:** **C1 red LED fault**: J14 pin 2 reads 1.8 V with the LED cable unplugged (should be 3.3 V; pin 1 ≈ 0 V, so not
-  a pin1–pin2 short): something loads the red line on C1's carrier — measure Pi pin 31, R61 both legs (on), J14-2 ↔ GND
-  resistance (off); is C2's red LED lit? **Cells low** (C1 3.35 V, C2 3.26 V under load at ~19:00: charge, box off);
+  **Offline tests (19:2x):** C2 from a cold power-on, GO only, SRI 1 MB → C1 `test_sri.txt`, 3 runs, 23–26 s each,
+  **bit-for-bit identical** (`cmp` + SHA-256 5e4585a9…). **Open:** **C1 red LED fault** (C2's red LED works, so it is C1's
+  carrier): J14 pin 2 reads 1.8 V with the LED cable unplugged (should be 3.3 V; pin 1 ≈ 0 V, so not a pin1–pin2 short).
+  Best guess: a cold/cracked joint on Pi pin 31 → J1-31 → R61 → J14-2 (MΩ joint + the meter's 10 MΩ ≈ 1.8 V). Box off:
+  Pi pin 31 ↔ J14 pin 2 should be ≈ 330 Ω (green reference: pin 29 ↔ J14-1), then split (ribbon / J1-31 / R61 / J14-2),
+  press on the joints while measuring; J14-2 ↔ GND must be high; swap the LED wires at the plug as a no-meter check.
+  Last C2 receive (19:48:38–19:49:00, 1 MB saved as `test_sri.txt`) is **unverified** (both boxes went off; sender
+  unknown, presumably C1). **Cells low** (C1 3.35 V, C2 3.26 V under load at ~19:00: charge, box off);
   **fuel gauge:** C1 SJ2 OK (RI stayed 0 across a power-toggle off/on), SOC % still wrong until a rest start or a full
   charge (VCELL fine); C2 same check once its toggle is fitted. Distance tests (T4/T5); 1 MB stick test per mode.
 
@@ -428,8 +433,14 @@ what's pending.
   traceback + "FAILED" → panel fix **867bb45** (slow blink = stopped by STOP), pushed to `modes` with his OK, deployed.
   C1 red LED: J14 pin 2 = 1.8 V unloaded (fault on C1's carrier, open). Pitfall: `pgrep -f` inside `ssh '…'` matches its
   own command line — pipe a script with `ssh … 'bash -s' < file` instead.
-- **Start next session with:** C1 red-LED fault (J14-2 1.8 V); charge both cells; C2 gauge check after its toggle; 1 MB
-  test per mode with sticks; NM via the panel (STOP = save); distance tests T4/T5.
+- Late evening: sticks cleaned (C2 `source.txt` = 1 MB, C1 empty); 3 offline SRI runs C2 → C1 bit-for-bit identical; viewer
+  run log longer (095eaf2, 60 lines, 560 px, follows the newest line). **Hand-started runs (C1 has no buttons) bypass the
+  panel: no LEDs and no STOP.** Pitfall: `nohup … &` from a script starts Python with **SIGINT ignored** (Ctrl+C did
+  nothing; SIGTERM + `sudo teamc-stick umount` instead) → start by hand with `setsid -f nohup …` (keeps Ctrl+C). A
+  viewer peek into /mnt/usb once made an unmount "busy" (retry worked). Ideas offered, not built: a "remote GO" for
+  buttonless boxes (SIGUSR1 to panel.py = a press) and a "waiting vs receiving" LED pattern. Viewer stopped at the end.
+- **Start next session with:** C1 red-LED fault (Pi pin 31 ↔ J14-2 ≈ 330 Ω?); verify C2's last `test_sri.txt`; charge both
+  cells; C2 gauge check after its toggle; NM via the panel (STOP = save); remote GO for C1?; distance tests T4/T5.
 
 ### 2026-11-27 (later) — SP4 breakouts up, first radio transfers, transceiver restructured per mode (`modes`)
 - Both Pis up on the `teamc-pi` hotspot (C1 172.22.240.69, C2 172.22.240.209; `.local` resolves only via
