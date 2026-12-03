@@ -334,7 +334,7 @@ class DemoSource:
             if ph >= 32 or not run:
                 lines += ["Received 1723 packets, zlib OK, 145 312 B", "Saved /mnt/usb/test_qm.txt (fsync), MD5 3b1f...e7"]
         end_ph = 32 if c1 else 34
-        s["log"] = {"mtime": wall - (0.3 if run else (ph - end_ph) % self.CYCLE[self.name]), "lines": lines[-14:]}
+        s["log"] = {"mtime": wall - (0.3 if run else (ph - end_ph) % self.CYCLE[self.name]), "lines": lines[-60:]}
         if c1:
             s["throttled"] = 0
             s["battery"] = {"ok": True, "vcell": round(3.95 - (now - self.t0) / 20000, 3), "soc": 81.4, "version": 18}

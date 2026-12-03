@@ -152,7 +152,7 @@ code { background: var(--card2); padding: 0 4px; border-radius: 4px; }
 .files td.n { max-width: 160px; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); }
 .files td.r { text-align: right; color: var(--muted); }
 .cmd { font-family: var(--mono); font-size: 11.5px; color: var(--muted); word-break: break-all; margin-top: 4px; }
-pre.log { margin: 6px 0 0; background: #0a0c10; color: #c9d1d9; border-radius: 8px; padding: 8px 10px; max-height: 210px;
+pre.log { margin: 6px 0 0; background: #0a0c10; color: #c9d1d9; border-radius: 8px; padding: 8px 10px; max-height: 560px;
   overflow: auto; font-size: 11.5px; line-height: 1.35; white-space: pre-wrap; word-break: break-word; border: 1px solid var(--line); }
 @media (prefers-color-scheme: light) { pre.log { background: #f6f8fa; color: #1f2328; } }
 
@@ -420,6 +420,8 @@ function render(n, b, now) {
   setHTML(part(n, "radio"), radio(b));
   setHTML(part(n, "stick"), stick(s));
   setHTML(part(n, "run"), run(s));
+  { const pl = part(n, "run").querySelector("pre.log");            // newest line in view after every refresh
+    if (pl && pl._seen !== pl.textContent) { pl.scrollTop = pl.scrollHeight; pl._seen = pl.textContent; } }
   setHTML(part(n, "header"), header(b));
 }
 

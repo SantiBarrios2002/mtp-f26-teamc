@@ -364,12 +364,13 @@ def run_log():
     if time.time() - st.st_mtime > 6 * 3600:
         return None
     with open(RUN_LOG, "rb") as f:
-        f.seek(max(0, st.st_size - 4096))
-        lines = f.read().decode("utf-8", "replace").replace("\r", "\n").splitlines()
-        if st.st_size > 4096 and lines:
+        f.seek(max(0, st.st_size - 16384))
+        # NUL bytes: what a hard power-off leaves at the end of the file; not text
+        lines = f.read().replace(b"\0", b"").decode("utf-8", "replace").replace("\r", "\n").splitlines()
+        if st.st_size > 16384 and lines:
             lines = lines[1:]
         lines = [x for x in lines if x.strip()]
-    return {"mtime": st.st_mtime, "lines": lines[-14:]}
+    return {"mtime": st.st_mtime, "lines": lines[-60:]}
 
 
 APP = os.path.expanduser("~/mtp_transciever")
