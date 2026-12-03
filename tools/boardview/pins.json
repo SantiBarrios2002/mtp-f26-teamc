@@ -1,0 +1,51 @@
+{
+  "_comment": [
+    "Team C carrier rev C pin map (BCM numbers) for boardview. Edit names/labels freely; keep the keys.",
+    "active = the level that means 'asserted' (pressed, LED on, IRQ firing). states = label per level.",
+    "kind: button | toggle | led | radio | spi | i2c | uart. Any GPIO not listed here is reported as a",
+    "'jumper' event when it changes. panel = which pins drive the front-panel drawing."
+  ],
+  "pins": {
+    "17": {"name": "GO/STOP", "kind": "button", "active": "low",
+           "states": {"low": "pressed", "high": "released"}},
+    "27": {"name": "Role toggle", "kind": "toggle", "active": "low",
+           "states": {"low": "TX", "high": "RX"}},
+    "23": {"name": "Mode switch NM", "kind": "toggle", "active": "low",
+           "states": {"low": "NM position", "high": "-"}},
+    "16": {"name": "Mode switch MRM", "kind": "toggle", "active": "low",
+           "states": {"low": "MRM position", "high": "-"}},
+    "5":  {"name": "LED activity", "kind": "led", "active": "high", "color": "green",
+           "states": {"high": "on", "low": "off"}},
+    "6":  {"name": "LED status", "kind": "led", "active": "high", "color": "red",
+           "states": {"high": "on", "low": "off"}},
+    "22": {"name": "Radio CE", "kind": "radio", "active": "high",
+           "states": {"high": "CE on (RX listening / TX)", "low": "standby"}},
+    "24": {"name": "Radio IRQ", "kind": "radio", "active": "low",
+           "states": {"low": "IRQ asserted", "high": "idle"}},
+    "8":  {"name": "Radio CSN (SPI0 CE0)", "kind": "spi", "active": "low",
+           "states": {"low": "selected", "high": "idle"}},
+    "11": {"name": "SPI SCK", "kind": "spi", "active": "high"},
+    "10": {"name": "SPI MOSI", "kind": "spi", "active": "high"},
+    "9":  {"name": "SPI MISO", "kind": "spi", "active": "high"},
+    "2":  {"name": "I2C SDA (fuel gauge)", "kind": "i2c", "active": "low"},
+    "3":  {"name": "I2C SCL (fuel gauge)", "kind": "i2c", "active": "low"},
+    "14": {"name": "UART TX (serial console)", "kind": "uart", "active": "low"},
+    "15": {"name": "UART RX (serial console)", "kind": "uart", "active": "low"}
+  },
+  "panel": {
+    "button": 17,
+    "role": 27,
+    "mode": {
+      "order": [
+        {"gpio": 23, "level": "low", "label": "NM"},
+        {"gpio": 16, "level": "low", "label": "MRM"}
+      ],
+      "default": "SRI",
+      "positions": ["NM", "SRI", "MRM"]
+    },
+    "led_act": 5,
+    "led_status": 6,
+    "ce": 22,
+    "irq": 24
+  }
+}

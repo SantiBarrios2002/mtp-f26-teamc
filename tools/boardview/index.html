@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team C boards — live</title>
+<style>
+:root {
+  --bg: #0e1116; --card: #161b22; --card2: #1d232c; --line: #2b323d; --text: #e6e9ee; --muted: #8b95a3;
+  --ok: #3fb950; --warn: #d29922; --bad: #f85149; --info: #58a6ff; --violet: #a371f7; --cyan: #39c5cf;
+  --pink: #db61a2; --teal: #2ea08f; --hi: #f0b429; --hi-text: #1a1300; --plate: #22272e; --plate2: #2d333b;
+  --shadow: 0 1px 2px rgba(0,0,0,.4);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f3f5f8; --card: #ffffff; --card2: #f1f3f6; --line: #d8dde4; --text: #1d232b; --muted: #5f6b7a;
+    --ok: #1f883d; --warn: #9a6700; --bad: #cf222e; --info: #0969da; --violet: #8250df; --cyan: #1b7c83;
+    --pink: #bf3989; --teal: #1a7f64; --hi: #e5a50a; --hi-text: #1a1300; --plate: #3a4048; --plate2: #4a515b;
+    --shadow: 0 1px 3px rgba(0,0,0,.12);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif; }
+code, pre, .mono { font-family: var(--mono); font-size: 12px; }
+code { background: var(--card2); padding: 0 4px; border-radius: 4px; }
+
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
+.top h1 { font-size: 18px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+.top .dots { display: flex; gap: 14px; }
+.top .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  background: var(--card2); border: 1px solid var(--line); font-weight: 600; font-size: 13px; }
+.top .spacer { flex: 1; }
+.top .sse { color: var(--muted); font-size: 12px; }
+.demo-tag { background: var(--violet); color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+
+.dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: var(--muted); flex: none; }
+.dot.online { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.dot.connecting { background: var(--warn); animation: pulse 1s infinite; }
+.dot.offline { background: var(--bad); }
+@keyframes pulse { 50% { opacity: .3; } }
+
+.boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(640px, 1fr)); gap: 16px; padding: 16px 20px; }
+@media (max-width: 1340px) { .boards { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px;
+  box-shadow: var(--shadow); min-width: 0; }
+.card.offline .body { opacity: .45; filter: grayscale(.6); }
+.card h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 8px;
+  font-weight: 650; }
+.card section { margin-top: 14px; }
+
+.head .title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.head h2 { margin: 0; font-size: 24px; font-weight: 700; }
+.target-btn { font-family: var(--mono); font-size: 12px; color: var(--muted); background: var(--card2);
+  border: 1px dashed var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+.target-btn:hover { color: var(--text); border-color: var(--info); }
+.target-form { display: inline-flex; gap: 6px; align-items: center; }
+.target-form input { font-family: var(--mono); font-size: 12px; padding: 4px 6px; width: 250px; background: var(--bg);
+  color: var(--text); border: 1px solid var(--info); border-radius: 6px; }
+.btn { font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--card2);
+  color: var(--text); cursor: pointer; }
+.btn.primary { background: var(--info); color: #fff; border-color: var(--info); }
+.btn.on { background: var(--info); color: #fff; border-color: var(--info); }
+.head .sub { display: flex; align-items: center; gap: 10px; margin-top: 4px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 6px; font-weight: 650; font-size: 13px;
+  background: var(--card2); border: 1px solid var(--line); color: var(--muted); }
+.badge.run { background: var(--teal); border-color: var(--teal); color: #fff; }
+.badge.warn { background: var(--warn); border-color: var(--warn); color: #1a1300; }
+.msg { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 13px; background: var(--card2);
+  border-left: 3px solid var(--info); }
+.msg.bad { border-left-color: var(--bad); }
+.msg.warn { border-left-color: var(--warn); }
+.msg b { font-weight: 650; }
+.err { color: var(--bad); font-size: 12px; margin-left: 6px; }
+
+.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tile { background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; min-width: 0;
+  border-top: 3px solid var(--line); }
+.tile .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+.tile .v { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .s { font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; line-height: 1.3; }
+.tile.ok { border-top-color: var(--ok); } .tile.warn { border-top-color: var(--warn); }
+.tile.bad { border-top-color: var(--bad); background: color-mix(in srgb, var(--bad) 18%, var(--card2)); }
+.tile.bad .v { color: var(--bad); }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* front panel */
+.plate { background: linear-gradient(180deg, var(--plate2), var(--plate)); border-radius: 10px; padding: 12px 10px 10px;
+  display: grid; grid-template-columns: 1fr 1fr 1.3fr .85fr .85fr; gap: 10px; align-items: start; color: #e6e9ee;
+  border: 1px solid #000; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.ctl { display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; min-width: 0; }
+.ctl .lbl { font-size: 10.5px; letter-spacing: .6px; text-transform: uppercase; color: #aab3bf; }
+.ctl .val { font-size: 13px; font-weight: 650; }
+.ctl.unverified .face { opacity: .55; }
+.tag { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(210,153,34,.18); color: #e3b341;
+  border: 1px solid rgba(210,153,34,.45); max-width: 100%; }
+.tag.ok { background: rgba(63,185,80,.15); color: #56d364; border-color: rgba(63,185,80,.4); }
+.tag.bad { background: rgba(248,81,73,.15); color: #ff7b72; border-color: rgba(248,81,73,.45); }
+.gobtn { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+  font-size: 10px; line-height: 1.05; color: #fff; background: radial-gradient(circle at 35% 30%, #a13a36, #5b1714 70%);
+  border: 3px solid #111; box-shadow: 0 3px 0 #000, inset 0 2px 3px rgba(255,255,255,.2); }
+.gobtn.pressed { background: radial-gradient(circle at 40% 35%, #ff8a80, #e5372c 65%); transform: translateY(2px);
+  box-shadow: 0 1px 0 #000, 0 0 18px #ff5b4f; }
+.gobtn.tap { animation: tapflash .7s ease-out; }
+@keyframes tapflash { 0% { box-shadow: 0 0 0 0 #ffd166, 0 0 22px #ffd166; background: #ffb4a8; }
+  100% { box-shadow: 0 3px 0 #000; } }
+.sw { position: relative; height: 26px; border-radius: 13px; background: #111; border: 1px solid #000;
+  box-shadow: inset 0 1px 3px #000; }
+.sw .knob { position: absolute; top: 2px; width: 30px; height: 20px; border-radius: 10px;
+  background: linear-gradient(180deg, #e9edf2, #9aa3ad); box-shadow: 0 1px 2px #000; transition: left .15s; }
+.sw.two { width: 70px; } .sw.three { width: 104px; }
+.sw-labels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #79828e; gap: 4px; }
+.sw-labels.two { width: 70px; } .sw-labels.three { width: 104px; }
+.sw-labels span.on { color: #fff; }
+.ledw { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #111; background: #2a2f36; }
+.ledw.green { --c: #3ddc5a; --off: #19361f; } .ledw.red { --c: #ff4d4d; --off: #3a1616; }
+.ledw.off { background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--off) 70%, #fff 10%), var(--off)); }
+.ledw.on { background: radial-gradient(circle at 40% 35%, #fff, var(--c) 55%); box-shadow: 0 0 14px var(--c), 0 0 4px var(--c); }
+.ledw.blink { animation: ledblink 1s steps(1) infinite; background: radial-gradient(circle at 40% 35%, #fff, var(--c) 55%); }
+.ledw.blink.fast { animation-duration: .5s; }
+.ledw.nd { background: repeating-linear-gradient(45deg, #2a2f36 0 4px, #343a42 4px 8px); }
+@keyframes ledblink { 0% { box-shadow: 0 0 14px var(--c); filter: none; }
+  50% { background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--off) 70%, #fff 10%), var(--off));
+        box-shadow: none; } }
+.hint { margin-top: 8px; font-size: 12px; color: var(--muted); background: var(--card2); border-radius: 8px;
+  padding: 7px 10px; border-left: 3px solid var(--warn); }
+.hint code { font-size: 11.5px; }
+.na { color: var(--muted); font-size: 13px; padding: 10px; background: var(--card2); border-radius: 8px; }
+
+/* radio */
+.rstat { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.rstat .big { font-weight: 700; font-size: 14px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin-top: 6px; font-size: 12.5px; }
+.kv .k { color: var(--muted); }
+.meter { display: grid; grid-template-columns: 46px 14px 1fr 70px; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; }
+.meter .light { width: 12px; height: 12px; border-radius: 50%; background: var(--card2); border: 1px solid var(--line); }
+.meter .light.on { background: var(--hi); box-shadow: 0 0 8px var(--hi); border-color: var(--hi); }
+.bar { height: 8px; border-radius: 4px; background: var(--card2); overflow: hidden; border: 1px solid var(--line); }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--info), var(--cyan)); transition: width .2s; }
+.meter .r { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* stick / run */
+.files { margin-top: 6px; font-size: 12px; width: 100%; border-collapse: collapse; }
+.files td { padding: 1px 4px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.files td.n { max-width: 160px; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); }
+.files td.r { text-align: right; color: var(--muted); }
+.cmd { font-family: var(--mono); font-size: 11.5px; color: var(--muted); word-break: break-all; margin-top: 4px; }
+pre.log { margin: 6px 0 0; background: #0a0c10; color: #c9d1d9; border-radius: 8px; padding: 8px 10px; max-height: 210px;
+  overflow: auto; font-size: 11.5px; line-height: 1.35; white-space: pre-wrap; word-break: break-word; border: 1px solid var(--line); }
+@media (prefers-color-scheme: light) { pre.log { background: #f6f8fa; color: #1f2328; } }
+
+/* header */
+.hdr-wrap { overflow-x: auto; }
+.hdr { display: grid; grid-template-columns: repeat(20, 35px); grid-auto-rows: auto; gap: 3px 0; width: max-content;
+  padding: 6px 8px; background: #0b3d23; border-radius: 8px; border: 1px solid #06200f; }
+@media (prefers-color-scheme: light) { .hdr { background: #146b3a; } }
+.hdr .num { font-size: 9px; color: #9fd3b2; text-align: center; font-family: var(--mono); }
+.pin { width: 28px; height: 28px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+  font-size: 10px; font-weight: 700; font-family: var(--mono); color: #b7c0cb; background: #1b2027;
+  border: 2px solid #4a5360; cursor: default; position: relative; }
+.pin.p1 { border-radius: 5px; }
+.pin.hi { background: var(--hi); color: var(--hi-text); }
+.pin.in { border-color: #58a6ff; } .pin.out { border-color: #3fb950; border-width: 3px; }
+.pin.alt { border-color: #a371f7; border-style: dashed; }
+.pin.v5 { background: #c62828; color: #fff; border-color: #7f1010; }
+.pin.v3 { background: #ef8a17; color: #1a0e00; border-color: #8a4b00; }
+.pin.gnd { background: #050607; color: #6b7480; border-color: #000; }
+.pin.named::after { content: ""; position: absolute; top: -3px; right: -3px; width: 7px; height: 7px; border-radius: 50%;
+  background: #fff; border: 1px solid #000; }
+.pin.edge { animation: ring .9s ease-out infinite; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(255,209,102,.9); } 100% { box-shadow: 0 0 0 9px rgba(255,209,102,0); } }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); margin: 6px 0 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #1b2027; border: 2px solid #4a5360; }
+.ptables { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+@media (max-width: 760px) { .ptables { grid-template-columns: 1fr; } }
+table.pt { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.pt th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11px; border-bottom: 1px solid var(--line); padding: 2px 4px; }
+table.pt td { padding: 2px 4px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.pt td.nm { max-width: 128px; overflow: hidden; text-overflow: ellipsis; }
+table.pt td.r { text-align: right; font-variant-numeric: tabular-nums; }
+.lv { display: inline-block; min-width: 30px; text-align: center; border-radius: 4px; font-weight: 700; font-size: 11px; padding: 0 4px; }
+.lv.h { background: var(--hi); color: var(--hi-text); } .lv.l { background: var(--card2); color: var(--muted); border: 1px solid var(--line); }
+tr.edge td { background: color-mix(in srgb, var(--hi) 14%, transparent); }
+
+/* events */
+.events { margin: 0 20px 30px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.events .bar2 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.events h2 { font-size: 15px; margin: 0 10px 0 0; }
+.evs { max-height: 420px; overflow: auto; }
+table.ev { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.ev td { padding: 3px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.ev td.t { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; width: 1%; }
+table.ev td.b { width: 1%; white-space: nowrap; }
+table.ev td.k { width: 1%; white-space: nowrap; }
+table.ev tr { border-left: 3px solid var(--line); }
+.chip { display: inline-block; padding: 0 7px; border-radius: 5px; font-size: 11.5px; font-weight: 700; }
+.chip.C1 { background: #1f6feb; color: #fff; } .chip.C2 { background: #8957e5; color: #fff; }
+.kind { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; }
+.k-conn { color: var(--info); } .k-button { color: var(--hi); } .k-switch { color: var(--violet); } .k-led { color: var(--ok); }
+.k-gpio { color: var(--cyan); } .k-proc { color: var(--teal); } .k-stick { color: var(--muted); } .k-radio { color: var(--pink); }
+.k-power { color: var(--bad); } .k-error { color: var(--bad); }
+tr.r-conn { border-left-color: var(--info); } tr.r-button { border-left-color: var(--hi); } tr.r-switch { border-left-color: var(--violet); }
+tr.r-led { border-left-color: var(--ok); } tr.r-gpio { border-left-color: var(--cyan); } tr.r-proc { border-left-color: var(--teal); }
+tr.r-radio { border-left-color: var(--pink); } tr.r-power, tr.r-error { border-left-color: var(--bad); }
+tr.r-power td.m, tr.r-error td.m { color: var(--bad); }
+tr.fresh td { animation: fresh 2s ease-out; }
+@keyframes fresh { 0% { background: color-mix(in srgb, var(--info) 22%, transparent); } 100% { background: transparent; } }
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Team C boards — live</h1>
+  <div class="dots" id="dots"></div>
+  <span id="demo"></span>
+  <span class="spacer"></span>
+  <span class="sse" id="sse">connecting to the viewer…</span>
+</header>
+<main class="boards" id="boards"></main>
+<section class="events">
+  <div class="bar2">
+    <h2>Events</h2>
+    <span id="evfilter"></span>
+    <span class="spacer"></span>
+    <span class="muted" id="evcount"></span>
+  </div>
+  <div class="evs"><table class="ev" id="evlog"></table></div>
+</section>
+
+<script>
+"use strict";
+let CFG = null, LAST = null, SERVER_ID = null, EVENTS = [], ES = null, LAST_MSG = 0, FILTER = "all";
+const BUILT = {}, EDITING = {}, SEEN_SEQ = { top: 0 };
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+function setHTML(el, html) { if (el && el._h !== html) { el.innerHTML = html; el._h = html; } }
+function fmtAge(s) { if (s == null) return "–"; if (s < 10) return s.toFixed(1) + " s"; if (s < 120) return Math.round(s) + " s"; if (s < 7200) return Math.round(s / 60) + " min"; return Math.round(s / 3600) + " h"; }
+function fmtDur(s) { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; }
+function fmtUp(s) { if (s == null) return "–"; const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
+  return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`; }
+function fmtSize(b) { if (b == null) return ""; if (b < 1000) return b + " B"; if (b < 1e6) return (b / 1e3).toFixed(1) + " kB"; if (b < 1e9) return (b / 1e6).toFixed(1) + " MB"; return (b / 1e9).toFixed(2) + " GB"; }
+function fmtMB(mb) { if (mb == null) return "?"; return mb >= 1000 ? (mb / 1000).toFixed(1) + " GB" : mb + " MB"; }
+function fmtClock(t) { const d = new Date(t * 1000); return d.toLocaleTimeString([], {hour12: false}) + "." + Math.floor((t % 1) * 10); }
+
+/* ------------------------------------------------------------------ connection to the viewer */
+function connect() {
+  if (ES) { try { ES.close(); } catch (e) {} }
+  ES = new EventSource("/api/events");
+  ES.addEventListener("config", e => { CFG = JSON.parse(e.data); for (const k in BUILT) delete BUILT[k]; $("#boards").innerHTML = ""; });
+  ES.onmessage = e => { LAST_MSG = Date.now(); onState(JSON.parse(e.data)); };
+  ES.onopen = () => setSse("live");
+  ES.onerror = () => { setSse("viewer not reachable — retrying…"); if (ES.readyState === 2) setTimeout(connect, 2000); };
+}
+function setSse(text) { $("#sse").textContent = text === "live" ? "live · 5 updates/s" : text; }
+setInterval(() => { if (LAST_MSG && Date.now() - LAST_MSG > 5000) { LAST_MSG = 0; setSse("no updates — reconnecting…"); connect(); } }, 1000);
+
+function onState(st) {
+  if (st.server_id !== SERVER_ID || st.events_full) { EVENTS = st.events; SERVER_ID = st.server_id; }
+  else if (st.events.length) EVENTS = st.events.concat(EVENTS).slice(0, 300);
+  LAST = st;
+  if (!CFG) return;
+  $("#demo").innerHTML = st.demo ? '<span class="demo-tag">DEMO data (no SSH)</span>' : "";
+  const names = Object.keys(st.boards);
+  setHTML($("#dots"), names.map(n => { const c = st.boards[n].conn; return `<span class="pill"><span class="dot ${c.state}"></span>${esc(n)} <span class="muted" style="font-weight:500">${esc(c.state)}</span></span>`; }).join(""));
+  for (const n of names) { if (!BUILT[n]) build(n); render(n, st.boards[n], st.now); }
+  renderEvents(names);
+}
+
+/* ------------------------------------------------------------------ card */
+function build(n) {
+  const el = document.createElement("article");
+  el.className = "card"; el.id = "card-" + n;
+  el.innerHTML = `
+    <div class="head">
+      <div class="title"><span class="dot" data-k="dot"></span><h2>${esc(n)}</h2><span data-k="twrap"></span><span data-k="badge"></span></div>
+      <div class="sub" data-k="sub"></div>
+      <div data-k="connmsg"></div>
+    </div>
+    <div class="body">
+      <div class="tiles" data-k="tiles"></div>
+      <section><h3>Front panel</h3><div data-k="panel"></div></section>
+      <div class="grid2">
+        <section><h3>Radio (nRF24 / SP4)</h3><div data-k="radio"></div></section>
+        <section><h3>USB stick</h3><div data-k="stick"></div></section>
+      </div>
+      <section><h3>Run</h3><div data-k="run"></div></section>
+      <section><h3>40-pin header</h3><div data-k="header"></div></section>
+    </div>`;
+  $("#boards").appendChild(el);
+  BUILT[n] = el;
+}
+const part = (n, k) => BUILT[n].querySelector(`[data-k="${k}"]`);
+
+function render(n, b, now) {
+  const card = BUILT[n], c = b.conn, s = b.slow || {}, sys = s.sys || {};
+  card.classList.toggle("offline", c.state !== "online");
+  part(n, "dot").className = "dot " + c.state;
+  if (!EDITING[n]) setHTML(part(n, "twrap"), `<button class="target-btn" title="click to change the SSH target" onclick="editTarget('${n}')">${esc(c.target)}</button>`);
+  // badge from the transceiver process
+  const procs = s.procs || [];
+  let badge;
+  if (c.state !== "online") badge = `<span class="badge">${esc(c.state)}</span>`;
+  else if (procs.length) badge = procs.map(p => { const o = p.opts || {}; const bits = [o.mode, o.role, o.action].filter(Boolean).map(x => String(x).toUpperCase());
+      return `<span class="badge run">${esc(bits.length ? bits.join(" · ") : p.prog)} · ${fmtDur(p.elapsed_now ?? p.elapsed)}</span>`; }).join(" ");
+  else badge = `<span class="badge">idle</span>`;
+  setHTML(part(n, "badge"), badge);
+  const gsrc = (b.gpio || {}).source;
+  const gtxt = gsrc === "gpiomem" ? "GPIO /dev/gpiomem · 200 Hz" : gsrc === "pinctrl" ? "GPIO via pinctrl · 10 Hz" : gsrc ? "no GPIO access" : "";
+  const sub = c.state === "online"
+    ? `<span>updated ${fmtAge(c.age)} ago</span><span>·</span><span>${esc(sys.hostname || "")}</span><span>·</span><span>${esc((sys.model || "").replace("Raspberry Pi", "Pi"))}</span><span>·</span><span>${gtxt}</span>`
+    : c.state === "connecting" ? `<span>connecting… (attempt ${c.attempts})</span>`
+    : `<span>offline for ${fmtAge(c.for)}</span>${c.age != null ? `<span>· last data ${fmtAge(c.age)} ago</span>` : ""}<span>· retrying every 3 s</span>`;
+  setHTML(part(n, "sub"), sub);
+  let cm = "";
+  if (c.state !== "online" && c.error) cm += `<div class="msg bad"><b>${esc(c.error)}</b>${c.hint ? `<br>${esc(c.hint)}` : ""}</div>`;
+  if (s.probe_error) cm += `<div class="msg warn">probe: ${esc(s.probe_error)}</div>`;
+  setHTML(part(n, "connmsg"), cm);
+  setHTML(part(n, "tiles"), tiles(s));
+  setHTML(part(n, "panel"), panel(b, now));
+  setHTML(part(n, "radio"), radio(b));
+  setHTML(part(n, "stick"), stick(s));
+  setHTML(part(n, "run"), run(s));
+  setHTML(part(n, "header"), header(b));
+}
+
+function tile(k, v, sub, cls = "") { return `<div class="tile ${cls}"><div class="k">${esc(k)}</div><div class="v" title="${esc(v)}">${esc(v)}</div><div class="s" title="${esc(sub)}">${esc(sub)}</div></div>`; }
+function tiles(s) {
+  const sys = s.sys || {}, net = s.net || {}, bat = s.battery;
+  const out = [];
+  const th = s.throttled;
+  if (th == null) out.push(tile("Power", "n/a", "no vcgencmd"));
+  else {
+    const now = [], past = [];
+    if (th & 2) now.push("freq capped"); if (th & 4) now.push("throttled"); if (th & 8) now.push("temp limit");
+    if (th & 0x20000) past.push("freq cap"); if (th & 0x40000) past.push("throttle"); if (th & 0x80000) past.push("temp limit");
+    if (th & 1) out.push(tile("Power", "UNDER-VOLTAGE NOW", "0x" + th.toString(16) + " · use the 5.1 V ≥ 2.5 A supply", "bad"));
+    else if (th & 0x10000) out.push(tile("Power", "OK now", "under-voltage since boot" + (now.length ? " · " + now.join(", ") : ""), "warn"));
+    else out.push(tile("Power", now.length ? now.join(", ") : "OK", past.length ? "since boot: " + past.join(", ") : "0x" + th.toString(16), now.length ? "warn" : "ok"));
+  }
+  const t = sys.temp;
+  out.push(tile("CPU temp", t == null ? "–" : t.toFixed(1) + " °C", t == null ? "" : t >= 80 ? "throttling zone" : t >= 70 ? "warm" : "ok", t == null ? "" : t >= 80 ? "bad" : t >= 70 ? "warn" : "ok"));
+  const ld = sys.load;
+  out.push(tile("Load", ld ? ld[0].toFixed(2) : "–", sys.mem ? `RAM ${sys.mem[0]}/${sys.mem[1]} MB free` : "", ld && ld[0] > 3 ? "warn" : ""));
+  out.push(tile("Uptime", fmtUp(sys.uptime_now ?? sys.uptime), "spi " + (sys.spi ? "on" : "off") + " · i2c " + (sys.i2c ? "on" : "off"), sys.spi === false ? "warn" : ""));
+  const ip = (net.ips || []).map(x => x.split(" ")[1]).join(", ");
+  const dbm = net.wifi_dbm;
+  out.push(tile("WiFi", net.ssid || (dbm != null ? "wlan0" : "off"), [dbm != null ? dbm + " dBm" : null, ip].filter(Boolean).join(" · "), dbm == null ? "" : dbm < -75 ? "warn" : "ok"));
+  if (!bat) out.push(tile("Battery", "–", ""));
+  else if (bat.ok) out.push(tile("Battery", `${bat.vcell.toFixed(2)} V`, `${bat.soc.toFixed(0)} % · fuel gauge`, bat.vcell < 3.4 ? "bad" : bat.vcell < 3.5 ? "warn" : "ok"));
+  else out.push(tile("Battery", "no gauge", bat.why || ""));
+  return out.join("");
+}
+
+/* ------------------------------------------------------------------ front panel */
+function knobLeft(i, nPos, width) { const kw = 30, pad = 2; return pad + (width - kw - 2 * pad - 2) * (nPos === 1 ? 0 : i / (nPos - 1)); }
+function unv(x) { return x && !x.seen_change ? '<span class="tag">no change seen yet</span>' : x ? '<span class="tag ok">seen changing</span>' : ""; }
+function panel(b, now) {
+  const p = b.panel || {}, g = b.gpio || {};
+  if (!g.source) return `<div class="na">waiting for data…</div>`;
+  if (!p.available) return `<div class="na"><b>No GPIO access on this host</b> — panel unavailable.<br><span class="mono">${esc(p.why || g.error || "")}</span><br>Normal on WSL / <code>local</code> mode; on a Pi the probe reads /dev/gpiomem (group gpio) or <code>pinctrl</code>.</div>`;
+  const pins = CFG.pins;
+  let h = `<div class="plate">`;
+  const gs = p.gostop;
+  if (gs) {
+    const tap = gs.last_tap_age != null && gs.last_tap_age < 0.8;
+    h += `<div class="ctl ${gs.seen_change ? "" : "unverified"}"><div class="lbl">GO / STOP</div>
+      <div class="face"><div class="gobtn ${gs.pressed ? "pressed" : ""} ${tap ? "tap" : ""}">GO<br>STOP</div></div>
+      <div class="val">${gs.pressed ? "pressed" : "released"}</div>${unv(gs)}
+      ${!gs.seen_change && gs.pressed ? '<span class="tag bad">reads low: pull-up?</span>' : ""}</div>`;
+  }
+  const r = p.role;
+  if (r) {
+    const labs = [r.labels.low || "low", r.labels.high || "high"], i = r.level ? 1 : 0;
+    h += `<div class="ctl ${r.seen_change ? "" : "unverified"}"><div class="lbl">Role</div>
+      <div class="face"><div class="sw two" style="margin-top:8px"><span class="knob" style="left:${knobLeft(i, 2, 70)}px"></span></div>
+      <div class="sw-labels two">${labs.map((l, j) => `<span class="${j === i ? "on" : ""}">${esc(l)}</span>`).join("")}</div></div>
+      <div class="val">${esc(r.value)}</div>${unv(r)}</div>`;
+  }
+  const m = p.mode;
+  if (m) {
+    const pos = m.positions.length ? m.positions : [m.value];
+    const i = Math.max(0, pos.indexOf(m.value));
+    const lows = m.pins.filter(x => m.levels[x] === 0).length;
+    h += `<div class="ctl ${m.seen_change ? "" : "unverified"}"><div class="lbl">Mode</div>
+      <div class="face"><div class="sw three" style="margin-top:8px"><span class="knob" style="left:${knobLeft(i, pos.length, 104)}px"></span></div>
+      <div class="sw-labels three">${pos.map((l, j) => `<span class="${j === i ? "on" : ""}">${esc(l)}</span>`).join("")}</div></div>
+      <div class="val">${esc(m.value)}</div>${unv(m)}
+      ${lows > 1 ? '<span class="tag bad">both lines low</span>' : ""}</div>`;
+  }
+  for (const key of ["led_act", "led_status"]) {
+    const L = p[key]; if (!L) continue;
+    const nm = (pins[L.gpio] || {}).name || key;
+    let cls = L.state === "not driven" ? "nd" : L.state === "blinking" ? "blink" + (L.blink_hz >= 1.5 ? " fast" : "") : L.state;
+    h += `<div class="ctl"><div class="lbl">${esc(nm.replace(/^LED /, ""))}</div>
+      <div class="face" style="margin-top:6px"><div class="ledw ${esc(L.color || "green")} ${cls}"></div></div>
+      <div class="val" style="${L.output ? "" : "color:#8b95a3"}">${esc(L.state)}</div>
+      ${L.output ? unv(L) : '<span class="tag">GPIO ' + L.gpio + ' is an input</span>'}</div>`;
+  }
+  h += `</div>`;
+  if (p.inputs_never_changed) h += `<div class="hint"><b>No switch or button change seen yet.</b> An unwired input reads like an idle switch. If a switch is wired but reads <b>low in both positions</b>: the Pi pulls GPIO 9–27 <b>down</b> at reset and main.py does not enable pull-ups → add <code>gpio=16,17,23,27=ip,pu</code> to <code>/boot/firmware/config.txt</code> (persistent) or run <code>pinctrl set 16,17,23,27 ip pu</code> (until reboot).</div>`;
+  if ((p.leds_not_driven || []).length) h += `<div class="hint">GPIO ${p.leds_not_driven.join("/")} ${p.leds_not_driven.length > 1 ? "are inputs" : "is an input"}: the LED lights properly only once software drives it as an output (test by hand: <code>pinctrl set ${p.leds_not_driven[0]} op dh</code>, off: <code>op dl</code>).</div>`;
+  return h;
+}
+
+/* ------------------------------------------------------------------ radio */
+function meterPct(r) { return Math.min(100, Math.log10(1 + (r || 0)) / Math.log10(1 + 500) * 100); }
+function radio(b) {
+  const rd = (b.slow || {}).radio, p = b.panel || {};
+  let h = "";
+  if (!rd) h += `<div class="na">no register check yet</div>`;
+  else if (rd.ok === true) {
+    const ch = rd.channel;
+    h += `<div class="rstat"><span class="dot online" style="margin-top:4px"></span><div><div class="big">nRF24 found</div>
+      <div class="kv"><span class="k">channel</span><span>${ch} (${2400 + ch} MHz)</span>
+      <span class="k">rate</span><span>${esc(rd.rate)}</span><span class="k">PA</span><span>${esc(rd.pa)}</span>
+      <span class="k">CONFIG</span><span>${rd.powered ? "powered up" : "power down"} · ${rd.prim_rx ? "PRIM_RX (receiver)" : "PRIM_TX"}${rd.crc ? " · CRC" : ""}</span></div></div></div>`;
+  } else if (rd.ok === false) {
+    h += `<div class="rstat"><span class="dot offline" style="margin-top:4px"></span><div><div class="big">not responding</div><div class="muted">${esc(rd.why)}</div></div></div>`;
+  } else {
+    h += `<div class="rstat"><span class="dot" style="background:var(--teal);margin-top:4px"></span><div><div class="big">${esc(rd.why || "in use")}</div><div class="muted">registers are not read while a transceiver runs</div></div></div>`;
+  }
+  const g = b.gpio || {};
+  if (p.available) {
+    for (const [key, name] of [["ce", "CE"], ["irq", "IRQ"]]) {
+      const x = p[key]; if (!x) continue;
+      const desc = key === "ce" ? (x.level ? "CE high: listening / TX" : "CE low: standby") : (x.asserted ? "IRQ asserted (low)" : "IRQ idle (high)");
+      h += `<div class="meter" title="GPIO ${x.gpio} · ${esc(x.fsel)} · ${esc(desc)}"><span><b>${name}</b></span><span class="light ${x.asserted ? "on" : ""}"></span>
+        <span class="bar"><i style="width:${meterPct(x.rate).toFixed(0)}%"></i></span><span class="r">${x.rate.toFixed(0)} edges/s</span></div>`;
+    }
+    const ce = p.ce, irq = p.irq;
+    if (ce && irq) h += `<div class="muted" style="font-size:12px;margin-top:6px">${ce.level ? "CE high: listening / transmitting" : "CE low: standby"} · ${irq.rate > 0 ? "IRQ firing (TX_DS / RX_DR / MAX_RT)" : "no interrupts"}</div>`;
+  } else if (g.source) h += `<div class="muted" style="margin-top:8px;font-size:12px">CE / IRQ activity needs GPIO access.</div>`;
+  return h;
+}
+
+/* ------------------------------------------------------------------ stick + run */
+function stick(s) {
+  const st = s.stick;
+  if (!st) return `<div class="na">–</div>`;
+  let h = "";
+  if (!(st.plugged || []).length && !(st.mounts || []).length) return `<div class="na">no USB stick plugged</div>`;
+  for (const d of st.plugged || []) h += `<div><b>${esc(d.dev)}</b> · ${esc(d.model || "?")} · ${d.gb ?? "?"} GB</div>`;
+  if (!(st.mounts || []).length) h += `<div class="muted" style="margin-top:4px">plugged, not mounted (main.py mounts it while it runs; by hand: <code>sudo teamc-stick mount</code>)</div>`;
+  for (const m of st.mounts || []) {
+    h += `<div style="margin-top:4px"><span class="dot online" style="width:8px;height:8px"></span> mounted at <b class="mono">${esc(m.at)}</b> · ${esc(m.fs)} · ${fmtMB(m.free_mb)} free of ${fmtMB(m.size_mb)}</div>`;
+    if (m.error) h += `<div class="err">${esc(m.error)}</div>`;
+    if ((m.files || []).length) {
+      const nowS = Date.now() / 1000;
+      h += `<table class="files">${m.files.slice(0, 6).map(f => `<tr><td class="n" title="${esc(f.name)}">${esc(f.name)}</td><td class="r">${fmtSize(f.size)}</td><td class="r">${fmtAge(nowS - f.mtime)} ago</td></tr>`).join("")}</table>`;
+      if (m.count > 6) h += `<div class="muted" style="font-size:11px">${m.count} entries in the root, newest first</div>`;
+    }
+  }
+  return h;
+}
+function run(s) {
+  const procs = s.procs || [], log = s.log;
+  let h = "";
+  if (!procs.length) h += `<div class="muted">no transceiver running (main.py / teamc-node / nrf24_probe)</div>`;
+  for (const p of procs) {
+    const o = p.opts || {};
+    const bits = Object.entries(o).filter(([k]) => !["mode", "role"].includes(k)).map(([k, v]) => v === true ? k : `${k}=${v}`);
+    h += `<div><span class="badge run">${esc([o.mode, o.role].filter(Boolean).map(x => String(x).toUpperCase()).join(" · ") || p.prog)}</span>
+      <b>${esc(p.prog)}</b> · pid ${p.pid} · running ${fmtDur(p.elapsed_now ?? p.elapsed)}${bits.length ? " · " + esc(bits.join(" ")) : ""}</div>
+      <div class="cmd">${esc(p.cmd)}</div>`;
+  }
+  if (log && (log.lines || []).length) {
+    h += `<div class="muted" style="font-size:11.5px;margin-top:6px">~/teamc-run.log · written ${fmtAge(Date.now() / 1000 - log.mtime)} ago</div><pre class="log">${esc(log.lines.join("\n"))}</pre>`;
+  } else {
+    h += `<div class="hint" style="border-left-color:var(--info)">To see the run's output here, start it with <code>python -u main.py … 2>&amp;1 | tee ~/teamc-run.log</code></div>`;
+  }
+  return h;
+}
+
+/* ------------------------------------------------------------------ 40-pin header */
+function header(b) {
+  const g = b.gpio || {}, hdr = CFG.header, pins = CFG.pins, fnames = CFG.fsel_names;
+  const has = g.lev != null;
+  const cell = phys => {
+    const x = hdr[phys];
+    if (typeof x === "string") {
+      const cls = x === "5V" ? "v5" : x === "3V3" ? "v3" : "gnd";
+      return `<div class="pin ${cls} ${phys === 1 ? "p1" : ""}" title="pin ${phys} · ${x}">${x === "GND" ? "G" : x === "3V3" ? "3V" : x}</div>`;
+    }
+    const meta = pins[x], fs = has ? g.fsel[x] : null;
+    const lvl = has ? (g.lev >> x) & 1 : null;
+    const fn = fs == null ? "" : fs === 0 ? "in" : fs === 1 ? "out" : "alt";
+    const rate = has ? g.rate[x] : 0;
+    const tip = `pin ${phys} · GPIO ${x}${meta ? " · " + meta.name : ""}${has ? " · " + (fnames[fs] || "?") + " · " + (lvl ? "high" : "low") + (rate ? ` · ${rate} edges/s` : "") : ""}`;
+    return `<div class="pin ${fn} ${lvl ? "hi" : ""} ${meta ? "named" : ""} ${has && g.recent[x] ? "edge" : ""}" title="${esc(tip)}">${x}</div>`;
+  };
+  let h = `<div class="hdr-wrap"><div class="hdr">`;
+  for (let i = 0; i < 20; i++) h += `<div class="num">${2 * i + 2}</div>`;
+  for (let i = 0; i < 20; i++) h += cell(2 * i + 2);
+  for (let i = 0; i < 20; i++) h += cell(2 * i + 1);
+  for (let i = 0; i < 20; i++) h += `<div class="num">${2 * i + 1}</div>`;
+  h += `</div></div>`;
+  h += `<div class="legend"><span>pin 1 = square, odd pins on the inner row</span><span><i style="background:var(--hi);border-color:var(--hi)"></i>high</span><span><i></i>low</span>
+    <span><i style="border-color:#58a6ff"></i>input</span><span><i style="border-color:#3fb950;border-width:3px"></i>output</span>
+    <span><i style="border-color:#a371f7;border-style:dashed"></i>alt (SPI/I2C/UART)</span><span><i style="background:#fff"></i> named in pins.json</span><span>ring = edge in the last 1 s</span></div>`;
+  if (!has) { h += `<div class="na" style="margin-top:6px">${g.source ? "no GPIO access on this host: levels unknown" : "waiting for data…"}</div>`; return h; }
+  const rows = Object.keys(pins).map(Number).sort((a, b2) => (CFG_PHYS(a)) - (CFG_PHYS(b2)));
+  const tr = x => {
+    const meta = pins[x], lvl = (g.lev >> x) & 1, fs = g.fsel[x];
+    return `<tr class="${g.recent[x] ? "edge" : ""}"><td class="nm" title="${esc(meta.name)}">${esc(meta.name)}</td><td class="r">${x}</td><td class="r">${CFG_PHYS(x)}</td>
+      <td>${fs === 0 ? "in" : fs === 1 ? "out" : esc(fnames[fs] || "?")}</td><td><span class="lv ${lvl ? "h" : "l"}">${lvl ? "high" : "low"}</span></td><td class="r">${g.rate[x] ? g.rate[x] : "–"}</td>
+      <td class="muted">${g.changed[x] ? "yes" : "–"}</td></tr>`;
+  };
+  const thead = `<tr><th>name</th><th title="BCM GPIO">GPIO</th><th title="physical pin">pin</th><th>fn</th><th>level</th><th title="edges per second">e/s</th><th title="changed since connect">chg</th></tr>`;
+  const half = Math.ceil(rows.length / 2);
+  h += `<div class="ptables"><table class="pt">${thead}${rows.slice(0, half).map(tr).join("")}</table><table class="pt">${thead}${rows.slice(half).map(tr).join("")}</table></div>`;
+  return h;
+}
+function CFG_PHYS(gpio) { return CFG.header.indexOf(gpio); }
+
+/* ------------------------------------------------------------------ target editing */
+function editTarget(n) {
+  EDITING[n] = true;
+  const w = part(n, "twrap"), cur = LAST ? LAST.boards[n].conn.target : "";
+  w._h = null;
+  w.innerHTML = `<form class="target-form"><input value="${esc(cur)}" placeholder="user@192.168.1.x or local" spellcheck="false">
+    <button class="btn primary" type="submit">connect</button><button class="btn" type="button">cancel</button><span class="err"></span></form>`;
+  const f = w.querySelector("form"), inp = f.querySelector("input");
+  inp.focus(); inp.select();
+  f.querySelector('button[type="button"]').onclick = () => { EDITING[n] = false; };
+  inp.onkeydown = e => { if (e.key === "Escape") EDITING[n] = false; };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const r = await fetch("/api/target", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({board: n, target: inp.value.trim()})});
+      const j = await r.json();
+      if (j.ok) EDITING[n] = false; else f.querySelector(".err").textContent = j.error;
+    } catch (err) { f.querySelector(".err").textContent = "viewer not reachable"; }
+  };
+}
+
+/* ------------------------------------------------------------------ events */
+function renderEvents(names) {
+  setHTML($("#evfilter"), ["all", ...names].map(x => `<button class="btn ${FILTER === x ? "on" : ""}" onclick="FILTER='${x}';SEEN_SEQ.top=-1;renderEvents(${esc(JSON.stringify(names))})">${x === "all" ? "both boards" : x}</button>`).join(" "));
+  const top = EVENTS.length ? EVENTS[0].seq : 0;
+  if (top === SEEN_SEQ.top && SEEN_SEQ.server === SERVER_ID) return;
+  const prevTop = SEEN_SEQ.server === SERVER_ID ? SEEN_SEQ.top : top;
+  SEEN_SEQ.top = top; SEEN_SEQ.server = SERVER_ID;
+  const list = EVENTS.filter(e => FILTER === "all" || e.board === FILTER);
+  $("#evcount").textContent = `${list.length} events (newest first, last 300 kept)`;
+  $("#evlog").innerHTML = list.length ? list.map(e => `<tr class="r-${esc(e.kind)} ${prevTop >= 0 && e.seq > prevTop ? "fresh" : ""}"><td class="t">${fmtClock(e.t)}</td>
+    <td class="b"><span class="chip ${esc(e.board)}">${esc(e.board)}</span></td><td class="k"><span class="kind k-${esc(e.kind)}">${esc(e.kind)}</span></td><td class="m">${esc(e.msg)}</td></tr>`).join("")
+    : `<tr><td class="muted">no events yet</td></tr>`;
+}
+
+connect();
+</script>
+</body>
+</html>
