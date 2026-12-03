@@ -24,6 +24,8 @@
 html, body { margin: 0; background: var(--bg); color: var(--text);
   font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif; }
 code, pre, .mono { font-family: var(--mono); font-size: 12px; }
+table.sc .tag, table.sc .badge { white-space: nowrap; }
+.toplink { color: var(--info); font-size: 13px; text-decoration: none; }
 code { background: var(--card2); padding: 0 4px; border-radius: 4px; }
 
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
@@ -211,6 +213,22 @@ tr.r-radio { border-left-color: var(--pink); } tr.r-power, tr.r-error { border-l
 tr.r-power td.m, tr.r-error td.m { color: var(--bad); }
 tr.fresh td { animation: fresh 2s ease-out; }
 @keyframes fresh { 0% { background: color-mix(in srgb, var(--info) 22%, transparent); } 100% { background: transparent; } }
+/* radio schemes per mode */
+.schemes { margin: 0 20px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px 14px; }
+.schemes .bar2 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.schemes h2 { font-size: 15px; margin: 0; }
+.schemes .wrap { overflow-x: auto; }
+table.sc { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 880px; }
+table.sc th { text-align: left; font-size: 11px; font-weight: 650; color: var(--muted); padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.sc td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.sc td.m { font-weight: 750; font-size: 14px; white-space: nowrap; }
+table.sc td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.sc td .sub { display: block; color: var(--muted); font-size: 11.5px; }
+table.sc td.diff { background: color-mix(in srgb, var(--warn) 18%, transparent); }
+table.sc td.illegal { color: var(--bad); font-weight: 650; }
+table.sc tr.sel td { background: color-mix(in srgb, var(--info) 10%, transparent); }
+table.sc tr.sel td.diff { background: color-mix(in srgb, var(--warn) 22%, transparent); }
+.mono { font-family: var(--mono); font-size: 12px; }
 .muted { color: var(--muted); }
 </style>
 </head>
@@ -219,10 +237,12 @@ tr.fresh td { animation: fresh 2s ease-out; }
   <h1>Team C boards — live</h1>
   <div class="dots" id="dots"></div>
   <span id="demo"></span>
+  <a class="toplink" href="#schemes">radio scheme per mode ↓</a>
   <span class="spacer"></span>
   <span class="sse" id="sse">connecting to the viewer…</span>
 </header>
 <main class="boards" id="boards"></main>
+<section class="schemes" id="schemes"></section>
 <section class="events">
   <div class="bar2">
     <h2>Events</h2>
@@ -271,7 +291,79 @@ function onState(st) {
   const names = Object.keys(st.boards);
   setHTML($("#dots"), names.map(n => { const c = st.boards[n].conn; return `<span class="pill"><span class="dot ${c.state}"></span>${esc(n)} <span class="muted" style="font-weight:500">${esc(c.state)}</span></span>`; }).join(""));
   for (const n of names) { if (!BUILT[n]) build(n); render(n, st.boards[n], st.now); }
+  renderSchemes(st, names);
   renderEvents(names);
+}
+
+
+/* ------------------------------------------------------------- radio schemes per mode */
+const SC_MODES = ["qm", "sri", "mrm", "nm"];
+const SC_NAMES = {qm: "Quick Mode", sri: "Short Range Indiv.", mrm: "Mid Range Multiple", nm: "Network Mode"};
+function scFmt(key, v) {
+  if (!v) return {t: "–"};
+  if (key === "channel") return v.channel == null ? {t: "–"} : {t: `ch ${v.channel}`, sub: v.mhz ? `${v.mhz} MHz` : ""};
+  if (key === "rate") return {t: v.rate || "–"};
+  if (key === "pa") {
+    if (!v.pa) return {t: "–"};
+    return v.pa === "min" ? {t: "min", sub: "−18 dBm chip · 10 mW e.i.r.p."}
+                          : {t: v.pa, sub: "over 10 mW e.i.r.p. on one channel", bad: true};
+  }
+  if (key === "address") return {t: v.address || "–", mono: true};
+  if (key === "ack") {
+    if (v.ack == null) return {t: "–"};
+    if (!v.ack) return {t: "no auto-ACK", sub: "broadcast"};
+    const r = v.retries; return {t: "hardware ACK", sub: r ? `${r.count} retries × ${(r.delay_us / 1000).toFixed(1)} ms` : ""};
+  }
+  if (key === "payload") return {t: v.payload || "–", sub: v.crc ? `CRC ${v.crc}` : ""};
+  if (key === "protocol") return {t: v.protocol || "–"};
+  return {t: String(v[key] ?? "–")};
+}
+function scCell(key, vals, names) {
+  const f = names.map(n => scFmt(key, vals[n]));
+  const have = names.filter((n, i) => vals[n]);
+  const same = have.length < 2 || have.every(n => JSON.stringify(scFmt(key, vals[n])) === JSON.stringify(scFmt(key, vals[have[0]])));
+  const cls = (key === "channel" || key === "rate") ? "n" : "";
+  if (same) {
+    const x = have.length ? scFmt(key, vals[have[0]]) : {t: "–"};
+    return `<td class="${cls}${x.bad ? " illegal" : ""}"><span class="${x.mono ? "mono" : ""}">${esc(x.t)}</span>${x.sub ? `<span class="sub">${esc(x.sub)}</span>` : ""}</td>`;
+  }
+  return `<td class="${cls} diff" title="C1 and C2 differ: both boxes must use the same scheme">` + names.map((n, i) =>
+    `<span class="chip ${n}">${n}</span> <span class="${f[i].mono ? "mono" : ""}">${esc(f[i].t)}</span>${f[i].sub ? `<span class="sub">${esc(f[i].sub)}</span>` : ""}`).join("<br>") + `</td>`;
+}
+function scStatus(b, mode) {
+  if (!b || b.conn.state !== "online") return `<span class="muted">offline</span>`;
+  const out = [];
+  const run = (b.slow?.procs || []).find(p => p.prog === "main.py" && String(p.opts?.mode || "").toLowerCase() === mode);
+  if (run) out.push(`<span class="badge run">running ${esc(String(run.opts?.role || "").toUpperCase())}</span>`);
+  const sw = b.panel?.available ? String(b.panel?.mode?.value || "").toLowerCase() : "";
+  if (sw === mode) out.push(`<span class="tag ok">mode switch</span>`);
+  const ov = b.slow?.schemes?.modes?.[mode]?.overrides || [];
+  if (ov.length) out.push(`<span class="tag" title="config.json on this box overrides the mode file">config.json: ${esc(ov.join(", "))}</span>`);
+  return out.join(" ") || `<span class="muted">·</span>`;
+}
+function renderSchemes(st, names) {
+  const sch = {}; for (const n of names) sch[n] = st.boards[n].slow?.schemes;
+  if (!names.some(n => sch[n]?.modes)) {
+    setHTML($("#schemes"), `<div class="bar2"><h2>Radio scheme per mode</h2><span class="muted">waiting for the boards (read from ~/mtp_transciever on each Pi)…</span></div>`);
+    return;
+  }
+  const commits = names.map(n => sch[n]?.commit ? `<span class="chip ${n}">${n}</span> <span class="mono">${esc(sch[n].branch || "?")} @ ${esc(sch[n].commit)}</span>` : `<span class="chip ${n}">${n}</span> <span class="muted">–</span>`);
+  const cs = names.map(n => sch[n]?.commit).filter(Boolean);
+  const codeTag = cs.length > 1 && new Set(cs).size > 1 ? `<span class="tag bad">different code on the boxes</span>` : cs.length > 1 ? `<span class="tag ok">same code</span>` : "";
+  const cols = [["protocol", "Protocol"], ["channel", "Channel"], ["rate", "Data rate"], ["pa", "PA / power"],
+                ["address", "Address"], ["ack", "ACK"], ["payload", "Payload"]];
+  const rows = SC_MODES.map(m => {
+    const vals = {}; for (const n of names) vals[n] = sch[n]?.modes?.[m];
+    const sel = names.some(n => { const b = st.boards[n]; return String(b.panel?.mode?.value || "").toLowerCase() === m
+      || (b.slow?.procs || []).some(p => String(p.opts?.mode || "").toLowerCase() === m); });
+    return `<tr class="${sel ? "sel" : ""}"><td class="m">${m.toUpperCase()}<span class="sub">${esc(SC_NAMES[m])}</span></td>`
+      + cols.map(([k]) => scCell(k, vals, names)).join("")
+      + names.map(n => `<td>${scStatus(st.boards[n], m)}</td>`).join("") + `</tr>`;
+  }).join("");
+  setHTML($("#schemes"), `<div class="bar2"><h2>Radio scheme per mode</h2>${commits.join(" &nbsp; ")} ${codeTag}
+      <span class="muted">· live from each box's configs/*.json, config.json and the code · amber = the boxes differ</span></div>
+    <div class="wrap"><table class="sc"><thead><tr><th>Mode</th>${cols.map(c => `<th>${c[1]}</th>`).join("")}${names.map(n => `<th>${esc(n)}</th>`).join("")}</tr></thead>
+    <tbody>${rows}</tbody></table></div>`);
 }
 
 /* ------------------------------------------------------------------ card */

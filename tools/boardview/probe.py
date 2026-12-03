@@ -372,6 +372,88 @@ def run_log():
     return {"mtime": st.st_mtime, "lines": lines[-14:]}
 
 
+APP = os.path.expanduser("~/mtp_transciever")
+
+
+def _rate(text):
+    """250k / 1m / 2m / RF24_1MBPS / 1MBPS -> '250 kbps' / '1 Mbps' / '2 Mbps'."""
+    t = str(text or "").lower().replace("rf24_", "").replace("bps", "")
+    return {"250k": "250 kbps", "1m": "1 Mbps", "2m": "2 Mbps"}.get(t, str(text) if text else None)
+
+
+def schemes():
+    """The radio scheme of every mode as this box would run it: the transceiver's own files
+    (configs/<mode>.json, the box's config.json overrides, p2p.py, NMP-1's constants) and its git commit."""
+    if not os.path.isdir(APP):
+        return {"error": f"{APP} not found"}
+    out = {"app": APP, "modes": {}}
+    head = read(f"{APP}/.git/HEAD").strip()
+    if head.startswith("ref: "):
+        ref = head[5:]
+        out["branch"] = ref.rsplit("/", 1)[-1]
+        sha = read(f"{APP}/.git/{ref}").strip()
+        if not sha:
+            for line in read(f"{APP}/.git/packed-refs").splitlines():
+                if line.endswith(" " + ref):
+                    sha = line.split()[0]
+        out["commit"] = sha[:7] or None
+    else:
+        out["commit"] = head[:7] or None
+    try:
+        box = json.loads(read(f"{APP}/config.json") or "{}")
+    except ValueError:
+        box = {"_error": "config.json is not valid JSON"}
+    out["box"] = box
+    overrides = {k: v for k, v in box.items() if k not in ("mode", "tx_rx_mode", "_error")}
+
+    p2p = read(f"{APP}/mtp/p2p.py")
+    m = re.search(r"set_retries\((\d+),\s*(\d+)\)", p2p)
+    retry = {"count": int(m.group(2)), "delay_us": (int(m.group(1)) + 1) * 250} if m else None
+    dyn = re.search(r"dynamic_payloads\s*=\s*(True|False)", p2p)
+    for mode in ("qm", "sri", "mrm"):
+        try:
+            cfg = json.loads(read(f"{APP}/configs/{mode}.json") or "{}")
+        except ValueError:
+            cfg = {}
+        eff = {**cfg, **overrides}
+        ch = eff.get("channel")
+        out["modes"][mode] = {
+            "protocol": "p2p: Enhanced ShockBurst, hardware ACK",
+            "channel": ch, "mhz": 2400 + ch if isinstance(ch, int) else None,
+            "rate": _rate(eff.get("data_rate")), "pa": eff.get("pa_level"), "address": eff.get("address"),
+            "ack": True, "retries": retry,
+            "payload": ("dynamic, " if dyn and dyn.group(1) == "True" else "") + "4 B header + up to 28 B data",
+            "crc": "16 bit", "compression": eff.get("compression"), "spi_hz": eff.get("spi_hz"),
+            "overrides": sorted(k for k in overrides if k in cfg or k in ("channel", "data_rate", "pa_level", "address")),
+        }
+
+    nm_src = read(f"{APP}/mtp/modes/nm/radio.py")
+    if nm_src:
+        def grab(pattern, default=None):
+            g = re.search(pattern, nm_src, re.M)
+            return g.group(1) if g else default
+        try:
+            nm_cfg = json.loads(read(f"{APP}/configs/nm.json") or "{}")
+        except ValueError:
+            nm_cfg = {}
+        ch = grab(r"^CHANNEL\s*=\s*(\d+)")
+        ch = int(ch) if ch else None
+        ack = grab(r"^AUTO_ACK\b[^\n]*=\s*(True|False)\s*$")
+        size = grab(r"^PAYLOAD_SIZE\s*=\s*(\d+)")
+        out["modes"]["nm"] = {
+            "protocol": "NMP-1: broadcast, relay, HAVE-bitmap repair",
+            "channel": ch, "mhz": 2400 + ch if ch is not None else None,
+            "rate": _rate(grab(r"data_rate\s*=\s*pyrf24\.RF24_(\w+)")),
+            "pa": {**nm_cfg, **overrides}.get("pa_level"),
+            "address": ("0x" + grab(r'ADDRESS\s*=\s*bytes\.fromhex\("([0-9A-Fa-f]+)"\)', "")) or None,
+            "ack": ack == "True" if ack else None, "retries": None,
+            "payload": f"static {size} B" if size else None,
+            "crc": (grab(r"RF24_CRC_(\d+)") or "?") + " bit",
+            "overrides": sorted(k for k in overrides if k == "pa_level"),
+        }
+    return out
+
+
 class Slow(threading.Thread):
     """Everything that is not GPIO, on its own thread so the 200 Hz sampling never waits."""
 
@@ -405,6 +487,8 @@ class Slow(threading.Thread):
                 if tick % 5 == 0:
                     kw["net"] = network()
                     kw["battery"] = max17048_read()
+                if tick % 10 == 0:
+                    kw["schemes"] = schemes()
                 kw["probe_error"] = None
                 self.put(**kw)
             except Exception as error:      # keep the probe alive; report what broke

@@ -351,6 +351,15 @@ class DemoSource:
                       "mounts": [{"dev": "/dev/sda1" if c1 else "/dev/sda", "at": "/mnt/usb", "fs": "vfat",
                                   "free_mb": 15120 if c1 else 3480, "size_mb": 15380 if c1 else 3700,
                                   "files": files, "count": len(files)}] if mounted else []}
+        p2p = {"protocol": "p2p: Enhanced ShockBurst, hardware ACK", "channel": 74, "mhz": 2474, "rate": "250 kbps",
+               "pa": "min", "address": "TeamC", "ack": True, "retries": {"count": 15, "delay_us": 1500},
+               "payload": "dynamic, 4 B header + up to 28 B data", "crc": "16 bit", "overrides": []}
+        s["schemes"] = {"branch": "modes", "commit": "830f214", "box": {"tx_rx_mode": "tx" if c1 else "rx"},
+                        "modes": {"qm": p2p, "sri": dict(p2p), "mrm": dict(p2p),
+                                  "nm": {"protocol": "NMP-1: broadcast, relay, HAVE-bitmap repair", "channel": 79,
+                                         "mhz": 2479, "rate": "1 Mbps", "pa": "min", "address": "0x1C9B4E9B1C",
+                                         "ack": False, "retries": None, "payload": "static 32 B", "crc": "16 bit",
+                                         "overrides": []}}}
         return s
 
 
@@ -754,6 +763,22 @@ class Board:
                     self.ev("radio", ("radio lost: " if self.radio_ok else "radio not responding: ")
                             + str(rd.get("why")))
                 self.radio_ok = ok
+
+        # radio schemes per mode (the transceiver's configs on this box) and its git commit
+        sc = s.get("schemes")
+        if isinstance(sc, dict) and "modes" in sc:
+            prev = getattr(self, "schemes_prev", None)
+            if prev is None:
+                self.ev("radio", f"transceiver code {sc.get('branch') or '?'} @ {sc.get('commit') or '?'}")
+            else:
+                if sc.get("commit") != prev.get("commit"):
+                    self.ev("radio", f"transceiver code changed: {prev.get('commit')} -> {sc.get('commit')}")
+                for mode, cur in sc["modes"].items():
+                    old = prev.get("modes", {}).get(mode, {})
+                    for key in ("channel", "rate", "pa", "address", "ack", "payload"):
+                        if old and cur.get(key) != old.get(key):
+                            self.ev("radio", f"{mode.upper()} {key}: {old.get(key)} -> {cur.get(key)}")
+            self.schemes_prev = sc
 
         # probe errors
         if "probe_error" in s and s["probe_error"] != self.probe_error:
