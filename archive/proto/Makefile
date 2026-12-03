@@ -1,4 +1,6 @@
-# MTP-F26 Team C - protocol code + PC simulator.
+# MTP-F26 Team C - protocol code + PC simulator. Archived 3-Dec-26 (see archive/README.md):
+# run it as  make -C archive/proto <target>  from the repository root. The file/Unicode module it links
+# (test_encoding_text) stayed live in proto/test_encoding_text.
 #   make test        generate sample files, build, run the simulator suite and the usb_msc tests
 #   make sim         build only;  ./build/sim sri --loss 0.1 ...  /  ./build/sim nm --nodes 12 ...
 #   make usb-xcheck  usb_msc against a FAT image made and checked by pyfatfs (needs: pip install pyfatfs)
@@ -24,7 +26,7 @@ LNX = port/linux
 LINUX_SRC = $(LNX)/node.c $(LNX)/radio.c $(LNX)/phy_udp.c $(LNX)/phy_nrf24.c $(LNX)/store.c $(LNX)/stick.c \
 	$(LNX)/ui.c $(RADIO)/linux/nrf24_hal_linux.c
 LINUX_FLAGS = -I$(LNX) -I$(RADIO)/linux
-TEXT = test_encoding_text
+TEXT = ../../proto/test_encoding_text
 TEXT_OBJ = build/text/encoding_stream.o build/text/encoding_stream_c.o
 LINUX_FLAGS += -I$(TEXT)
 

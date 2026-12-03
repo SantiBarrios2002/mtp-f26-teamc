@@ -1,106 +1,81 @@
-# MTP F26 · Team C workspace
+# MTP F26 · Team C
 
-Team C's working repository for the **MTP F26** course project at UPC (Network Upgrade III +
-Sustainability competition). It contains radio analysis and firmware, the Raspberry Pi 3
-node, protocol simulator, KiCad hardware designs and LaTeX reports.
+Team C's repository for the **MTP F26** course project at UPC (Network Upgrade III + Sustainability competition):
+radio analysis, the box hardware (KiCad), the file/Unicode module, the team's reports and tools. The software that
+runs in the boxes lives in the team's transceiver repository (see [Software](#software)).
 
-> **Status (20-Oct-26):**
-> - **Band and hardware.** All four teams use **2.4 GHz** (9-Oct). Each box has one **Ebyte E01-ML01SP4**
->   (nRF24L01+ with PA/LNA) and one **flex omni** at 250 kbps (13-Oct). See [`radio/DECISIONS.md`](radio/DECISIONS.md).
-> - **MRM at 20 dBm (D-R6).** A professor approved 20 dBm e.i.r.p., confirmed on Atenea. MRM therefore runs as a
->   hopping radio with listen-before-talk (CNAF UN-85 a), EN 300 328 adaptive FHSS) on 37 channels in 30 ms hops,
->   gaining +10.5 dB on every link.
-> - **10 mW modes.** SRI, Quick Mode and the fallback use one fixed channel at 10 mW. NM is also at 10 mW, on
->   RF_CH 77, under the inter-team spec [`radio/NM_SPEC.md`](radio/NM_SPEC.md).
-> - **Margins.** On datasheet numbers, MRM 260 m has +13.9 dB and NM +9.9 dB. In the conservative planning case
->   (receiver 3 dB worse, worst antenna direction, −6 dB fade) they fall to +0.9 and −3.1 dB, so the field tests
->   decide.
-> - **Controller (18-Oct).** The software targets a Raspberry Pi 3 (WiFi/BT chip disabled or desoldered, Atenea Q22). The
->   radio does not change; power and the Linux software port do ([Pi 3 switch page](briefs/)).
-> - **File/Unicode layer (20-Oct).** Integrated into `teamc-node`: verified SD caches, checked sender reads,
->   complete-stream validation and separate UTF-8 text views. Original file bytes, BOMs and line endings are preserved.
-> - **Still to prove on hardware.** Hop sync between boxes and the Linux port exist only in the simulator and
->   in host tests.
-> - **Ownership.** The hardware and protocol pages are **suggestions** to the electronics and protocols teams,
->   who own those decisions.
+The top level shows only what the built boxes use. Earlier designs that were never built and the C software the team
+dropped on 3-Dec-26 are in [`archive/`](archive/README.md).
 
-## Read first
+## The box
 
-| Document | For |
+Two boxes, **C1** and **C2**, each with:
+
+| Part | What |
 |---|---|
-| [`radio/NM_SPEC.md`](radio/NM_SPEC.md) · [`briefs/MTP NM Interop Spec v1.0.pdf`](briefs/) | **Network Mode interop spec for all teams** (draft v1.0): nRF24 registers, frame, gossip rules, CRC, test vector, interop test |
-| [`briefs/TeamC Radio Brief v0.11.pdf`](briefs/) | 2.4 GHz band, module (E01-ML01SP4), one omni, 20 dBm hopping (D-R6, all teams hop), link budget incl. the conservative planning case, test plan |
-| [`briefs/TeamC Pi 3 Switch v0.1.pdf`](briefs/) | What moving from the Pico 2 to a Raspberry Pi 3 changes: power, software, timing, reboot cost, BoM |
-| [Hardware Proposal v0.6](briefs/TeamC%20Hardware%20Proposal%20v0.6.pdf) | KiCad carrier status, renders, BoM, fabrication rules and requests to electronics |
-| [`briefs/TeamC Protocol Proposal v0.4.1.pdf`](briefs/) | Suggested protocol for protocols & software, **where each protocol spec lives**, simulator results |
-| [File/Unicode guide](proto/test_encoding_text/guide/main.pdf) · [LaTeX](proto/test_encoding_text/guide/main.tex) | Build commands, C/Python/C++ APIs, node integration, BOM policies and validation |
-| [Task 11 report](docs/task_11_unicode/report/main.pdf) · [LaTeX](docs/task_11_unicode/report/main.tex) | Unicode file transfer, BOMs, binary file handling and chunk boundaries |
-| [`CLAUDE.md`](CLAUDE.md) | Team, calendar, status, next steps and session log (kept up to date each session) |
+| Controller | **Raspberry Pi 3 Model A+**, Raspberry Pi OS 13 (trixie, 64-bit) on a microSD card; Bluetooth disabled, WiFi only for development (off for the competition, [`PI_ACCESS.md`](PI_ACCESS.md)) |
+| Radio | **Ebyte E01-ML01SP4** (genuine nRF24L01+ with PA/LNA, 14.5 × 18 mm, IPEX) on the single-sided **SP4 breakout** made at the UPC lab mill ([`hw/sp4-breakout/`](hw/sp4-breakout/)); SPI0 at 4 MHz, CE = GPIO 22, CSN = CE0, IRQ = GPIO 24 |
+| Antenna | One **Ebyte TX2400-FPC-2509** flex omni ("2 dBi", IPEX) per box, the same in every mode ([`radio/DECISIONS.md`](radio/DECISIONS.md) D-R5c) |
+| Carrier | **Rev C "simple"** ([`hw/teamc-carrier-simple/`](hw/teamc-carrier-simple/)): one copper layer milled at the UPC lab, through-hole parts and hand-soldered modules, 4 wire links, ERC 0, DRC 0/0/0, 120 × 68 mm. One protected **18650** cell in a holder on the board → 5×20 fuse → **Pololu U3V70F5** 5 V boost → **Pololu #5388** ideal diode → the Pi over a 2×20 ribbon; **MCP1700** 3.3 V LDO for the radio; **Adafruit MAX17048 #5580** fuel gauge on I2C (0x36); Adafruit #4410 USB-C charger off-board. BoM €148.29/box ([`hw/BOM_revC.csv`](hw/BOM_revC.csv)); build and test guide [`hw/REVC_GUIDE.md`](hw/REVC_GUIDE.md) |
+| Panel | **GO/STOP** button (GPIO 17), **ON-OFF-ON mode switch** (GPIO 23 = NM, GPIO 16 = MRM, centre = SRI), green activity LED (GPIO 5), red status LED (GPIO 6); harness drawings in [`hw/panel_wiring/`](hw/panel_wiring/index.html) |
 
-## Specs: where each interface is defined
+## Radio choices
 
-| Spec | File | Audience |
-|---|---|---|
-| NM interop (radio + frame + gossip) | [`radio/NM_SPEC.md`](radio/NM_SPEC.md) | all teams |
-| SRI/MRM link frames, ARQ, resume, POLL | [`proto/src/frames.h`](proto/src/frames.h), [`proto/src/link.h`](proto/src/link.h) | Team C |
-| Radio register profiles | [`radio/phy_config.py`](radio/phy_config.py) → [`radio/fw/nrf24_config.h`](radio/fw/nrf24_config.h) | Team C |
-| Radio driver API + HAL | [`radio/fw/nrf24.h`](radio/fw/nrf24.h) | Team C |
-| Compression (one deflate stream, 4 KB buffers) | [`proto/src/codec.h`](proto/src/codec.h) | Team C |
-| USB stick I/O (FAT/exFAT, MBR/GPT) | [`proto/src/usb_msc.h`](proto/src/usb_msc.h) | Team C |
-| File verification and Unicode decoding (C ABI) | [`proto/test_encoding_text/encoding_stream_c.h`](proto/test_encoding_text/encoding_stream_c.h) | Team C |
-| NM relay log | [`proto/src/nm_log.h`](proto/src/nm_log.h) | Team C (others may copy) |
+- **Band:** 2.4 GHz ISM (2400–2483.5 MHz), chosen by all four teams on 9-Oct-26 (D-R1b).
+- **QM, SRI and MRM:** one fixed channel, **RF_CH 74 (2474 MHz), 250 kbps GFSK**, Enhanced ShockBurst with hardware
+  ACK (15 retries), address `TeamC`, PA at its minimum step (RF_PWR −18 dBm), so the e.i.r.p. stays within the
+  **10 mW** of CNAF UN-85 b). SRI was tried at 2 Mbps and went back to 250 kbps.
+- **NM:** the team's **NMP-1** protocol (broadcast with relay and HAVE-based repair, 27 B fragments) on **RF_CH 79 (2479 MHz), 1 Mbps**,
+  no hardware ACK, PA at minimum. It replaced our earlier inter-team proposal [`radio/NM_SPEC.md`](radio/NM_SPEC.md)
+  (RF_CH 77, 250 kbps) in practice.
+- **Link budget** ([`radio/linkbudget.py`](radio/linkbudget.py), course-corrected AN5142, antennas 0.75 m high), on
+  datasheet numbers at 10 mW and 250 kbps: SRI 70 m **+26.0 dB**, MRM 260 m **+3.4 dB**, NM 100 m hop with −10 dB
+  obstruction **+9.9 dB**. The conservative planning case (receiver 3 dB worse, worst antenna azimuth, −6 dB fade)
+  takes about 13 dB off these, and NMP-1 at 1 Mbps has a receiver about 9 dB less sensitive than at 250 kbps
+  (−85 vs −94 dBm, nRF24L01+ datasheet). Distance tests decide; plan in [`radio/TEST_PLAN.md`](radio/TEST_PLAN.md).
+- **Regulatory checks:** [`radio/phy_config.py`](radio/phy_config.py) checks every nRF24 profile against CNAF UN-85 and,
+  for the 20 dBm hopping design that was studied (D-R6, EN 300 328 adaptive FHSS with LBT), against EN 300 328. That
+  design was approved by the course (Atenea Q3) but only built in the archived C code; the boxes run at 10 mW.
 
-## Layout
+## Software
+
+The program in the boxes is the team's Python transceiver (pyrf24), in its own repository:
+**https://github.com/ddries/mtp_transciever**, branch **`modes`**, commit **`830f214`**.
+
+- `main.py --mode qm|sri|mrm|nm [--role tx|rx]` with one `configs/<mode>.json` per mode; each box's `config.json`
+  holds its usual role (C1 tx, C2 rx). It mounts the USB stick before the round and unmounts it after (`teamc-stick`).
+  In QM/SRI/MRM the file goes zlib-compressed; received files are saved through a temporary file, fsync and rename.
+- `panel.py` runs it **offline from the panel**: started at boot by a systemd user service, GO reads the mode switch
+  and starts `main.py`, STOP ends it (NM saves its file), the LEDs show running / last run OK / failed; everything is
+  logged to `~/teamc-run.log`.
+- Tested on both boxes on 3-Dec-26: QM both ways, SRI, MRM and NM, received files byte-identical; SRI back at
+  250 kbps; the panel service starts by itself after a reboot. Earlier (27-Nov): 1 MB in 21 s (≈ 107 kbps of payload at
+  250 kbps, as the model predicts), eight compression test files (UTF-8 with BOM and CRLF, UTF-16, random, empty, …)
+  identical C1 → C2, QM also C2 → C1, NM relayed through the second box.
+
+## Repository map
 
 | Path | What |
 |---|---|
-| `radio/linkbudget.py` | Course-corrected AN5142 link budget, throughput model, near-far and planning case (`python3 radio/linkbudget.py`) |
-| `radio/MTP-F26_TeamC_Radio_LinkBudget.xlsx` | The same model as a workbook with live formulas (built by `build_workbook.py`; formulas match Python to 0 dB) |
-| `radio/AN5142_course_layout_869MHz.xlsx` | The **course** AN5142 sheet rebuilt in its own layout (course 2.4 GHz example + our old 869 MHz baseline; built by `build_course_sheet.py`) |
-| `radio/phy_config.py` | nRF24 radio profiles, CNAF UN-85 and datasheet checks, e.i.r.p. per antenna, EN 300 328 checks for the hopping profile (D-R6) and option B; generates `radio/fw/nrf24_config.h` |
-| `radio/fw/` | Portable C99 nRF24L01+ driver (power cap per profile, LBT/CCA, hop order, COT/idle), CRC-16, mock radio and host tests |
-| `radio/*.md` | Decisions, electronics handoff, NM interop spec, test plan, Atenea questions |
-| `radio/*.html` | Sources of the four published pages (PDF exports in `briefs/`) |
-| `proto/` | Protocol code (link with resume, NM gossip + relay log, compression, USB stick I/O over FatFs) and the PC simulator. See [`proto/README.md`](proto/README.md) |
-| `proto/test_encoding_text/` | Python/C++ file layer and tests; C bridge used by the Linux node for verified caches and optional text decoding |
-| `hw/` | KiCad: SP4 breakout (ready for the lab) and the Pi 3 A+ HAT carrier (rev A, routed, DRC clean, gerbers in `hw/teamc-carrier/fab/`); read [`hw/DESIGN_NOTES.md`](hw/DESIGN_NOTES.md) |
-| `docs/task_11_unicode/` | Team-authored Task 11 report, LaTeX sources, research tools and reproducible validation |
-| `docs/course_material/`, `docs/encoding_references/` | Local course originals and downloaded references; excluded from Git. See [`docs/README.md`](docs/README.md) |
+| [`radio/`](radio/) | Radio analysis: `linkbudget.py` and its workbook `MTP-F26_TeamC_Radio_LinkBudget.xlsx` (`build_workbook.py`), the course AN5142 sheet rebuilt (`build_course_sheet.py`), `phy_config.py` (nRF24 profiles + CNAF / EN 300 328 checks), `DECISIONS.md`, `TEST_PLAN.md`, `NM_SPEC.md`, `HANDOFF_ET.md`, `ATENEA_QUESTIONS.md`, and the sources of the published pages (`*.html`) |
+| [`hw/`](hw/) | Hardware: `sp4-breakout/` (radio breakout), `teamc-carrier-simple/` (carrier rev C, with `CONCEPT.md` and order files), `lib/` (shared KiCad symbols, footprints, 3D models), `panel_wiring/` (panel harness page), `scripts/` (deterministic KiCad pipelines: `python3 hw/scripts/layout_carrier_simple.py` rebuilds rev C, `build_breakout.py` the breakout), `REVC_GUIDE.md`, `REVC_SHOPPING.md`, `BOM_revC.csv`, `DESIGN_NOTES.md` (all revisions) |
+| [`proto/test_encoding_text/`](proto/test_encoding_text/) | Standalone file/Unicode module (Python and C++17, C ABI): checked file reconstruction, BOM inspection, separate UTF-8 views; guide in `guide/main.pdf` |
+| [`docs/`](docs/README.md) | Task 11 report on Unicode file transfer (`docs/task_11_unicode/`, LaTeX + reproducible validation); course material stays local (not redistributed) |
+| [`briefs/`](briefs/) | PDF exports of the published pages: radio brief, hardware and protocol proposals, Pi 3 switch, NM interop spec |
+| [`tools/`](tools/) | `export_page.py` (page → PDF), `boardview/` (live browser view of both Pis over SSH: status, radio, stick, panel, GPIOs) |
+| [`PI_ACCESS.md`](PI_ACCESS.md), [`.env.example`](.env.example) | How to reach the Pis (SSH, WiFi, serial console, no network); per-box access template |
+| [`CLAUDE.md`](CLAUDE.md) | Team, calendar, status and the session log |
+| [`archive/`](archive/README.md) | Superseded work: carrier rev A (JLCPCB HAT) and rev B (first lab version), their scripts and BoMs; the C software (nRF24 driver + Linux HAL, protocol, simulator, `teamc-node`) |
 
-## File transfer and text reading
-
-`teamc-node` saves the original recovered bytes to the USB stick. Encoding reports and optional UTF-8
-copies stay in its SD-card data directory. Strict automatic decoding is the default; an absent or
-overlapping BOM can leave the encoding unresolved. Use `--text-encoding` to declare an agreed format,
-or `--text-encoding none` to disable text processing. Partial reception at STOP still saves the received
-prefix. See the [node README](proto/port/linux/README.md) for options and cache filenames.
-
-## Quick start
-
-On Linux/Raspberry Pi OS: `sudo apt install build-essential zlib1g-dev python3`.
-The Linux node links C and C++17; `build-essential` supplies the compilers and libstdc++.
+## Checks
 
 ```sh
-make -C radio/fw test        # radio driver and host checks
-make -C proto test           # protocol simulator, USB checks and Linux node build
-make -C proto/test_encoding_text test  # Python/C++ file and Unicode tests
-make -C proto encoding-e2e   # C bridge and whole-node file/Unicode integration
-make -C proto e2e            # the Pi 3 program teamc-node, node against node over an emulated radio (~3 min)
-python3 radio/phy_config.py  # radio profiles: channel, band edge, e.i.r.p. and EN 300 328 checks
-python3 radio/linkbudget.py  # link budget, throughput, near-far, planning case
-cd proto                                               # the simulator reads build/sample.txt from here
-./build/sim sri --loss 0.1 --blackout 20:30            # try your own scenario
-./build/sim sri --fhss 0.1 --loss 0.05 --ack-loss 0.3  # MRM: hopping, 10 % of hops busy, lost ACKs (~58 s)
-./build/sim nm --nodes 10                              # Network Mode gossip (~12 s to the far end)
+python3 radio/phy_config.py                       # radio profiles: channel, band edge, e.i.r.p., EN 300 328 (all OK)
+python3 radio/linkbudget.py                       # link budget, throughput, near-far, planning case
+make -C proto/test_encoding_text test             # file/Unicode module (C++ and Python)
+python3 docs/task_11_unicode/research_tools/validar_task11.py   # Task 11 validation (172 checks)
+kicad-cli pcb drc --schematic-parity --severity-all hw/teamc-carrier-simple/teamc-carrier-simple.kicad_pcb
 ```
-
-[GitHub Actions](https://github.com/SantiBarrios2002/mtp-f26-teamc/actions/workflows/encoding-tests.yml)
-runs the radio/protocol suites, file/Unicode tests, node integration/reboot tests and
-ARM32/AArch64 compile checks for the file module and C bridge.
-Physical Pi, radio and USB tests remain pending.
-
-**The team's Pis** (C1, C2): hostnames, users, SSH, shutting down, another WiFi and a Pi with no network are in
-[`PI_ACCESS.md`](PI_ACCESS.md). Passwords: ask Santiago.
-
-Rebuilding the workbook needs `openpyxl` (`pip install openpyxl`); `make -C proto usb-xcheck PYTHON=<python with
-pyfatfs and "setuptools<81">` cross-checks the USB code against a second FAT implementation.
+Needs `build-essential`, `zlib1g-dev` and Python 3; the KiCad scripts need KiCad 10 with its Python (`pcbnew`).
+[GitHub Actions](https://github.com/SantiBarrios2002/mtp-f26-teamc/actions/workflows/encoding-tests.yml) runs these
+(without KiCad), a syntax check of the Python scripts, ARM builds of the file module and the archived C host tests.

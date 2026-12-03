@@ -1,7 +1,7 @@
 # Connecting to the team's Raspberry Pis
 
 How to reach Team C's two Raspberry Pi 3 A+ boxes while developing: on the network they know, on a different
-WiFi, and when they cannot reach any network. Setup of a fresh card: [`proto/port/linux/README.md`](proto/port/linux/README.md)
+WiFi, and when they cannot reach any network. Setup of a fresh card: [`archive/proto/port/linux/README.md`](archive/proto/port/linux/README.md)
 "Pi setup". Last updated 22-Oct-26.
 
 | Box | Hostname | User | State |

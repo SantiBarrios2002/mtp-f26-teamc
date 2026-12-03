@@ -125,7 +125,7 @@ td.total{font-weight:600;border-top:2px solid var(--rule)}
   <div class="lede" style="margin:.7rem 0"><b>New in v0.7 (21 Oct): the carrier is routed.</b> Details in <a href="#s-carrier">The carrier board</a>.
     <ul class="tight">
       <li><b>Pi 3 A+ HAT carrier, rev A:</b> every net is routed. DRC shows <b>0 violations, 0 unconnected, 0 schematic-parity issues</b>.</li>
-      <li><b>Fab files are ready</b> in <span class="mono">hw/teamc-carrier/fab/</span>: gerbers, drill, placement file for assembly, assembly PDF and BoM. The zip is ready to upload to a JLCPCB-class fab.</li>
+      <li><b>Fab files are ready</b> in <span class="mono">archive/hw/teamc-carrier/fab/</span>: gerbers, drill, placement file for assembly, assembly PDF and BoM. The zip is ready to upload to a JLCPCB-class fab.</li>
       <li><b>Real 3D renders</b> with every part body, including the HAT sitting on the Pi.</li>
       <li><b>For you:</b> a short review list (5 points in <span class="mono">hw/DESIGN_NOTES.md</span>), then the order in early November.</li>
     </ul></div>
@@ -160,7 +160,7 @@ td.total{font-weight:600;border-top:2px solid var(--rule)}
     <li><b>Radio: one Ebyte E01-ML01SP4 per box</b>, unchanged: a genuine nRF24L01+ with PA and LNA, SMD <b>14.5 × 18 mm</b>, 8 castellations at 1.27 mm plus 2 GND half-holes, and an IPEX antenna socket. <b>VCC is 2.0–3.6 V only</b>, so it keeps its own 3.3 V regulator from the cell, never the Pi's 3V3 pin. The same module goes from the bench (on the breakout) to the final boxes.</li>
     <li><b>Board: a 2-layer HAT carrier</b> on the Pi's 40-pin header, <b>routed in KiCad, rev A, DRC clean, gerbers ready</b> (<a href="#s-carrier">below</a>). It carries the SP4, the radio LDO, the 5.1 V boost that feeds the Pi, an ideal diode, the fuel gauge, the charger, ESD protection, and JST-XH leads to the panel controls. The antenna is the Ebyte TX2400-FPC-2509 flex, stuck on a box wall and plugged into the module, so there is no RF circuitry on our board.</li>
     <li><b>Power: one protected 18650 Li-ion cell</b> (3000 mAh or more) on the box floor, charged on board through a charge-only USB-C port. The Pi and radio draw about 2 W, so one cell lasts about 4–5 h with the A+. For longer, wire a second holder in parallel into the same battery lead.</li>
-    <li><b>Cost: ≈ €102 per device</b> from the BoM (<span class="mono">hw/BOM.csv</span>), against the 150 € cap. That includes the Pi, the microSD, panel controls, mechanics and the lab PCB at €15.</li>
+    <li><b>Cost: ≈ €102 per device</b> from the BoM (<span class="mono">archive/hw/BOM.csv</span>), against the 150 € cap. That includes the Pi, the microSD, panel controls, mechanics and the lab PCB at €15.</li>
   </ol>
 </section>
 
@@ -233,7 +233,7 @@ flowchart LR
 
 <section aria-labelledby="s-carrier">
   <div class="col"><h2 id="s-carrier">The carrier board (KiCad rev A, 21 Oct)</h2>
-  <p>Designed and routed by the radio team for you to review and order. Everything lives in the repo under <a href="https://github.com/SantiBarrios2002/mtp-f26-teamc/tree/main/hw"><span class="mono">hw/</span></a>. Read <span class="mono">hw/DESIGN_NOTES.md</span> first; its section "State of the carrier board on 21-Oct" lists what to check. The schematic files are generated from <span class="mono">hw/teamc-carrier/sheets/*.py</span>, so edit those and run <span class="mono">python3 hw/scripts/build_carrier.py</span>.</p></div>
+  <p>Designed and routed by the radio team for you to review and order. Everything lives in the repo under <a href="https://github.com/SantiBarrios2002/mtp-f26-teamc/tree/main/hw"><span class="mono">hw/</span></a>. Read <span class="mono">hw/DESIGN_NOTES.md</span> first; its section "State of the carrier board on 21-Oct" lists what to check. The schematic files are generated from <span class="mono">archive/hw/teamc-carrier/sheets/*.py</span>, so edit those and run <span class="mono">python3 archive/hw/scripts/build_carrier.py</span>.</p></div>
   <div class="grid2">
     <figure class="card" style="margin:0"><img src="carrier_top.png" alt="Top view of the routed carrier HAT with component bodies: boost and ideal diode top-left by the header's 5 V pins, battery lead and USB-C on the left edge, three panel leads along the bottom edge, the SP4 radio module bottom-right with its IPEX socket at the corner" loading="lazy"><figcaption class="sub">Carrier, top: 65 × 56 mm, the A+ outline and holes. DNP parts (the buck-boost option) show as bare pads.</figcaption></figure>
     <figure class="card" style="margin:0"><img src="carrier_iso.png" alt="Isometric view of the routed carrier HAT with JST-XH panel leads, USB-C, electrolytics and the SP4 module" loading="lazy"><figcaption class="sub">Carrier, isometric.</figcaption></figure>
@@ -244,12 +244,12 @@ flowchart LR
     <thead><tr><th>Item</th><th>State</th><th>Where / notes</th></tr></thead>
     <tbody>
       <tr><td><b>SP4 breakout</b></td><td class="verdict"><span class="pill p-ok">ready for the lab</span></td><td>Single-sided, 31 × 37.5 mm. 1 × 8 header in the usual nRF24 order plus a 1 × 2 bench-supply header; 10 µF + 100 nF + 100 µF. ERC/DRC 0. Gerbers, drill and 1:1 copper PDFs (plain and mirrored) in <span class="mono">hw/sp4-breakout/fab/</span>. Measure one module (14.5 mm) before etching.</td></tr>
-      <tr><td>Carrier schematic</td><td class="verdict"><span class="pill p-ok">complete</span></td><td>4 sheets (power, pi_header, radio, ui), ERC 0 errors / 0 warnings, pin map checked against <span class="mono">ui.c</span>, the radio README and pinout.xyz. An independent review found no blockers; its fixes are in, with the table in DESIGN_NOTES. PDF: <span class="mono">hw/teamc-carrier/teamc-carrier_schematic.pdf</span>.</td></tr>
+      <tr><td>Carrier schematic</td><td class="verdict"><span class="pill p-ok">complete</span></td><td>4 sheets (power, pi_header, radio, ui), ERC 0 errors / 0 warnings, pin map checked against <span class="mono">ui.c</span>, the radio README and pinout.xyz. An independent review found no blockers; its fixes are in, with the table in DESIGN_NOTES. PDF: <span class="mono">archive/hw/teamc-carrier/teamc-carrier_schematic.pdf</span>.</td></tr>
       <tr><td>Placement</td><td class="verdict"><span class="pill p-ok">done</span></td><td>Boost laid out as TI's example, next to header pins 2/4. Battery path J20 → fuse → Q1 → Q2 on the left edge, charger and USB-C below it. Panel leads on the bottom edge. SP4 bottom-right, ≥ 45 mm from the Pi's wireless can, no tracks under it on either layer.</td></tr>
       <tr><td>Routing</td><td class="verdict"><span class="pill p-ok">done</span></td><td><b>DRC: 0 violations, 0 unconnected, 0 schematic-parity issues</b>, at all severities. The power path is routed by script with the boost copper areas and wide tracks. The rest was routed by Freerouting, and a short finishing pass handled the pins it could not reach. Ground pours are on both layers, with 71 GND vias. 696 tracks, 146 vias.</td></tr>
       <tr><td>What the finishing pass changed</td><td class="verdict"><span class="pill p-warn">please review</span></td><td>The GND pins of the MAX17048 and the TPS63001 are tied to their exposed pads. In the DNP buck-boost option, L2 is turned 90° (TI's layout) and C15 180°, and one 3V3_RADIO via moved. Some ground pockets reach the main pour through short GND tracks. All of it is in DESIGN_NOTES, with 5 review points.</td></tr>
       <tr><td>Fab rules</td><td class="verdict"><span class="pill p-warn">fab, not lab</span></td><td>0.2 mm clearance, 0.25 mm signals, 0.15 mm at the two 0.5 mm-pitch chips, plated vias. That fits a JLCPCB-class 2-layer fab (≈ €1/board, 1–2 weeks). At the lab-safe 0.3 mm this board does not route.</td></tr>
-      <tr><td>Gerbers for the carrier</td><td class="verdict"><span class="pill p-ok">ready</span></td><td><span class="mono">hw/teamc-carrier/teamc-carrier_gerbers.zip</span> (gerbers and drill) uploads as-is: 2 layers, 1.6 mm, HASL, 1 oz. In <span class="mono">fab/</span>: the placement file in JLCPCB's columns (DNP left out), the assembly PDF, and copper PDFs per layer.</td></tr>
+      <tr><td>Gerbers for the carrier</td><td class="verdict"><span class="pill p-ok">ready</span></td><td><span class="mono">archive/hw/teamc-carrier/teamc-carrier_gerbers.zip</span> (gerbers and drill) uploads as-is: 2 layers, 1.6 mm, HASL, 1 oz. In <span class="mono">fab/</span>: the placement file in JLCPCB's columns (DNP left out), the assembly PDF, and copper PDFs per layer.</td></tr>
       <tr><td>Silkscreen and 3D</td><td class="verdict"><span class="pill p-ok">done</span></td><td>59 reference designators fit on the silkscreen at 1.0 or 0.8 mm. The other 26 have no room and are on the assembly drawing only. 3D models for every part, including the SP4 and the MAX17048 (our own).</td></tr>
     </tbody>
   </table></div>
@@ -277,7 +277,7 @@ flowchart LR
 
 <section aria-labelledby="s-bom">
   <div class="col"><h2 id="s-bom">Parts per device</h2>
-  <p>The parts on the KiCad draft, grouped by function. Line-by-line MPNs, suppliers and prices (excluding VAT, 19 Oct) are in <span class="mono">hw/BOM.csv</span>. Electronics owns the final choice and the sourcing. Check stock before ordering: the TPS61022 and the Si2333DDS showed 0 at DigiKey; the AO3401A fits the same footprint.</p></div>
+  <p>The parts on the KiCad draft, grouped by function. Line-by-line MPNs, suppliers and prices (excluding VAT, 19 Oct) are in <span class="mono">archive/hw/BOM.csv</span>. Electronics owns the final choice and the sourcing. Check stock before ordering: the TPS61022 and the Si2333DDS showed 0 at DigiKey; the AO3401A fits the same footprint.</p></div>
   <div class="tbl"><table>
     <thead><tr><th>Function</th><th>Parts</th><th>Why</th><th class="r">€ / device</th></tr></thead>
     <tbody>

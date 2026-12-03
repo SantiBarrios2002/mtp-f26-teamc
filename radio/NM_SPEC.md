@@ -3,7 +3,7 @@
 From: Team C (radio: Santiago, Andrian, Marcos · protocol: Ibrahim, Guillem, Sofia) · 16-Oct-26 ·
 **Draft for agreement between all teams.** Replaces `NM_PHY_PROPOSAL.md` v0.2 (NM channel moved from
 RF_CH 80 to 77, frame and gossip rules added). Reference code: <https://github.com/SantiBarrios2002/mtp-f26-teamc>
-(`proto/src/nm_gossip.c`, `radio/fw/`).
+(`archive/proto/src/nm_gossip.c`, `archive/radio/fw/`).
 
 ## 1. Why a common spec
 
@@ -126,7 +126,7 @@ If your code builds these exact bytes from that file, and reassembles the file f
 
 Evidence that a box took part, written next to its copy: role (origin/relay), file_id, CRC-32, when the
 first frame was heard and the file completed, how many broadcasts and frames it sent, when each chunk first
-arrived. Plain text. Our format: `proto/src/nm_log.c`. Not required by the rules; the copy is the proof.
+arrived. Plain text. Our format: `archive/proto/src/nm_log.c`. Not required by the rules; the copy is the proof.
 
 ## 8. Interop test
 

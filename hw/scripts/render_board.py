@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """3D renders of a Team C board with component bodies (kicad-cli pcb render, raytraced).
 
-    python3 hw/scripts/render_board.py hw/teamc-carrier/teamc-carrier.kicad_pcb --with-pi
+    python3 hw/scripts/render_board.py archive/hw/teamc-carrier/teamc-carrier.kicad_pcb --with-pi
     python3 hw/scripts/render_board.py hw/sp4-breakout/sp4-breakout.kicad_pcb
 
 1. fetch_3d.py: stock models into hw/.3dmodels/ (KiCad's 3D library is not installed here).

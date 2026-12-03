@@ -9,8 +9,8 @@ docs/task_11_unicode/source_images/
 
 # Build output and generated test data
 build/
-radio/fw/build/
-proto/build/
+archive/radio/fw/build/
+archive/proto/build/
 __pycache__/
 *.pyc
 .mypy_cache/

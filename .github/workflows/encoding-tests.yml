@@ -1,4 +1,4 @@
-name: File encoding and transfer tests
+name: File encoding, radio and archive tests
 on:
   push:
   pull_request:
@@ -15,16 +15,12 @@ jobs:
         run: make -C proto/test_encoding_text test
       - name: Task 11 report validation
         run: python3 docs/task_11_unicode/research_tools/validar_task11.py
-      - name: Existing radio tests
-        run: make -C radio/fw test
-      - name: Existing protocol tests
-        run: make -C proto test
-      - name: Node file and Unicode integration tests
-        run: make -C proto encoding-e2e
-      - name: Existing node transfer and reboot tests
-        run: make -C proto e2e
       - name: Radio configuration checks
         run: python3 radio/phy_config.py
+      - name: Link budget model
+        run: python3 radio/linkbudget.py > /dev/null
+      - name: Python syntax (radio, hardware scripts, tools)
+        run: python3 -m py_compile radio/*.py hw/scripts/*.py hw/scripts/teamc_lib/*.py hw/teamc-carrier-simple/sheets/*.py tools/*.py tools/boardview/*.py
       - name: Raspberry Pi ARM builds (32-bit and 64-bit)
         working-directory: proto/test_encoding_text
         run: |
@@ -32,3 +28,12 @@ jobs:
           aarch64-linux-gnu-g++ -D_FILE_OFFSET_BITS=64 -std=c++17 -O2 -Wall -Wextra -Werror encoding_stream.cpp main.cpp -o build/encoding_stream_aarch64
           arm-linux-gnueabihf-g++ -D_FILE_OFFSET_BITS=64 -std=c++17 -O2 -Wall -Wextra -Werror -c encoding_stream_c.cpp -o build/encoding_stream_c_armhf.o
           aarch64-linux-gnu-g++ -D_FILE_OFFSET_BITS=64 -std=c++17 -O2 -Wall -Wextra -Werror -c encoding_stream_c.cpp -o build/encoding_stream_c_aarch64.o
+      # Archived C code (dropped 3-Dec-26 for the team's Python transceiver; see archive/README.md). Its host tests
+      # still run from the archive paths, so the archive stays buildable and the C bridge of the file module keeps a
+      # whole-node test. The ~3-minute node-against-node e2e (make -C archive/proto e2e) is no longer run in CI.
+      - name: Archived radio driver tests
+        run: make -C archive/radio/fw test
+      - name: Archived protocol simulator and USB tests
+        run: make -C archive/proto test
+      - name: Archived node file and Unicode integration tests (file module C bridge)
+        run: make -C archive/proto encoding-e2e

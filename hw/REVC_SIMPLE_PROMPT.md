@@ -13,17 +13,17 @@ solder and debug it**. Clarity and buildability beat cleverness and compactness 
 ## 0. Read first (in this order)
 1. `CLAUDE.md` — team, calendar, working rules, status, session log. Follow its working rules (worktree, one branch
    `main`, tests before ending, update Status + Session log).
-2. `hw/REVB_LAB_PLAN.md` — why the carrier is made at the UPC lab mill, the lab rules, the parts research of 23-Oct.
+2. `archive/hw/REVB_LAB_PLAN.md` — why the carrier is made at the UPC lab mill, the lab rules, the parts research of 23-Oct.
 3. `hw/DESIGN_NOTES.md` — rev A (HAT for an external fab) and rev B (single-layer lab board): what was learned,
    especially the "Carrier rev B" section and its open points.
-4. `hw/REVB_SHOPPING.md` and `hw/BOM_revB.csv` — what is in stock in the EU and what it costs.
-5. `hw/teamc-carrier-lab/sheets/modules.py` — verified pad coordinates of the Pololu U3V70F5, Pololu #5388 and
+4. `archive/hw/REVB_SHOPPING.md` and `archive/hw/BOM_revB.csv` — what is in stock in the EU and what it costs.
+5. `archive/hw/teamc-carrier-lab/sheets/modules.py` — verified pad coordinates of the Pololu U3V70F5, Pololu #5388 and
    Adafruit MAX17048 #5580 (from the makers' CAD).
-6. Software contracts (do not break them): `proto/port/linux/ui.c` (panel inputs/LEDs and their GPIOs),
-   `radio/fw/linux/README.md` + `radio/fw/linux/nrf24_hal_linux.h` (radio SPI0 + CE GPIO 22 + IRQ GPIO 24),
+6. Software contracts (do not break them): `archive/proto/port/linux/ui.c` (panel inputs/LEDs and their GPIOs),
+   `archive/radio/fw/linux/README.md` + `archive/radio/fw/linux/nrf24_hal_linux.h` (radio SPI0 + CE GPIO 22 + IRQ GPIO 24),
    MAX17048 at I2C 0x36 on GPIO 2/3. The pin map table is in `hw/DESIGN_NOTES.md` ("Pin map").
 
-**Leave rev A (`hw/teamc-carrier/`), rev B (`hw/teamc-carrier-lab/`) and the SP4 breakout (`hw/sp4-breakout/`)
+**Leave rev A (`archive/hw/teamc-carrier/`), rev B (`archive/hw/teamc-carrier-lab/`) and the SP4 breakout (`hw/sp4-breakout/`)
 untouched.** Rev C goes in a new folder `hw/teamc-carrier-simple/` with its own scripts (copy and adapt what helps).
 
 ## 1. What rev C is
@@ -147,5 +147,5 @@ section pointing to the guide), CLAUDE.md Status + Session log.
 - Every part THT or a module, except a short justified list; every part in stock in the EU with a link; every part
   has a footprint and a resolved 3D model; BoM ≤ €150 per box including the Pi, the radio and the cell.
 - Santiago approved checkpoints 1–3; `hw/REVC_GUIDE.md` lets a non-specialist assemble and test one box.
-- `make -C radio/fw test`, `make -C proto test`, `python3 radio/phy_config.py` still pass; committed, `main`
+- `make -C archive/radio/fw test`, `make -C archive/proto test`, `python3 radio/phy_config.py` still pass; committed, `main`
   fast-forwarded and pushed (CLAUDE.md: one branch).

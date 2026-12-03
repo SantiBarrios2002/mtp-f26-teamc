@@ -102,12 +102,12 @@ yes, reported by Santiago) · **Owner:** RT (PHY, driver) + PT (hop sync)
   but cannot do the 10 mW fixed-channel mode (NM, Quick Mode, the fallback): not reopened.
 - **NM stays on its fixed channel under UN-85 b)** (10 mW, +9.9 dB). A hopping NM shared by four teams'
   boxes would need network-wide hop sync for a 0.5 kB file: not worth it.
-- **Firmware** (`radio/fw`, 235 checks): only an `lbt` profile may use RF_PWR above −18 dBm
+- **Firmware** (`archive/radio/fw`, 235 checks): only an `lbt` profile may use RF_PWR above −18 dBm
   (`NRF24_RF_PWR_MAX_BITS_FHSS`); a fixed-channel profile asking for it is refused at init. With an lbt
   profile the driver refuses channels outside the hop set, refuses to send without a clear `nrf24_cca()` on
   the current hop, ends the occupancy at 50 ms and waits the idle gap before a re-CCA on the same channel.
   Hop timing (`nrf24_fhss_channel(slot)`) and skipping a busy slot are the protocol's job.
-- **Protocol** (`proto/sim --fhss BUSY`): the link code is unchanged; the radio layer hops. T12: all
+- **Protocol** (`archive/proto/sim --fhss BUSY`): the link code is unchanged; the radio layer hops. T12: all
   10 000 lines in 37.9 s with 5 % loss and 10 % of hops busy; T13: 57.2 s with 25 % busy and a receiver reboot
   (re-sync = one hop cycle). Still to design: hop acquisition on the Pi 3 (RX parks on one channel until
   the sender's slot clock is heard; each frame carries the slot number).
@@ -149,7 +149,7 @@ yes, reported by Santiago) · **Owner:** RT (PHY, driver) + PT (hop sync)
   The UN-85 note in CNAF 2013/2017 states the density limit in its own text; CNAF 2021 refers to the EU decision,
   whose annex keeps "100 mW/100 kHz for FHSS, 10 mW/MHz for other modulations". The CNAF now in force is Orden
   TDF/732/2026 (BOE-A-2026-15661); its consolidated text leaves the UN notes out, so the EU decision is the
-  reference. Switching A ↔ B is one profile change in the firmware; both are built and tested (`radio/fw`, 235 checks).
+  reference. Switching A ↔ B is one profile change in the firmware; both are built and tested (`archive/radio/fw`, 235 checks).
 
 **Reverse if:** T17 shows the RPD threshold cannot meet the CCA level at a useful power, or the hop sync is not
 working on the bench and in a 260 m field test by the **go/no-go on Fri 20-Nov** (not the pretest: too late to

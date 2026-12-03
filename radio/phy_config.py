@@ -3,7 +3,8 @@
 Turns the radio decisions (D-R1b band, D-R2c module, D-R4 channel plan, D-R5c antenna, D-R6
 FHSS; see radio/DECISIONS.md) into nRF24L01+ register values, checks them against CNAF UN-85 b)
 (2400-2483.5 MHz, 10 mW e.i.r.p.), UN-85 a) + ETSI EN 300 328 V2.2.2 for the adaptive-FHSS profile
-(100 mW e.i.r.p.) and the nRF24L01+ Product Specification v1.0, and writes radio/fw/nrf24_config.h.
+(100 mW e.i.r.p.) and the nRF24L01+ Product Specification v1.0, and writes archive/radio/fw/nrf24_config.h
+(the C driver, archived 3-Dec-26; skipped if that folder is not there).
 
 Register facts (nRF24L01+ PS v1.0):
     f       = 2400 + RF_CH MHz                     RF_CH 0..125; only 0..83 are legal in Spain
@@ -12,7 +13,7 @@ Register facts (nRF24L01+ PS v1.0):
     Frame   = 1 B preamble + 3..5 B address + 9-bit packet control field + 0..32 B payload + 1..2 B CRC
     Dynamic payload length (DYNPD/FEATURE.EN_DPL) needs ENAA on the pipe, so ENAA_P0 is on,
     retries are 0 and every frame goes out with W_TX_PAYLOAD_NOACK (FEATURE.EN_DYN_ACK):
-    no Enhanced-ShockBurst ACKs on air, our own ARQ (proto/src/link.c) does the job.
+    no Enhanced-ShockBurst ACKs on air, our own ARQ (archive/proto/src/link.c) does the job.
 
 Module (Ebyte E01-ML01SP4): PA after the chip, always in line; datasheet max +20 dBm. Its gain is
 20-25 dB [ESTIMATE], so RF_PWR -18 dBm gives +2..+7 dBm at the IPEX. The checks use 25 dB (worst case
@@ -391,8 +392,11 @@ def report() -> bool:
 
 if __name__ == "__main__":
     ok = report()
-    hdr = Path(__file__).with_name("fw") / "nrf24_config.h"
-    hdr.parent.mkdir(exist_ok=True)
-    hdr.write_text(header_text())
-    print(f"\nwrote {hdr.relative_to(Path(__file__).parent.parent)}  ({'all checks pass' if ok else 'CHECKS FAILED'})")
+    # The C driver that includes this header is archived (archive/radio/fw, 3-Dec-26): write it only if it is there.
+    hdr = Path(__file__).resolve().parent.parent / "archive" / "radio" / "fw" / "nrf24_config.h"
+    if hdr.parent.is_dir():
+        hdr.write_text(header_text())
+        print(f"\nwrote {hdr.relative_to(hdr.parents[3])}  ({'all checks pass' if ok else 'CHECKS FAILED'})")
+    else:
+        print(f"\n{hdr.parent} not found: header not written  ({'all checks pass' if ok else 'CHECKS FAILED'})")
     raise SystemExit(0 if ok else 1)

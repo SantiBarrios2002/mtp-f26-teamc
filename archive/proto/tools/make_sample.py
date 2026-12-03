@@ -12,7 +12,7 @@ import random
 import re
 from pathlib import Path
 
-DOCS = Path(__file__).resolve().parents[2] / "docs"
+DOCS = Path(__file__).resolve().parents[3] / "docs"
 PDFS = ["MTP F26 - Program Competition Rules - Network Upgrade III+ Sustainability.pdf",
         "Session #1-Introduction to MTP-F26.pdf"]
 
@@ -20,7 +20,7 @@ PDFS = ["MTP F26 - Program Competition Rules - Network Upgrade III+ Sustainabili
 def _repo_text() -> str:
     """Fallback corpus when the course PDFs are not in docs/ (they are not in the repo):
     the English text of this repository's own documents and pages."""
-    root = Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[3]
     parts = []
     for f in sorted(root.glob("**/*.md")) + sorted(root.glob("radio/*.html")):
         if "build" in f.parts:

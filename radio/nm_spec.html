@@ -136,7 +136,7 @@ ol.steps li{margin:.45rem 0}
   <h1>NM interop spec</h1>
   <div class="meta"><span><b>From</b> Team C (radio: Santiago, Andrian, Marcos · protocols: Ibrahim, Guillem, Sofia)</span><span><b>Version</b> 1.0 draft · 16 Oct 2026</span><span><b>Status</b> <span class="pill p-warn">to agree between all teams</span></span></div>
   <p class="lede">Everything a box needs to take part in Network Mode: the radio settings, the frame, how each box relays, a CRC, and a test vector to check your code against. Every team implements the same rules; nobody needs to know where they are in the line.</p>
-  <p class="lede">Reference code (C99, free to read and reuse): <a href="https://github.com/SantiBarrios2002/mtp-f26-teamc">github.com/SantiBarrios2002/mtp-f26-teamc</a>. The gossip is in <span class="mono">proto/src/nm_gossip.c</span>, the nRF24 driver in <span class="mono">radio/fw/</span>, and this text is <span class="mono">radio/NM_SPEC.md</span>.</p>
+  <p class="lede">Reference code (C99, free to read and reuse): <a href="https://github.com/SantiBarrios2002/mtp-f26-teamc">github.com/SantiBarrios2002/mtp-f26-teamc</a>. The gossip is in <span class="mono">archive/proto/src/nm_gossip.c</span>, the nRF24 driver in <span class="mono">archive/radio/fw/</span>, and this text is <span class="mono">radio/NM_SPEC.md</span>.</p>
   <nav class="toc" aria-label="Contents"><a href="#s-why">1 Why</a><a href="#s-phy">2 Radio</a><a href="#s-frame">3 Frame</a><a href="#s-gossip">4 Behaviour</a><a href="#s-crc">5 CRC</a><a href="#s-vec">6 Test vector</a><a href="#s-log">7 Relay log</a><a href="#s-test">8 Interop test</a><a href="#s-mrm">9 MRM</a><a href="#s-chg">10 Changes</a></nav>
 </header>
 
@@ -322,7 +322,7 @@ chunk 2 (13 B): 4E A7 E6 02 03 32 36 21 21 0D 0A 0A E5</pre>
     <li>how many broadcasts and frames the box sent;</li>
     <li>when each chunk first arrived.</li>
   </ul>
-  <p>Plain text. Our format is in <span class="mono">proto/src/nm_log.c</span>. The rules do not require a log: the copy itself is the proof.</p>
+  <p>Plain text. Our format is in <span class="mono">archive/proto/src/nm_log.c</span>. The rules do not require a log: the copy itself is the proof.</p>
 </section>
 
 <section class="col" aria-labelledby="s-test">

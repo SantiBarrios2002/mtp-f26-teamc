@@ -140,7 +140,7 @@ Switch ON. The Pi boots. Then on the Pi:
 - `vcgencmd get_throttled` → `throttled=0x0` (no under-voltage). If not 0x0, measure 5 V at the Pi's pin 2 under load:
   it must stay ≥ 4.75 V.
 - `i2cdetect -y 1` shows **36** (fuel gauge).
-- `nrf24_probe init` (see `radio/fw/linux/README.md`) finds the radio.
+- `nrf24_probe init` (see `archive/radio/fw/linux/README.md`) finds the radio.
 - Press GO/STOP, flip the role and mode toggles: `teamc-node`'s UI test or `gpioget` sees the lines go low.
 
 ## 5. Using the box

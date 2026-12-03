@@ -4,7 +4,7 @@ DRAFT - checkpoint 2.
 Decided (Santiago, 23-Oct): the carrier only provides the socket, the 3.3 V supply and the SPI/CE/IRQ wiring; the
 breakout carries the E01-ML01SP4 and its 100 uF + 10 uF + 100 nF. Header order = the breakout's J1:
 1 GND, 2 VCC, 3 CE, 4 CSN, 5 SCK, 6 MOSI, 7 MISO, 8 IRQ (hw/scripts/build_breakout.py). M3 standoff at the breakout's
-H1 (offset from J30 pin 1 in place_carrier_lab.BREAKOUT). Pi side: radio/fw/linux/README.md (CE = GPIO 22,
+H1 (offset from J30 pin 1 in place_carrier_lab.BREAKOUT). Pi side: archive/radio/fw/linux/README.md (CE = GPIO 22,
 CSN = SPI0 CE0 = GPIO 8, IRQ = GPIO 24; SPI at 4 MHz by default).
 """
 

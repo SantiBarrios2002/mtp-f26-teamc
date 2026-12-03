@@ -1,4 +1,5 @@
-"""Footprints for the hand-soldered modules of carrier rev B (UPC lab), from hw/teamc-carrier-lab/sheets/modules.py.
+"""Footprints for the hand-soldered modules of carriers rev B and rev C (UPC lab), from hw/teamc-carrier-simple/sheets/modules.py
+(rev C's copy of rev B's table, same pads; rev B is archived in archive/hw/teamc-carrier-lab since 3-Dec-26).
 
     python3 hw/scripts/teamc_lib/gen_modules.py
 
@@ -15,7 +16,7 @@ import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "lib", "teamc.pretty")
-sys.path.insert(0, os.path.join(HERE, "..", "..", "teamc-carrier-lab", "sheets"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "teamc-carrier-simple", "sheets"))
 from modules import MODULES  # noqa: E402
 
 MM = pcbnew.FromMM

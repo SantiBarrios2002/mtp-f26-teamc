@@ -1,5 +1,8 @@
 # teamc-node: the Raspberry Pi 3 transceiver program (D-H1)
 
+> **Archived 3-Dec-26** (see [`archive/README.md`](../../../README.md)): replaced by the team's Python transceiver.
+> Commands below are the pre-archive ones: run them from the repository root as `make -C archive/proto linux`.
+
 One program runs the whole box: setup from the USB stick, the round (SRI, MRM or NM), STOP, saving to the
 stick, and resuming by itself after a reboot. It links the same protocol code the simulator tests
 (`src/link.c`, `src/nm_gossip.c`, `src/codec.c`, `src/usb_msc.c`) and the radio driver (`radio/fw/nrf24.c` with

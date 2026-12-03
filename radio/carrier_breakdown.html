@@ -226,7 +226,7 @@ flowchart LR
       <tr><td class="total">Total, against the €150 cap</td><td class="num r total">≈ 102</td></tr>
     </tbody>
   </table></div>
-  <p class="col sub">Prices excluding VAT, 19 Oct, from <span class="mono">hw/BOM.csv</span>. Check stock before ordering: the TPS61022 and Si2333DDS showed 0 at DigiKey.</p>
+  <p class="col sub">Prices excluding VAT, 19 Oct, from <span class="mono">archive/hw/BOM.csv</span>. Check stock before ordering: the TPS61022 and Si2333DDS showed 0 at DigiKey.</p>
 </section>
 
 <section aria-labelledby="s-decisions">
@@ -267,23 +267,23 @@ flowchart LR
     <thead><tr><th>What</th><th>Where in the repo</th></tr></thead>
     <tbody>
       <tr><td>Design notes (start here)</td><td class="mono">hw/DESIGN_NOTES.md</td></tr>
-      <tr><td>KiCad project, schematic PDF</td><td class="mono">hw/teamc-carrier/</td></tr>
-      <tr><td>Gerbers + drill, ready to upload</td><td class="mono">hw/teamc-carrier/teamc-carrier_gerbers.zip</td></tr>
-      <tr><td>Placement, assembly PDF, copper PDFs, BoM</td><td class="mono">hw/teamc-carrier/fab/</td></tr>
-      <tr><td>Renders</td><td class="mono">hw/teamc-carrier/teamc-carrier_render_*.png</td></tr>
+      <tr><td>KiCad project, schematic PDF</td><td class="mono">archive/hw/teamc-carrier/</td></tr>
+      <tr><td>Gerbers + drill, ready to upload</td><td class="mono">archive/hw/teamc-carrier/teamc-carrier_gerbers.zip</td></tr>
+      <tr><td>Placement, assembly PDF, copper PDFs, BoM</td><td class="mono">archive/hw/teamc-carrier/fab/</td></tr>
+      <tr><td>Renders</td><td class="mono">archive/hw/teamc-carrier/teamc-carrier_render_*.png</td></tr>
       <tr><td>Breakout (lab)</td><td class="mono">hw/sp4-breakout/fab/</td></tr>
-      <tr><td>Full BoM</td><td class="mono">hw/BOM.csv</td></tr>
+      <tr><td>Full BoM</td><td class="mono">archive/hw/BOM.csv</td></tr>
     </tbody>
   </table></div>
-  <p>The schematic is generated from Python: edit <span class="mono">hw/teamc-carrier/sheets/*.py</span>, then run the build. The board scripts run in this order:</p>
-<pre class="cmd">python3 hw/scripts/build_carrier.py        # schematic, ERC, board footprints
-python3 hw/scripts/place_carrier.py        # placement, pours
-python3 hw/scripts/route_carrier.py        # power path
-python3 hw/scripts/autoroute_carrier.py    # Freerouting (needs Java 25 + the jar)
-python3 hw/scripts/finish_carrier.py       # last pins, ground, clean-up
-python3 hw/scripts/silk_carrier.py
-python3 hw/scripts/fab_carrier.py
-python3 hw/scripts/render_board.py hw/teamc-carrier/teamc-carrier.kicad_pcb --with-pi</pre>
+  <p>The schematic is generated from Python: edit <span class="mono">archive/hw/teamc-carrier/sheets/*.py</span>, then run the build. The board scripts run in this order:</p>
+<pre class="cmd">python3 archive/hw/scripts/build_carrier.py        # schematic, ERC, board footprints
+python3 archive/hw/scripts/place_carrier.py        # placement, pours
+python3 archive/hw/scripts/route_carrier.py        # power path
+python3 archive/hw/scripts/autoroute_carrier.py    # Freerouting (needs Java 25 + the jar)
+python3 archive/hw/scripts/finish_carrier.py       # last pins, ground, clean-up
+python3 archive/hw/scripts/silk_carrier.py
+python3 archive/hw/scripts/fab_carrier.py
+python3 hw/scripts/render_board.py archive/hw/teamc-carrier/teamc-carrier.kicad_pcb --with-pi</pre>
   <p class="sub">The autorouter is not deterministic: a rerun gives a different, equivalent board, and the hand fixes are tied to today's placement. Check DRC after every rerun, or edit the board in the KiCad GUI instead.</p>
 </section>
 

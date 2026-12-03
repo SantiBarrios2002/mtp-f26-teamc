@@ -1,4 +1,4 @@
-"""Hand-soldered modules of carrier rev C (copied from rev B, hw/teamc-carrier-lab/sheets/modules.py, 23-Oct-26): pads
+"""Hand-soldered modules of carrier rev C (copied from rev B, archive/hw/teamc-carrier-lab/sheets/modules.py, 23-Oct-26): pads
 for the footprints (generated for rev B by hw/scripts/teamc_lib/gen_modules.py into hw/lib/teamc.pretty; rev C uses
 those footprints as they are) and the symbol pin order (power.py). Data gathered 23-Oct-26 from the makers' CAD, not read off the drawings by eye:
 Pololu DXF drill guides (hole crosshairs) checked against the dimension PDFs and pinout photos; the Adafruit Eagle

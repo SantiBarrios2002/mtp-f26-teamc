@@ -8914,7 +8914,7 @@
 			(uuid "bd8292bb-aaaa-419f-b510-dd57cac19495")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/teamc.3dshapes/JST_VH_B2P-VH_1x02_P3.96mm_Vertical.wrl"
+		(model "${KIPRJMOD}/../../../hw/lib/teamc.3dshapes/JST_VH_B2P-VH_1x02_P3.96mm_Vertical.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -11522,7 +11522,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/teamc.3dshapes/E01-ML01SP4.wrl"
+		(model "${KIPRJMOD}/../../../hw/lib/teamc.3dshapes/E01-ML01SP4.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -12331,7 +12331,7 @@
 			(uuid "6d8d4c5b-8976-4efa-aadc-d3e8b5fdce0c")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/teamc.3dshapes/MAX17048_TDFN-8-1EP_2x2mm.wrl"
+		(model "${KIPRJMOD}/../../../hw/lib/teamc.3dshapes/MAX17048_TDFN-8-1EP_2x2mm.wrl"
 			(offset
 				(xyz 0 0 0)
 			)

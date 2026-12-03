@@ -1,4 +1,4 @@
 (fp_lib_table
   (version 7)
-  (lib (name "teamc")(type "KiCad")(uri "${KIPRJMOD}/../lib/teamc.pretty")(options "")(descr "Team C project footprints"))
+  (lib (name "teamc")(type "KiCad")(uri "${KIPRJMOD}/../../../hw/lib/teamc.pretty")(options "")(descr "Team C project footprints"))
 )

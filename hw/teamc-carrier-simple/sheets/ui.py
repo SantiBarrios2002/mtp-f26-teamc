@@ -1,6 +1,6 @@
 """Team C carrier rev C ("simple"), sheet ui: panel button, toggles and LEDs on JST-XH leads. DRAFT - checkpoint 2.
 
-Software contract: proto/port/linux/ui.c — inputs use the Pi's internal pull-ups (ui.c requests them), active low:
+Software contract: archive/proto/port/linux/ui.c — inputs use the Pi's internal pull-ups (ui.c requests them), active low:
 GPIO 17 GO/STOP button, GPIO 27 role (low = TX), GPIO 23 low = NM, else GPIO 16 low = MRM, else SRI. LEDs active
 high on GPIO 5 (activity) and GPIO 6 (status). Per input: a P4KE10A through-hole TVS at the lead connector (added
 after checkpoint 3, D12-D15) and 1 kΩ in series (the 100 nF of checkpoint 2 dropped at layout); per LED: 330 Ω on the

@@ -19,7 +19,7 @@ pad, frames sent/received.
 
 ## T0 — Bring-up and output power (bench, the day the modules arrive) — **gate for any field test**
 
-Tool on the Pi 3: `radio/fw/build/nrf24_probe` (`init`, `tx`/`rx`, `survey`, `timing`; see `radio/fw/linux/README.md`).
+Tool on the Pi 3: `archive/radio/fw/build/nrf24_probe` (`init`, `tx`/`rx`, `survey`, `timing`; see `archive/radio/fw/linux/README.md`).
 
 1. Wire one SP4 (on its breakout) to the Raspberry Pi 3 (SPI0 + CSN = CE0 + CE GPIO 22 + IRQ GPIO 24; 3.3 V from the
    radio LDO, never the Pi's 3V3 pin, with ≥ 100 µF near the module); run
@@ -63,7 +63,7 @@ Pass: PER ≤ 1 % at ≤ **−93 dBm** at 250 kbps (the conservative planning ca
 
 On the Pi 3 (D-H1), also measure from the same runs: the gap between frames and the TX↔RX turnaround (logic
 analyser on CE and IRQ). The model assumes 0.3 ms and 1 ms; 0.5 ms / 1 ms gives ~97 kbps, 1 ms / 2 ms ~73 kbps.
-Write the values into `FRAMING` in `linkbudget.py` and the link timers in `proto/src/link.c`.
+Write the values into `FRAMING` in `linkbudget.py` and the link timers in `archive/proto/src/link.c`.
 
 ## T4 — Range, open box (campus, line of sight)
 

@@ -73,7 +73,7 @@ The breakout for the bench is ready: `hw/sp4-breakout/` (DRC-clean, gerbers + 1:
 - A microsecond clock and a busy-wait delay: everything the driver's HAL needs (`fw/nrf24.h`).
 - Proposed **Raspberry Pi 3** pins (BCM numbers, header pin): SPI0 SCK GPIO 11 (23), MOSI GPIO 10 (19), MISO GPIO 9
   (21), CSN = SPI0 CE0 GPIO 8 (24, driven by the kernel), CE GPIO 22 (15), IRQ GPIO 24 (18). Wire IRQ on the Pi: its
-  edge timestamps make the hop sync accurate under Linux. Full map in `hw/KICAD_SESSION_PROMPT.md`.
+  edge timestamps make the hop sync accurate under Linux. Full map in `archive/hw/KICAD_SESSION_PROMPT.md`.
 - **No WiFi/BT chip on the board** (protocol ban). The Pi 3 carries one (CYW43455 / BCM43438): working assumption
   (18-Oct) is that it is disabled for good (`dtoverlay=disable-wifi`, `disable-bt`) or desoldered; Atenea Q22 asks.
 
@@ -85,8 +85,8 @@ breadboard-friendly variant of the same part.
 
 ## Firmware
 
-`radio/fw/` is a portable C99 driver (no Arduino or vendor dependencies) with host tests
-(`make -C radio/fw test`, 244 checks against a mock nRF24). The board only has to implement
+`archive/radio/fw/` is a portable C99 driver (no Arduino or vendor dependencies) with host tests
+(`make -C archive/radio/fw test`, 244 checks against a mock nRF24). The board only has to implement
 `nrf24_hal_t`: select, transfer, ce, delay_us, micros. On the Pi 3 (Linux): spidev with one ioctl per command,
 libgpiod for CE/IRQ, `delay_us` as a busy-wait on `CLOCK_MONOTONIC`, `core_freq=250` so the SPI clock is fixed. Register profiles come from
 `radio/phy_config.py`. The driver refuses any power setting above RF_PWR −18 dBm (10 mW e.i.r.p. limit),

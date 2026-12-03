@@ -1,7 +1,7 @@
 # Carrier rev C ("simple") — concept for checkpoint 1
 
 Team C, MTP F26 · 23-Oct-26 · **approved by Santiago at checkpoint 1 (24-Oct), see "Checkpoint 1 decisions" at the end**
-(brief: `hw/REVC_SIMPLE_PROMPT.md`). Rev A (`hw/teamc-carrier/`), rev B (`hw/teamc-carrier-lab/`)
+(brief: `hw/REVC_SIMPLE_PROMPT.md`). Rev A (`archive/hw/teamc-carrier/`), rev B (`archive/hw/teamc-carrier-lab/`)
 and the SP4 breakout (`hw/sp4-breakout/`) are untouched.
 
 ## In one paragraph

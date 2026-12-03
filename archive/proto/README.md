@@ -1,5 +1,8 @@
 # Team C protocol code + PC simulator
 
+> **Archived 3-Dec-26** (see [`archive/README.md`](../README.md)): replaced by the team's Python transceiver.
+> Commands below are the pre-archive ones: run them from the repository root as `make -C archive/proto <target>`.
+
 The protocol code that runs on the Raspberry Pi 3 (`build/teamc-node`, Linux; the Pico 2 until 18-Oct), plus a laptop simulator that runs that
 same code against a modelled radio channel in simulated time. A 2-minute round takes
 milliseconds, so protocols & software can develop, measure and break the protocol

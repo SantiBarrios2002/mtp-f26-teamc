@@ -1,5 +1,8 @@
 # nRF24 Linux HAL and bench tool (Raspberry Pi 3)
 
+> **Archived 3-Dec-26** (see [`archive/README.md`](../../../README.md)): replaced by the team's Python transceiver.
+> Commands below are the pre-archive ones: run them from the repository root as `make -C archive/radio/fw linux`.
+
 `nrf24_hal_linux.c` implements `nrf24_hal_t` (`../nrf24.h`) on Linux: SPI through spidev, one ioctl per radio
 command (`xfer`, the kernel drives CSN = CE0), CE and IRQ through the GPIO character device (uAPI v2, no
 libgpiod), `CLOCK_MONOTONIC` microseconds and busy-wait delays. `nrf24_probe` is the bench tool built on it.

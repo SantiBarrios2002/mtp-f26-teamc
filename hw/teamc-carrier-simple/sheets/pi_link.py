@@ -1,7 +1,7 @@
 """Team C carrier rev C ("simple"), sheet pi_link: 2x20 box header to the Raspberry Pi 3 A+ by a 40-wire ribbon,
 UART console, mounting holes. DRAFT - checkpoint 2.
 
-Pin map unchanged (hw/DESIGN_NOTES.md "Pin map", proto/port/linux/ui.c, radio/fw/linux/nrf24_hal_linux.h) - no GPIO
+Pin map unchanged (hw/DESIGN_NOTES.md "Pin map", archive/proto/port/linux/ui.c, archive/radio/fw/linux/nrf24_hal_linux.h) - no GPIO
 changes (Santiago, checkpoint 1). Rev C ties ALL eight GND pins to the carrier ground (simplicity rule 4). FG_ALRT
 (GPIO 25) and CHG_STAT (GPIO 26) are not used. A standard 40-way female-female GPIO ribbon keeps pin 1 = pin 1 when
 both ends are keyed the same way (red wire = pin 1); check it with a multimeter before the first power-up.

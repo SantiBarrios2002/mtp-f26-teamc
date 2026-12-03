@@ -6,7 +6,7 @@ every `(model "${KICAD10_3DMODEL_DIR}/<lib>.3dshapes/<name>.<ext>"` in the given
 the missing ones from the official repository (raw files): first the tag of the installed KiCad (e.g. 10.0.6), then
 the 10.0 branch, then master. A missing .step falls back to the .wrl of the same name (and vice versa).
 
-    python3 hw/scripts/fetch_3d.py hw/teamc-carrier/teamc-carrier.kicad_pcb hw/sp4-breakout/sp4-breakout.kicad_pcb
+    python3 hw/scripts/fetch_3d.py archive/hw/teamc-carrier/teamc-carrier.kicad_pcb hw/sp4-breakout/sp4-breakout.kicad_pcb
     KICAD10_3DMODEL_DIR=hw/.3dmodels kicad-cli pcb render ...
 
 Idempotent: files already in the cache are skipped. Exit code 1 if any model could not be resolved.

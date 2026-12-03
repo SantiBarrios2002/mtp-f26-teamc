@@ -1,5 +1,5 @@
 # MTP-F26 Team C - the transceiver program, started at boot and restarted at once if it dies.
-# Install: sh proto/port/linux/install.sh (copies the binary to /opt/teamc and this file to /etc/systemd/system).
+# Install: sh archive/proto/port/linux/install.sh (copies the binary to /opt/teamc and this file to /etc/systemd/system).
 # Edit --box (C1 / C2, the label on the box) before installing.
 [Unit]
 Description=MTP-F26 Team C transceiver (teamc-node)

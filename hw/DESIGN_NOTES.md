@@ -1,6 +1,10 @@
 # Team C hardware — design notes (rev A – for ET review)
 
-MTP F26 · Team C · KiCad session of 19-Oct-26 (`hw/KICAD_SESSION_PROMPT.md` v2), carrier routing finished 21-Oct-26.
+> **Moved 3-Dec-26:** rev A (`hw/teamc-carrier/`) and rev B (`hw/teamc-carrier-lab/`) were never built and now live in
+> [`archive/hw/`](../archive/hw/) with their scripts (`archive/hw/scripts/`), BoMs and prompts; see [`archive/README.md`](../archive/README.md).
+> Rev C (`hw/teamc-carrier-simple/`, the built carrier), the SP4 breakout and the shared scripts stay in `hw/`.
+
+MTP F26 · Team C · KiCad session of 19-Oct-26 (`archive/hw/KICAD_SESSION_PROMPT.md` v2), carrier routing finished 21-Oct-26.
 Owner of the boards: **ET (Carlos,
 Michele, Bikash, Guillem)**. Everything here is a proposal from the radio team unless `CLAUDE.md` says it is decided.
 Fixed parts (ordered 19-Oct): **Raspberry Pi 3 Model A+**, Ebyte E01-ML01SP4, Ebyte TX2400-FPC-2509 flex antenna,
@@ -12,10 +16,10 @@ toggle drives a P-FET), TPS61022 boost.
 | What | Where | State |
 |---|---|---|
 | SP4 breakout (bench, T0/T2) | `hw/sp4-breakout/` | **Ready for the lab**: single-sided F.Cu, 31 × 37.5 mm, ERC 0, DRC 0 (all severities), gerbers + drill + 1:1 copper PDFs (plain and mirrored) in `fab/` and `sp4-breakout_gerbers.zip`. Header pads J1/J2 2.0 mm on a 1.0 mm drill (stock 1.7) and no pour between C1's pads, for the UPC lab rules (23-Oct-26) |
-| Pi 3 A+ HAT carrier | `hw/teamc-carrier/` | **Rev A, routed (21-Oct), for ET review before the fab order**: schematic ERC 0/0; board DRC **0 violations, 0 unconnected, 0 schematic-parity issues** (all severities); gerbers + drill + placement + assembly PDF in `fab/`, `teamc-carrier_gerbers.zip`; 3D renders `teamc-carrier_render_{top,bottom,iso,stack}.png`. **Not millable at the UPC lab (23-Oct): kept as the external-fab option** |
-| Carrier rev B (UPC lab) | `hw/teamc-carrier-lab/` | **Placed and routed 23-Oct on one copper layer, DRAFT for ET review**: hand-soldered modules (Pololu U3V70F5, Pololu #5388, Adafruit MAX17048 #5580), AP2112K, IDC ribbon to the Pi, SP4 breakout plugged into a 1×8 socket; ERC 0; DRC 0 violations / 0 unconnected / 0 parity; 10 wire links; gerbers + 1:1 copper PDFs in `fab/`, `teamc-carrier-lab_gerbers.zip`; see "Carrier rev B" below; plan `hw/REVB_LAB_PLAN.md` |
+| Pi 3 A+ HAT carrier | `archive/hw/teamc-carrier/` | **Rev A, routed (21-Oct), for ET review before the fab order**: schematic ERC 0/0; board DRC **0 violations, 0 unconnected, 0 schematic-parity issues** (all severities); gerbers + drill + placement + assembly PDF in `fab/`, `teamc-carrier_gerbers.zip`; 3D renders `teamc-carrier_render_{top,bottom,iso,stack}.png`. **Not millable at the UPC lab (23-Oct): kept as the external-fab option** |
+| Carrier rev B (UPC lab) | `archive/hw/teamc-carrier-lab/` | **Placed and routed 23-Oct on one copper layer, DRAFT for ET review**: hand-soldered modules (Pololu U3V70F5, Pololu #5388, Adafruit MAX17048 #5580), AP2112K, IDC ribbon to the Pi, SP4 breakout plugged into a 1×8 socket; ERC 0; DRC 0 violations / 0 unconnected / 0 parity; 10 wire links; gerbers + 1:1 copper PDFs in `fab/`, `teamc-carrier-lab_gerbers.zip`; see "Carrier rev B" below; plan `archive/hw/REVB_LAB_PLAN.md` |
 | Project library | `hw/lib/teamc.kicad_sym`, `hw/lib/teamc.pretty/` | E01-ML01SP4 (symbol + footprint from the manual's drawing), MAX17048 (from the registry part, checked against the datasheet pinout), 2×20 socket with 1.5 mm pads, 1×08 and 1×02 pin headers with 2.0 mm pads (breakout, written by `build_breakout.py`) |
-| BoM | `hw/BOM.csv` | per device, from the netlist + off-board items; ≈ €102 (cap €150) |
+| BoM | `archive/hw/BOM.csv` | per device, from the netlist + off-board items; ≈ €102 (cap €150) |
 | Generators | `hw/scripts/` | see below; the `.kicad_sch` files are generated: edit the sheet `.py`, not the schematic |
 
 Scripts (run from the repo root):
@@ -23,7 +27,7 @@ Scripts (run from the repo root):
 | Script | Does |
 |---|---|
 | `build_breakout.py [--fab]` | breakout schematic → ERC → board, placement, routing, pour → DRC (→ gerbers, drill, PDFs) |
-| `build_carrier.py [--sheet NAME]` | carrier sheets (`hw/teamc-carrier/sheets/*.py`) → ERC → netlist → board footprints/nets (`netlist2pcb.py`); `--sheet` builds one sheet alone for its owner |
+| `build_carrier.py [--sheet NAME]` | carrier sheets (`archive/hw/teamc-carrier/sheets/*.py`) → ERC → netlist → board footprints/nets (`netlist2pcb.py`); `--sheet` builds one sheet alone for its owner |
 | `place_carrier.py` | outline (template, cutouts removed), fixed placement, auto-placement of the rest, boost copper areas, GND pours, hole keep-outs |
 | `route_carrier.py` | escape stubs (header edge row, SP4 pad row, fine-pitch packages), grid router (`gridroute.py`): the power path and SPI/radio, GND stitching, fill |
 | `autoroute_carrier.py --java J --freerouting F [--keep power]` | the rest with **Freerouting** (Specctra DSN → SES): the kept nets go out fixed, GND (class `Ground`) is ignored, clearances padded; only the autorouted nets are merged back; GND stitching + island links. `--keep all --rip MM` = a finishing pass on what is still open |
@@ -31,7 +35,7 @@ Scripts (run from the repo root):
 | `silk_carrier.py` | reference designators placed clear of pads, vias and other silk (1.0/0.8 mm); no room → F.Fab |
 | `fab_carrier.py` | `fab/`: gerbers, Excellon drill + maps, placement (KiCad CSV + JLCPCB CPL, DNP left out), assembly + copper PDFs, BoM; the zip |
 | `render_board.py BOARD [--with-pi] [--apply-models]` | 3D renders with bodies (top, bottom, iso, HAT on the Pi); `fetch_3d.py` fetches the stock models into `hw/.3dmodels/` (git-ignored), `teamc_lib/gen_3d.py` writes `hw/lib/teamc.3dshapes/` |
-| `build_bom.py [--rev b]` | `hw/BOM.csv` (rev A), `hw/BOM_revB.csv` (rev B) |
+| `build_bom.py [--rev b]` | `archive/hw/BOM.csv` (rev A), `archive/hw/BOM_revB.csv` (rev B) |
 | `build_carrier_lab.py`, `place_carrier_lab.py`, `route_carrier_lab.py`, `linkroute.py`, `finish_carrier_lab.py`, `fab_carrier_lab.py` | carrier rev B (UPC lab), see "Carrier rev B" |
 | `teamc_lib/gen_fp.py`, `gen_sym.py`, `gen_socket.py` | the project library |
 | `schgen.py`, `sexpr.py`, `boardutil.py`, `netlist2pcb.py` | shared: schematic writer, s-expression reader, board helpers, "update PCB from schematic" |
@@ -101,8 +105,8 @@ Global labels between the carrier's sheets use exactly these names (`sheets/nets
 
 ## Pin map (BCM GPIO, header pin) — unchanged
 
-Matches `proto/port/linux/ui.c` (inputs with the Pi's pull-ups, active low; role low = TX; LEDs active high;
-MAX17048 at 0x36) and `radio/fw/linux/README.md` (CE pin 15, CSN = CE0 pin 24, IRQ pin 18, SPI 19/21/23); checked
+Matches `archive/proto/port/linux/ui.c` (inputs with the Pi's pull-ups, active low; role low = TX; LEDs active high;
+MAX17048 at 0x36) and `archive/radio/fw/linux/README.md` (CE pin 15, CSN = CE0 pin 24, IRQ pin 18, SPI 19/21/23); checked
 against pinout.xyz by the sheet owner and by the reviewer.
 
 | GPIO | Pin | Net | | GPIO | Pin | Net |
@@ -139,7 +143,7 @@ RX at 3.3 V. Realistic 5 V worst case ≈ 1 A. Cell current (boost η from the T
 
 ## Parts (carrier)
 
-Full list with MPNs, suppliers and prices: `hw/BOM.csv`. Key parts and why:
+Full list with MPNs, suppliers and prices: `archive/hw/BOM.csv`. Key parts and why:
 
 | Ref | Part | Notes |
 |---|---|---|
@@ -195,9 +199,9 @@ Full list with MPNs, suppliers and prices: `hw/BOM.csv`. Key parts and why:
 
 ### State of the carrier board on 21-Oct (rev A, for ET review)
 
-DRC (`kicad-cli pcb drc --schematic-parity --severity-all`, report `hw/teamc-carrier/build/drc.rpt`): **0 violations
+DRC (`kicad-cli pcb drc --schematic-parity --severity-all`, report `archive/hw/teamc-carrier/build/drc.rpt`): **0 violations
 (errors and warnings), 0 unconnected items, 0 schematic-parity issues.** 696 track segments (473 top, 223 bottom,
-1.67 m), 146 vias (71 GND). Fab files in `hw/teamc-carrier/fab/` (gerbers, drill, placement, assembly PDF, BoM) and
+1.67 m), 146 vias (71 GND). Fab files in `archive/hw/teamc-carrier/fab/` (gerbers, drill, placement, assembly PDF, BoM) and
 `teamc-carrier_gerbers.zip` (gerbers + drill only, for the fab's upload page; JLCPCB: 2 layers, 1.6 mm, HASL, 1 oz,
 green mask, white silk). Placement for assembly: `fab/teamc-carrier-cpl-jlcpcb.csv` (DNP parts left out).
 
@@ -289,10 +293,10 @@ the header map vs `ui.c` / the radio README / pinout.xyz, boot states (CE low, C
 
 ## Carrier rev B for the UPC lab mill (23-Oct, DRAFT – for ET review)
 
-`hw/teamc-carrier-lab/`: **placed and routed on ONE copper layer (F.Cu), ERC 0, DRC 0 violations / 0 unconnected /
+`archive/hw/teamc-carrier-lab/`: **placed and routed on ONE copper layer (F.Cu), ERC 0, DRC 0 violations / 0 unconnected /
 0 schematic-parity issues (all severities)**, gerbers + drill + 1:1 copper PDFs in `fab/` and
 `teamc-carrier-lab_gerbers.zip`, renders `teamc-carrier-lab_render_{top,bottom,iso}.png`. Decisions and parts:
-`hw/REVB_LAB_PLAN.md`; BoM `hw/BOM_revB.csv` (≈ €139/box, cap €150). Outline **100 × 80 mm, provisional** (the
+`archive/hw/REVB_LAB_PLAN.md`; BoM `archive/hw/BOM_revB.csv` (≈ €139/box, cap €150). Outline **100 × 80 mm, provisional** (the
 IKEA 365+ box, 15 × 15 × 7 cm outside, is not measured yet; the 18650 holder fits beside the board).
 
 Build it again, in order (all deterministic):
@@ -337,7 +341,7 @@ among the module pins, loose leads and the drop test) on the component side, bet
 2.0 mm pads, soldered on the copper side (138 mm of wire in all); lay them flat, glue W1 (34.5 mm) and W5 (19.5 mm). In KiCad each is a one-pin `Conn_01x01` W part on its net with a
 `teamc:WireLink_L<len>mm` footprint whose two pads are both pad 1 and are declared jumpers ("duplicate pad numbers
 are jumpers"), so connectivity and DRC treat the wire as copper; its courtyard (1.25 mm each side) keeps it out from
-under any part. Positions: `hw/teamc-carrier-lab/links.json` and the assembly drawing (component side).
+under any part. Positions: `archive/hw/teamc-carrier-lab/links.json` and the assembly drawing (component side).
 
 | Net | Links | Why |
 |---|---|---|

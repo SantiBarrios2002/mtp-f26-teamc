@@ -91,7 +91,8 @@ def wire_link(length):
 def main():
     for c in COPIES:
         print(lab_copy(*c))
-    links = os.path.join(os.path.dirname(OUT), "..", "teamc-carrier-lab", "links.json")
+    # rev B's wire links (WireLink_L*mm); rev B is archived (3-Dec-26), its links.json moved with it
+    links = os.path.join(os.path.dirname(OUT), "..", "..", "archive", "hw", "teamc-carrier-lab", "links.json")
     if os.path.exists(links):
         import json
         with open(links, encoding="utf-8") as fh:

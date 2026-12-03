@@ -1,4 +1,4 @@
 (sym_lib_table
   (version 7)
-  (lib (name "teamc")(type "KiCad")(uri "${KIPRJMOD}/../lib/teamc.kicad_sym")(options "")(descr "Team C project symbols"))
+  (lib (name "teamc")(type "KiCad")(uri "${KIPRJMOD}/../../../hw/lib/teamc.kicad_sym")(options "")(descr "Team C project symbols"))
 )
