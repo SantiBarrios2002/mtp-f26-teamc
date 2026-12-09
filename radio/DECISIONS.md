@@ -297,6 +297,8 @@ T5b** (acceptance, before Quick Mode, Fri 6-Nov) · **Owner:** RT
 - **Superseded for MRM on 16-Oct:** every team uses 20 dBm, so every team hops (D-R6): no fixed channel plan.
   What the teams agree instead: LBT per EN 300 328, ≥ 10 m between boxes at each end, NM on RF_CH 77 at 10 mW (`NM_SPEC.md`).
   The fixed plan stays as the 10 mW fallback (we would use 74).
+- **9-Dec-26 (Santiago):** the Python transceiver's MRM (10 mW fixed-channel fallback, hopping not written) runs on
+  **RF_CH 68 (2468 MHz)**; QM/SRI stay on 74, NM (NMP-1) on 79. `mtp_transciever` `modes` 0227084.
 
 ## D-R5b — Antennas: two FR4 patches per box, vertical, front and back — *superseded 13-Oct-26 by D-R5c*
 

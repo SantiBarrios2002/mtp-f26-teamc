@@ -21,6 +21,7 @@ __pycache__/
 # Windows download markers
 *:Zone.Identifier
 *Zone.Identifier
+*:mshield
 
 # KiCad stock 3D models fetched by hw/scripts/fetch_3d.py
 hw/.3dmodels/

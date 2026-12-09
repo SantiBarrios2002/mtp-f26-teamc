@@ -47,6 +47,10 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   mtp-team-c1@<ip> --c2 mtp-team-c2@<ip>` (defaults from `.env`), http://localhost:8765. Read-only probe over SSH (GPIO at
   200 Hz from /dev/gpiomem, panel button/switch/LEDs, power/throttle, MAX17048, nRF24 registers when idle, stick, running
   main.py, `~/teamc-run.log`, radio scheme per mode read from the transceiver's configs + git commit). `--demo` without Pis.
+- **`tools/runstats.py` (9-Dec): metrics of the last QM/SRI/MRM run** from both boxes' `~/teamc-run.log` over SSH
+  (compression ratio, send time, effective and on-air kbps, ms/packet vs the radio floor 1.868 ms and the clean desk
+  2.074 ms at 250k, RX first packet → saved); `--verify` = MD5 of sent vs received (mounts the sticks), `--codecs` =
+  zlib/bz2/lzma on the sent file on the TX Pi. Picks the last *finished* transfer per box. NM logs no sizes (not covered).
 - **`hw/panel_wiring/` (3-Dec): panel harness page** (board picture, wire list, per-lead drawings, tests) = artifact
   https://claude.ai/artifact/D1qTMQKw99B1Lm61gsWF4p (private).
 - `docs/` — course material: competition rules PDF, Session #1 and PM slides, AN5142
@@ -140,6 +144,14 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   mock pins). **Per-box override** `~/.config/systemd/user/teamc-panel.service.d/role-switch.conf` on **both** Pis =
   `panel.py --role-switch` (role from the toggle on GPIO 27, closed = TX; an unwired pin reads RX); undo = delete it +
   `systemctl --user daemon-reload && systemctl --user restart teamc-panel`.
+  **9-Dec: `modes` @ 0227084** (GitHub, both Pis, laptop): **2fb9075 = NM header fixed to NMP-1** (10-byte stream
+  header LEN | CRC-32 | HCRC, chunk 0 with a bad HCRC or LEN > 854 dropped, max file 854; the c77ce69 import sent 6
+  bytes and could not talk to a spec node) and **0227084 = MRM on channel 68** (QM/SRI 74). 68 tests (7 Pi-only skipped).
+  Same NM fix on **sofiavaleero/MTP-Protocol-NM `main` 5a87a27** (Santiago now has write access there; PR #1 merged).
+  NMP-1 spec PDF: `radio/NMP-1_Network_Mode_Protocol.pdf`. NM sends the largest `.txt` at the stick root (not
+  subfolders) and **every complete node, the origin included, writes `output.txt` at STOP** (NMP-1 §7.8); an
+  incomplete node writes nothing but the status LED still goes steady. NMP-1 has no end-to-end ack: only the sticks
+  after STOP prove delivery.
 - `.env.example` (22-Oct) — per-box access to the Pis (hostname, user, password, IP); copy to `.env` (git-ignored,
   Santiago's has the passwords). WiFi and the Raspberry Pi Connect token are set in Raspberry Pi Imager. How
   teammates connect, other WiFi, no network: `PI_ACCESS.md`. WiFi + Connect off before QM.
@@ -195,6 +207,18 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   the team's own Task 11 report and reproducible validation are tracked. Put PDF exports of the pages in `briefs/` too.
 
 ## Status (keep current)
+
+- **9-Dec-26: NM fixed to the NMP-1 spec, MRM on channel 68, all modes pass on the desk via the panels.** Both boxes back
+  (C1 now has buttons again; both on a phone hotspot 10.154.24.x: C1 .69, C2 .209 — `.env` still has old IPs). `modes`
+  0227084 on both Pis. Panel switch map checked on C2: role closed = TX (GPIO 27), mode lever one side NM (GPIO 23),
+  centre SRI, other side MRM (GPIO 16). Desk results: **NM** 429 B C1 → C2 by hand and with the buttons, byte-identical;
+  **MRM ch 68** 1 MB English 21.2 s (~108 kbps payload, no retries), 1.2 MB pretest file (zlib 30×, 39 kB) 2.96 / 3.42 s on
+  air, RX saved 4–9 s after the first packet (stick write dominates). Rate/power advice: power stays at PA min (10 mW
+  fixed-channel cap; 20 dBm needs hopping, not written); MRM stays 250 kbps (+3.4 dB nominal at 260 m); SRI at 1 Mbps
+  only if a test at the real distance is clean every run. lzma 6 would cut the pretest file 1 407 → 495 packets (team
+  call, header change). C1 `~/stick-backup-2026-12-09/source.txt` = the 1 MB English file from its stick's trash.
+  **Open:** distance tests (SRI distance at 250k vs 1M; MRM 260 m); C1 red LED (3-Dec); `.env` IPs; tell the other
+  teams about the NMP-1 HCRC fix (link: github.com/sofiavaleero/MTP-Protocol-NM).
 
 - **3-Dec-26: the team runs the Python transceiver only; boxes work offline via `panel.py`.** Santiago dropped our C
   software (teamc-node, C driver) → `archive/`, with rev A/B. Both radios pass a per-wire test (C1 MISO fixed, C2 IRQ wire
@@ -402,6 +426,24 @@ pattern had put gate/LED nets at 1 mm). ET reviews 5 points in DESIGN_NOTES, the
 
 Newest first. One entry per session: what was done, what was decided (and by whom),
 what's pending.
+
+### 2026-12-09 — NM HCRC fix (modes + Sofia's repo), MRM ch 68, desk tests via the panels, runstats
+- Boards: C2 found via Windows mDNS on the laptop's hotspot (10.154.24.209), later C1 (.69). Viewer restarted twice
+  (it dies with the session). Switch map read with a pin-change log on C2 (see Status).
+- SRI data rate question (answered, nothing changed): Python/SPI overhead ~0.6 ms/packet caps 2 Mbps at ~2.3×; 1 Mbps
+  ~2× for −9 dB; link quality (retries) dominated the pretest runs.
+- **NM spec check** (subagents: PDF extract + code description; I compared): only deviation = the 6-byte stream header
+  (no HCRC) → fixed in `modes` 2fb9075 (Santiago: "IMMEDIATE" in the commit) and pushed to Sofia's `main` 5a87a27
+  after accepting her pending write invite (first as PR #1 from the fork SantiBarrios2002/MTP-Protocol-NM). New tests
+  fail on the old code (18 failures). Spec has no CRC test vector; ours: chunk 0 of "123456789" =
+  `0900 2639f4cb 17e14844 31..39`. Subagent finding: NMP-1 cannot tell that the whole chain has the file (§10.1).
+- Santiago: MRM → channel 68 (`modes` 0227084, configs/mrm.json + profile + test). Desk tests via the panels: NM and
+  MRM byte-identical (numbers in Status). Sticks cleaned on request (C1's trash file backed up first).
+- `tools/runstats.py` (metrics script) added; NMP-1 PDF filed as `radio/NMP-1_Network_Mode_Protocol.pdf`;
+  README/DECISIONS: MRM ch 68, NMP-1 links.
+- Pitfalls: `pkill -f`/`pgrep -f` inside one shell line can match their own command (use a `ps -eo args | grep`
+  pattern anchored on the python path); a viewer peek can leave the stick "busy" (retry umount).
+- **Start next session with:** distance tests (runstats after each), C1 red LED, `.env` IPs.
 
 ### 2026-12-03 — radios fixed, all modes on air, offline panel, live viewer, repo archived for the report
 - Pis on the `teamc-pi` hotspot (C1 172.22.240.69, C2 .209). **C1 radio:** per-wire test (IRQ pull test, MISO under

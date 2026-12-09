@@ -22,12 +22,15 @@ Two boxes, **C1** and **C2**, each with:
 ## Radio choices
 
 - **Band:** 2.4 GHz ISM (2400–2483.5 MHz), chosen by all four teams on 9-Oct-26 (D-R1b).
-- **QM, SRI and MRM:** one fixed channel, **RF_CH 74 (2474 MHz), 250 kbps GFSK**, Enhanced ShockBurst with hardware
+- **QM, SRI and MRM:** one fixed channel, **RF_CH 74 (2474 MHz) for QM/SRI, RF_CH 68 (2468 MHz) for MRM** (since 9-Dec-26),
+  **250 kbps GFSK**, Enhanced ShockBurst with hardware
   ACK (15 retries), address `TeamC`, PA at its minimum step (RF_PWR −18 dBm), so the e.i.r.p. stays within the
   **10 mW** of CNAF UN-85 b). SRI was tried at 2 Mbps and went back to 250 kbps.
 - **NM:** the team's **NMP-1** protocol (broadcast with relay and HAVE-based repair, 27 B fragments) on **RF_CH 79 (2479 MHz), 1 Mbps**,
   no hardware ACK, PA at minimum. It replaced our earlier inter-team proposal [`radio/NM_SPEC.md`](radio/NM_SPEC.md)
-  (RF_CH 77, 250 kbps) in practice.
+  (RF_CH 77, 250 kbps) in practice. The NMP-1 specification is [`radio/NMP-1_Network_Mode_Protocol.pdf`](radio/NMP-1_Network_Mode_Protocol.pdf)
+  (v1.0, 15-Nov-26, Teams A–D); the reference code is [sofiavaleero/MTP-Protocol-NM](https://github.com/sofiavaleero/MTP-Protocol-NM)
+  (since 5a87a27, 9-Dec-26, with the spec's 10-byte stream header incl. HCRC).
 - **Link budget** ([`radio/linkbudget.py`](radio/linkbudget.py), course-corrected AN5142, antennas 0.75 m high), on
   datasheet numbers at 10 mW and 250 kbps: SRI 70 m **+26.0 dB**, MRM 260 m **+3.4 dB**, NM 100 m hop with −10 dB
   obstruction **+9.9 dB**. The conservative planning case (receiver 3 dB worse, worst antenna azimuth, −6 dB fade)
@@ -62,7 +65,7 @@ The program in the boxes is the team's Python transceiver (pyrf24), in its own r
 | [`proto/test_encoding_text/`](proto/test_encoding_text/) | Standalone file/Unicode module (Python and C++17, C ABI): checked file reconstruction, BOM inspection, separate UTF-8 views; guide in `guide/main.pdf` |
 | [`docs/`](docs/README.md) | Task 11 report on Unicode file transfer (`docs/task_11_unicode/`, LaTeX + reproducible validation); course material stays local (not redistributed) |
 | [`briefs/`](briefs/) | PDF exports of the published pages: radio brief, hardware and protocol proposals, Pi 3 switch, NM interop spec |
-| [`tools/`](tools/) | `export_page.py` (page → PDF), `boardview/` (live browser view of both Pis over SSH: status, radio, stick, panel, GPIOs) |
+| [`tools/`](tools/) | `export_page.py` (page → PDF), `boardview/` (live browser view of both Pis over SSH: status, radio, stick, panel, GPIOs), `runstats.py` (compression/throughput metrics of the last QM/SRI/MRM run from both boxes' logs; `--verify` MD5, `--codecs` zlib/bz2/lzma) |
 | [`PI_ACCESS.md`](PI_ACCESS.md), [`.env.example`](.env.example) | How to reach the Pis (SSH, WiFi, serial console, no network); per-box access template |
 | [`CLAUDE.md`](CLAUDE.md) | Team, calendar, status and the session log |
 | [`archive/`](archive/README.md) | Superseded work: carrier rev A (JLCPCB HAT) and rev B (first lab version), their scripts and BoMs; the C software (nRF24 driver + Linux HAL, protocol, simulator, `teamc-node`) |
