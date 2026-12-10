@@ -208,6 +208,15 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
 
 ## Status (keep current)
 
+- **10-Dec-26 (eve of the competition): rules re-read in full; fix for STOP ready, not deployed.** Found in `modes`
+  0227084: a QM/SRI/MRM receiver that hears STOP before the last packet hands in **nothing** (rules count the first
+  continuous range of correct lines), and both sides quit after 30/35 s without a packet (an "attack" > 35 s = no
+  file). Fix on **local branch `stop-saves-partial` 052b31d** in `mtp_transciever/` (worktree
+  `mtp_transciever/.claude/worktrees/stop-saves-partial`; not pushed): STOP/give-up saves the decodable prefix,
+  timeouts 150/160 s, SIGINT/SIGTERM always reach it, TX skips an old `output.txt`; 75 tests (7 Pi-only skipped),
+  new ones fail on the old code. Needs Santiago's OK → push, pull on both Pis, desk test (STOP mid-file → prefix).
+  Competition-day checklist given in the chat (10-Dec log). Project Definition goal names QM/SRI/NM/MRM, not cost.
+
 - **9-Dec-26: NM fixed to the NMP-1 spec, MRM on channel 68, all modes pass on the desk via the panels.** Both boxes back
   (C1 now has buttons again; both on a phone hotspot 10.154.24.x: C1 .69, C2 .209 — `.env` still has old IPs). `modes`
   0227084 on both Pis. Panel switch map checked on C2: role closed = TX (GPIO 27), mode lever one side NM (GPIO 23),
@@ -426,6 +435,20 @@ pattern had put gate/LED nets at 1 mm). ET reviews 5 points in DESIGN_NOTES, the
 
 Newest first. One entry per session: what was done, what was decided (and by whom),
 what's pending.
+
+### 2026-12-10 — rules re-read for the competition (11-Dec); STOP saves the prefix (branch, not deployed)
+- Santiago: read the rules again in depth and check what we need. Read all 18 pages (pypdf), checked each rule
+  against the boxes, `mtp_transciever` `modes`, the BoM and the Project Definition on Drive (read only).
+- Gaps found in `mtp/p2p.py`: no partial file at STOP; 30/35 s give-up. Fixed on local branch `stop-saves-partial`
+  052b31d (see Status); real-signal check in scratch: SIGINT (also when inherited ignored) and SIGTERM mid-file save
+  half the file, byte-exact prefix. A "resync on TX restart" idea was dropped: the old receiver already rides a
+  restart (same zlib stream).
+- Other findings (chat checklist): stick procedure per round (only the round's .txt on the root, both boxes get it,
+  role flipped after the professor's pick), WiFi off on both Pis (rules p.6, Q22), mark boxes "Team C MTP F26",
+  bring two ~70 cm supports + foil, drop test between NM and MRM, BoM €148.29 is under €150 only without VAT, PD goal
+  lacks the cost category, NMP-1 HCRC fix still to tell the other teams, Q6 (stick in the box during Tx/Rx) unanswered.
+- **Start next session with:** branch pushed/deployed? competition results + the 4 received files; presentation
+  18-Dec (annex list rules p.12), BoM PDF with invoices, sustainability report.
 
 ### 2026-12-09 — NM HCRC fix (modes + Sofia's repo), MRM ch 68, desk tests via the panels, runstats
 - Boards: C2 found via Windows mDNS on the laptop's hotspot (10.154.24.209), later C1 (.69). Viewer restarted twice
