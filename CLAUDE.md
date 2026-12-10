@@ -51,6 +51,13 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   (compression ratio, send time, effective and on-air kbps, ms/packet vs the radio floor 1.868 ms and the clean desk
   2.074 ms at 250k, RX first packet → saved); `--verify` = MD5 of sent vs received (mounts the sticks), `--codecs` =
   zlib/bz2/lzma on the sent file on the TX Pi. Picks the last *finished* transfer per box. NM logs no sizes (not covered).
+- **`test_files/` (10-Dec): the test battery** — `make_test_files.py` (seeded: 17 p2p files 0 B–2 MB incl. random,
+  binary, UTF-8/16, BOM/CRLF; 8 NM files incl. 854 B max and 855 B over; `.txt` git-ignored, `MANIFEST.md5` +
+  `files.csv` with estimated times tracked), `battery.txt` (blocks A correctness, B rate sweep SRI/MRM 250k/1m/2m,
+  R repeat, D C1→C2, Q QM, N NM; 69 runs ~50 min), **`run_test.sh`** (laptop: `push`, `MODE RATE FILE TX`,
+  `--plan battery.txt [BLOCK]`; rate via `--config ~/test_files/rates/<r>.json`, config.json untouched; MD5 on the RX
+  stick; `results/results.csv` + per-run logs), Pi helpers `stage.sh` (one file at the stick root, old → `_old/`)
+  and `setrate.py` (panel runs). See `test_files/README.md`.
 - **`hw/panel_wiring/` (3-Dec): panel harness page** (board picture, wire list, per-lead drawings, tests) = artifact
   https://claude.ai/artifact/D1qTMQKw99B1Lm61gsWF4p (private).
 - `docs/` — course material: competition rules PDF, Session #1 and PM slides, AN5142
@@ -435,6 +442,15 @@ pattern had put gate/LED nets at 1 mm). ET reviews 5 points in DESIGN_NOTES, the
 
 Newest first. One entry per session: what was done, what was decided (and by whom),
 what's pending.
+
+### 2026-12-10 — boardview restarted; test battery files + runner
+- Viewer started for C1 .69 / C2 .209 (both unreachable: "No route to host", laptop on the hotspot as .42).
+- Santiago: files in `test_files/` for every mode at different rates + reminder of the stats tool. Built the
+  generator, plan, `run_test.sh`, Pi helpers (see Layout). Smoke-tested on two fake boxes (stub ssh/sudo/teamc-stick
+  + a fake main.py over a shared file): push, SRI MD5_OK, NM output.txt on both, 855 B refused, plan block Q. **Not
+  yet run on the real Pis.** 1m/2m per-packet times in `files.csv` are guesses (1.04 / 0.90 ms) until block B/R.
+- Checks: fw 318, proto all + 116 usb, phy_config all OK.
+- **Start next session with:** `C1=… C2=… test_files/run_test.sh push`, then `--plan test_files/battery.txt A`.
 
 ### 2026-12-10 — rules re-read for the competition (11-Dec); STOP saves the prefix (branch, not deployed)
 - Santiago: read the rules again in depth and check what we need. Read all 18 pages (pypdf), checked each rule

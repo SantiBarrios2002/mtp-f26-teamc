@@ -1,0 +1,86 @@
+# Test battery plan for run_test.sh --plan test_files/battery.txt [BLOCK ...]
+# One run per line:  BLOCK  MODE  RATE  FILE  TX(source box)
+# RATE is ignored for NM (NMP-1 fixes 1 Mbps). TX c2 = C2 sends to C1 (C2 has the buttons; both work over SSH).
+# Est. times = files.csv (250k measured per packet, 1m/2m estimated) + ~25 s per run for staging, RX ready, stick write, MD5, runstats.
+
+# A: correctness of the transfer path (SRI, 250k, C2 -> C1): every p2p file once          17 runs, ~11 min
+A  sri  250k  p2p/en_1k.txt                c2
+A  sri  250k  p2p/en_10k.txt               c2
+A  sri  250k  p2p/en_100k.txt              c2
+A  sri  250k  p2p/en_500k.txt              c2
+A  sri  250k  p2p/en_1M.txt                c2
+A  sri  250k  p2p/en_2M.txt                c2
+A  sri  250k  p2p/rep_1M2.txt              c2
+A  sri  250k  p2p/rnd_100k.txt             c2
+A  sri  250k  p2p/rnd_500k.txt             c2
+A  sri  250k  p2p/rnd_1M.txt               c2
+A  sri  250k  p2p/bin_100k.txt             c2
+A  sri  250k  p2p/utf8_100k.txt            c2
+A  sri  250k  p2p/utf8bom_crlf_50k.txt     c2
+A  sri  250k  p2p/utf16le_bom_100k.txt     c2
+A  sri  250k  p2p/longline_100k.txt        c2
+A  sri  250k  p2p/tiny_1B.txt              c2
+A  sri  250k  p2p/empty_0B.txt             c2
+
+# B: rate sweep, SRI (ch 74) and MRM (ch 68) at 250k / 1m / 2m                             30 runs, ~20 min
+B  sri  250k  p2p/en_100k.txt              c2
+B  sri  250k  p2p/en_1M.txt                c2
+B  sri  250k  p2p/en_2M.txt                c2
+B  sri  250k  p2p/rep_1M2.txt              c2
+B  sri  250k  p2p/rnd_500k.txt             c2
+B  sri  1m    p2p/en_100k.txt              c2
+B  sri  1m    p2p/en_1M.txt                c2
+B  sri  1m    p2p/en_2M.txt                c2
+B  sri  1m    p2p/rep_1M2.txt              c2
+B  sri  1m    p2p/rnd_500k.txt             c2
+B  sri  2m    p2p/en_100k.txt              c2
+B  sri  2m    p2p/en_1M.txt                c2
+B  sri  2m    p2p/en_2M.txt                c2
+B  sri  2m    p2p/rep_1M2.txt              c2
+B  sri  2m    p2p/rnd_500k.txt             c2
+B  mrm  250k  p2p/en_100k.txt              c2
+B  mrm  250k  p2p/en_1M.txt                c2
+B  mrm  250k  p2p/en_2M.txt                c2
+B  mrm  250k  p2p/rep_1M2.txt              c2
+B  mrm  250k  p2p/rnd_500k.txt             c2
+B  mrm  1m    p2p/en_100k.txt              c2
+B  mrm  1m    p2p/en_1M.txt                c2
+B  mrm  1m    p2p/en_2M.txt                c2
+B  mrm  1m    p2p/rep_1M2.txt              c2
+B  mrm  1m    p2p/rnd_500k.txt             c2
+B  mrm  2m    p2p/en_100k.txt              c2
+B  mrm  2m    p2p/en_1M.txt                c2
+B  mrm  2m    p2p/en_2M.txt                c2
+B  mrm  2m    p2p/rep_1M2.txt              c2
+B  mrm  2m    p2p/rnd_500k.txt             c2
+
+# R: repeatability, the 1 MB English file twice more per SRI rate (spread of ms/packet)     6 runs, ~4 min
+R  sri  250k  p2p/en_1M.txt                c2
+R  sri  250k  p2p/en_1M.txt                c2
+R  sri  1m    p2p/en_1M.txt                c2
+R  sri  1m    p2p/en_1M.txt                c2
+R  sri  2m    p2p/en_1M.txt                c2
+R  sri  2m    p2p/en_1M.txt                c2
+
+# D: the other direction, C1 -> C2                                                           4 runs, ~3 min
+D  sri  250k  p2p/en_1M.txt                c1
+D  sri  250k  p2p/bin_100k.txt             c1
+D  sri  250k  p2p/utf8_100k.txt            c1
+D  mrm  250k  p2p/en_1M.txt                c1
+
+# Q: Quick Mode profile (ch 74, 250k)                                                       3 runs, ~1 min
+Q  qm   250k  p2p/en_100k.txt              c2
+Q  qm   250k  p2p/en_1M.txt                c2
+Q  qm   250k  p2p/rep_1M2.txt              c2
+
+# N: NM (NMP-1, ch 79, 1 Mbps, PA min): GO both, STOP after NM_SECONDS (20 s)               9 runs, ~8 min
+#    pass = output.txt identical on BOTH sticks; nm_over_855B: pass = no output.txt anywhere (refused)
+N  nm   -     nm/nm_tiny_1B.txt            c1
+N  nm   -     nm/nm_en_100B.txt            c1
+N  nm   -     nm/nm_en_500B.txt            c1
+N  nm   -     nm/nm_en_max_854B.txt        c1
+N  nm   -     nm/nm_over_855B.txt          c1
+N  nm   -     nm/nm_utf8_500B.txt          c1
+N  nm   -     nm/nm_rnd_500B.txt           c1
+N  nm   -     nm/nm_bin_500B.txt           c1
+N  nm   -     nm/nm_en_500B.txt            c2
