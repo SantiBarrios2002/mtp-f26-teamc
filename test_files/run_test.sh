@@ -92,7 +92,7 @@ push() {   # generated files + any .txt at the test_files root (course files, e.
   for b in c1 c2; do
     t=$(box $b); say "push to $b ($t)"
     tar -C "$HERE" -cf - p2p nm rates stage.sh setrate.py MANIFEST.md5 EXTRA.md5 "${extra[@]}" \
-      | "${SSH[@]}" "$t" 'mkdir -p ~/test_files && tar -C ~/test_files -xf - && cd ~/test_files && md5sum --quiet -c MANIFEST.md5 EXTRA.md5 && echo "  all files identical"' \
+      | "${SSH[@]}" "$t" 'mkdir -p ~/test_files && tar -C ~/test_files -xf - && cd ~/test_files && md5sum --quiet -c MANIFEST.md5 && { [ ! -s EXTRA.md5 ] || md5sum --quiet -c EXTRA.md5; } && echo "  all files identical"' \
       || echo "  PUSH FAILED on $b"
   done
 }

@@ -5,3 +5,4 @@ nm/
 /*.txt
 !/battery.txt
 EXTRA.md5
+sched/

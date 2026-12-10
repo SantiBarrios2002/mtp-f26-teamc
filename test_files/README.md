@@ -51,6 +51,29 @@ Do not press GO while a script run is on. Ctrl+C on the laptop does not stop the
 (sender) and `bash ~/test_files/stage.sh --clear` (receiver); for another rate with the GO button run
 `python3 ~/test_files/setrate.py 1m` on **both** boxes, and `setrate.py --clear` on both afterwards.
 
+## Offline schedule (at distance: the RX box off the hotspot)
+
+`run_test.sh` needs SSH to both boxes during each run. At 70 m / 260 m the receiver is out of the hotspot's
+reach, so block B runs on a **fixed timetable** that each box plays on its own (`sched.py` + `sched_run.py`):
+
+```bash
+export C1=mtp-team-c1@10.154.24.69 C2=mtp-team-c2@10.154.24.209
+python3 test_files/sched.py start B --in 10        # both boxes still on the hotspot; first run in 10 min
+#   ...carry the RX box (C1) to its spot before the first slot; the timetable is printed...
+python3 test_files/sched.py status                 # optional, while a box is reachable
+python3 test_files/sched.py collect                # both back on the hotspot: MD5s + results.csv rows
+python3 test_files/sched.py cancel                 # stop it early on both boxes
+```
+
+- `start` pushes the files, checks both Pi clocks against the laptop (aborts if they differ by > 2 s), writes
+  `sched/<name>.json` and starts `sched_run.py` detached on both Pis. Options: `--at 18:40`, `--rates 250k,1m`,
+  `--factor 2.5` (slot = 8 s + factor × the desk time + 20 s, then 15 s gap). Block B ≈ 45–50 min.
+- Each slot: the receiver starts at the slot start; the sender stages its file and starts 8 s later; anything
+  still running at the slot end gets STOP (the receiver saves the prefix → `PARTIAL_OK`), so a failed run never
+  pushes the next one off its time. Received files keep their own names (`rx_<nn>_<run>.txt`).
+- Nobody presses GO while a schedule runs. Per-run logs stay on the Pis in `~/test_files/sched/<name>/` (and in
+  `~/teamc-run.log`) until `collect`.
+
 ## How did the transmission go?
 
 - **`python3 tools/runstats.py --c1 $C1 --c2 $C2`**: metrics of the last QM/SRI/MRM run from both boxes'
