@@ -216,6 +216,10 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
 
 ## Status (keep current)
 
+- **10-Dec-26 (close): both boxes prepared for 11-Dec, WiFi still ON.** To do before the rounds: WiFi off on both
+  (`ssh -t <box> 'sudo nmcli radio wifi off'`, needs the password; Santiago), clean C1's stick (it was not plugged in),
+  charge both cells (C1 3.67 V, C2 3.72 V). Board viewer must stay closed during runs (it lists /mnt/usb).
+
 - **10-Dec-26 (night): block B at distance → keep 250k for SRI and MRM.** Offline gated schedule (C1 RX at 75 m, then
   260 m; PA min, `test_files/results/20261210-180832_*`): every completed run byte-identical. Real transfer times
   (RX first packet → TX last ACK): **SRI 75 m: 250k 3.0–4.1 ms/pkt (1 MB English 39 s, 2 MB 85 s); 1m 4.8–9.0 ms/pkt
@@ -503,7 +507,16 @@ what's pending.
   Desk dry run of the real boxes reported 0/3 saved (cause not found, Santiago chose to go on); the real run was
   fine: **SRI at 75 m 15/15 MD5_OK (250k/1m/2m), MRM at 260 m 5/5 MD5_OK at 250k**, then cancelled on request
   (1m/2m MRM skipped; run 21 cut after 8 s kept an exact 95 225 B prefix). Real times = RX first packet → TX "Sent".
-- **Start next session with:** competition 11-Dec (SRI + MRM at 250k); collect the 4 received files; presentation.
+- Scheme per mode (answered): run everything as deployed — QM/SRI ch 74, MRM ch 68, all 250k, PA min, zlib; NM
+  NMP-1 (ch 79, 1 Mbps). Outdoor test files on the laptop: `C:\Users\santi\Desktop\TeamC_outdoor_tests\` (TEST_SRI =
+  the course pretest file, TEST_MRM = en_1M, TEST_NM = nm_en_500B, CHECKSUMS.md5, HOW_TO.txt).
+- **Competition prep (19:15 C2, 19:58 C1):** both on 052b31d, 75 tests OK, configs as above, `config.json` = role only,
+  panel enabled with `--role-switch`; viewer probes killed, `~/test_files` removed, run log archived as
+  `~/teamc-run-2026-12-10.log`. C2 stick: root already clean. **C1: no stick plugged in → not cleaned.** VCELL C2
+  3.72 V, C1 3.67 V → charge. WiFi off: NetworkManager refuses it over SSH without sudo (needs the box password) →
+  Santiago runs `ssh -t <box> 'sudo nmcli radio wifi off'` himself on 11-Dec (persists; back on via serial/keyboard).
+- **Start next session with:** competition 11-Dec (SRI + MRM at 250k): WiFi off on both (Santiago), C1 stick clean,
+  charged cells; collect the 4 received files; presentation 18-Dec.
 
 ### 2026-12-10 — rules re-read for the competition (11-Dec); STOP saves the prefix (branch, not deployed)
 - Santiago: read the rules again in depth and check what we need. Read all 18 pages (pypdf), checked each rule
