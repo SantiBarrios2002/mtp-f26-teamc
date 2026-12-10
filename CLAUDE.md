@@ -484,7 +484,11 @@ what's pending.
   NM: 3 DIFFs flagged; stick read itself stable (8/8 repeated reads); runner now logs + re-reads the md5; reruns
   showed C2 relay ending with our old 500 B file, and C2 alone (C1 off air) still got it → foreign NMP-1 node on
   ch 79 gossiping our file (see Status). **Santiago confirmed: another team was running their NM in the next lab.**
-  Lone-relay check repeated later: still on air (our 500 B file) → block N rerun waits until they stop. The board viewer lists /mnt/usb whenever it is mounted → "umount busy"
+  Lone-relay check repeated later: still on air (our 500 B file) → block N rerun waits until they stop.
+  **Their stick (read on the laptop, nothing written): `network_20261210-173424.txt` = our nm_en_500B.txt byte for
+  byte (md5 10d9a443…) → it was Team A's NMP-1 node, and it is an NM interop pass us → them.** Their
+  `NETWORK_MODE_FILE.txt` (112 682 B, UTF-16, lines 9048–10000 of their "Equip A SRIPRE-1" file + a typed header) is
+  their own stress file, not a course file; NMP-1 would send its first 854 B (rules' NM file = 0.5 kB). The board viewer lists /mnt/usb whenever it is mounted → "umount busy"
   races: close it during batteries (it is off on competition day anyway).
 - **Start next session with:** block B at the real distances (`--plan test_files/battery.txt B`); competition 11-Dec.
 
