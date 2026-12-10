@@ -5,8 +5,8 @@
 #   test_files/run_test.sh MODE RATE FILE [TX]           one test, e.g.  sri 1m p2p/en_1M.txt c2
 #                                                        MODE qm|sri|mrm, RATE 250k|1m|2m, TX c1|c2 (default c2)
 #   test_files/run_test.sh sri 250k p2p/en_1M.txt c2 stop=10   STOP both boxes 10 s in: the RX file must be an
-#                                                        exact prefix of the original -> PARTIAL_OK_<n>B (needs the
-#                                                        stop-saves-partial branch; modes saves nothing -> NOT_SAVED)
+#                                                        exact prefix of the original -> PARTIAL_OK_<n>B (needs modes
+#                                                        >= 052b31d; 0227084 saves nothing -> NOT_SAVED)
 #   test_files/run_test.sh nm - nm/nm_en_500B.txt [TX]   NM: TX = source, the other = relay; GO on both,
 #                                                        STOP (Ctrl+C) on both after NM_SECONDS (default 20)
 #   test_files/run_test.sh --plan test_files/battery.txt [BLOCK ...]   every line of a plan (or only those blocks)
@@ -120,7 +120,7 @@ run_p2p() {   # MODE RATE FILE TXBOX [STOP_AFTER_S]
     txexit=${PIPESTATUS[0]}
     wait_exit "$rx" 60 | tee -a "$log"
     if [ "${PIPESTATUS[0]}" != 0 ]; then
-      # the receiver waits up to 35 s (modes) / 160 s (stop-saves-partial) for a packet: STOP it like the panel
+      # the receiver waits up to 35 s (modes 0227084) / 160 s (052b31d on) for a packet: STOP it like the panel
       echo "  receiver still running 60 s after the sender ended: STOP (Ctrl+C) to it" | tee -a "$log"
       rsh "$rx" "pkill -INT -f '$PAT' || true"; wait_exit "$rx" 45 | tee -a "$log"
     fi

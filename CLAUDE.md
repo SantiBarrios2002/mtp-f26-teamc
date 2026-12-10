@@ -222,7 +222,9 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   file). Fix on **local branch `stop-saves-partial` 052b31d** in `mtp_transciever/` (worktree
   `mtp_transciever/.claude/worktrees/stop-saves-partial`; not pushed): STOP/give-up saves the decodable prefix,
   timeouts 150/160 s, SIGINT/SIGTERM always reach it, TX skips an old `output.txt`; 75 tests (7 Pi-only skipped),
-  new ones fail on the old code. Needs Santiago's OK → push, pull on both Pis, desk test (STOP mid-file → prefix).
+  new ones fail on the old code. **Santiago (10-Dec): fold it into `modes`, one push + deploy when the Pis are on →
+  laptop `modes` fast-forwarded to 052b31d (ahead 1 of origin, NOT pushed; 75 tests OK).** Deploy: push `modes`,
+  `git pull --ff-only` on both Pis, restart `teamc-panel`, then `test_files/run_test.sh push` + blocks S and P.
   Competition-day checklist given in the chat (10-Dec log). Project Definition goal names QM/SRI/NM/MRM, not cost.
 
 - **9-Dec-26: NM fixed to the NMP-1 spec, MRM on channel 68, all modes pass on the desk via the panels.** Both boxes back

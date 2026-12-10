@@ -30,12 +30,11 @@ test_files/run_test.sh sri 250k p2p/en_1M.txt c2 stop=10   # STOP both boxes 10 
 test_files/run_test.sh --plan test_files/battery.txt A   # one block (or several: A B R; none = all)
 ```
 
-**STOP mid-transfer (block P, `stop=S`)** tests the transceiver branch **`stop-saves-partial`** (052b31d, local
-only so far): on STOP the receiver saves the part of the file that decodes, and the timeouts become 150/160 s
-so only STOP ends a transfer inside a round. Pass = `PARTIAL_OK_<n>B` (the RX file is exactly the first n
-bytes of the original) or `MD5_OK` (it finished before STOP). On `modes` (what the Pis run today) the
-receiver saves nothing on STOP → `NOT_SAVED`, so block P fails there by design. To test the branch,
-check it out on both Pis first (and back to `modes` afterwards).
+**STOP mid-transfer (block P, `stop=S`)** tests the STOP fix (branch `stop-saves-partial`, fast-forwarded into
+`modes` = 052b31d on 10-Dec; deploy = push `modes` + pull on both Pis): on STOP the receiver saves the part of
+the file that decodes, and the timeouts become 150/160 s so only STOP ends a transfer inside a round. Pass =
+`PARTIAL_OK_<n>B` (the RX file is exactly the first n bytes of the original) or `MD5_OK` (it finished before
+STOP). A Pi still on `modes` 0227084 (before the fix) saves nothing on STOP → `NOT_SAVED`.
 A receiver still running 60 s after the sender ended gets a STOP from the script (as from the panel), so the
 next run is not blocked (the branch's receiver waits 160 s for a packet).
 

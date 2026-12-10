@@ -24,7 +24,7 @@ A  sri  250k  p2p/empty_0B.txt             c2
 
 # S: the course's SRI pretest file (MTP-F26-SRIPRE-C-TX.txt, 1 198 764 B, UTF-16 LE BOM, 10 000 lines, zlib 30x,
 #    1 407 packets ~2.9 s at 250k; git-ignored course file, put it in test_files/ by hand) in every mode/rate.
-#    The stop=2 line needs stop-saves-partial (PARTIAL_OK), or finishes first (MD5_OK).          10 runs, ~5 min
+#    The stop=2 line: PARTIAL_OK with modes >= 052b31d (STOP fix), or MD5_OK if it finished first.         10 runs, ~5 min
 S  qm   250k  MTP-F26-SRIPRE-C-TX.txt      c2
 S  sri  250k  MTP-F26-SRIPRE-C-TX.txt      c2
 S  sri  1m    MTP-F26-SRIPRE-C-TX.txt      c2
@@ -87,8 +87,8 @@ Q  qm   250k  p2p/en_100k.txt              c2
 Q  qm   250k  p2p/en_1M.txt                c2
 Q  qm   250k  p2p/rep_1M2.txt              c2
 
-# P: STOP in the middle (branch stop-saves-partial): STOP on both boxes S s in; pass = the RX file is an exact
-#    prefix of the original (PARTIAL_OK_<n>B). On modes the receiver saves nothing (NOT_SAVED).    4 runs, ~3 min
+# P: STOP in the middle (STOP fix, modes >= 052b31d): STOP on both boxes S s in; pass = the RX file is an exact
+#    prefix of the original (PARTIAL_OK_<n>B). modes 0227084 saves nothing (NOT_SAVED).    4 runs, ~3 min
 P  sri  250k  p2p/en_1M.txt                c2  stop=10
 P  sri  250k  p2p/rnd_500k.txt             c2  stop=10
 P  sri  2m    p2p/en_2M.txt                c2  stop=8
