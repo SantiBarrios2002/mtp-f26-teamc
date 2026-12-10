@@ -84,12 +84,15 @@ preflight() {
   done
 }
 
-push() {
-  local b t
+push() {   # generated files + any .txt at the test_files root (course files, e.g. the pretest file), MD5-checked
+  local b t extra=()
+  ( cd "$HERE" && shopt -s nullglob && f=() && for x in *.txt; do [ "$x" = battery.txt ] || f+=("$x"); done && { [ ${#f[@]} -eq 0 ] || md5sum "${f[@]}"; } > EXTRA.md5 )
+  mapfile -t extra < <(cd "$HERE" && cut -d' ' -f3- EXTRA.md5)
+  [ ${#extra[@]} -gt 0 ] && echo "course files: ${extra[*]}"
   for b in c1 c2; do
     t=$(box $b); say "push to $b ($t)"
-    tar -C "$HERE" -cf - p2p nm rates stage.sh setrate.py MANIFEST.md5 \
-      | "${SSH[@]}" "$t" 'mkdir -p ~/test_files && tar -C ~/test_files -xf - && cd ~/test_files && md5sum --quiet -c MANIFEST.md5 && echo "  all files identical"' \
+    tar -C "$HERE" -cf - p2p nm rates stage.sh setrate.py MANIFEST.md5 EXTRA.md5 "${extra[@]}" \
+      | "${SSH[@]}" "$t" 'mkdir -p ~/test_files && tar -C ~/test_files -xf - && cd ~/test_files && md5sum --quiet -c MANIFEST.md5 EXTRA.md5 && echo "  all files identical"' \
       || echo "  PUSH FAILED on $b"
   done
 }

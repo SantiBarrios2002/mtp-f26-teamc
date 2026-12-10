@@ -22,6 +22,20 @@ A  sri  250k  p2p/longline_100k.txt        c2
 A  sri  250k  p2p/tiny_1B.txt              c2
 A  sri  250k  p2p/empty_0B.txt             c2
 
+# S: the course's SRI pretest file (MTP-F26-SRIPRE-C-TX.txt, 1 198 764 B, UTF-16 LE BOM, 10 000 lines, zlib 30x,
+#    1 407 packets ~2.9 s at 250k; git-ignored course file, put it in test_files/ by hand) in every mode/rate.
+#    The stop=2 line needs stop-saves-partial (PARTIAL_OK), or finishes first (MD5_OK).          10 runs, ~5 min
+S  qm   250k  MTP-F26-SRIPRE-C-TX.txt      c2
+S  sri  250k  MTP-F26-SRIPRE-C-TX.txt      c2
+S  sri  1m    MTP-F26-SRIPRE-C-TX.txt      c2
+S  sri  2m    MTP-F26-SRIPRE-C-TX.txt      c2
+S  mrm  250k  MTP-F26-SRIPRE-C-TX.txt      c2
+S  mrm  1m    MTP-F26-SRIPRE-C-TX.txt      c2
+S  mrm  2m    MTP-F26-SRIPRE-C-TX.txt      c2
+S  sri  250k  MTP-F26-SRIPRE-C-TX.txt      c1
+S  mrm  250k  MTP-F26-SRIPRE-C-TX.txt      c1
+S  sri  250k  MTP-F26-SRIPRE-C-TX.txt      c2  stop=2
+
 # B: rate sweep, SRI (ch 74) and MRM (ch 68) at 250k / 1m / 2m                             30 runs, ~20 min
 B  sri  250k  p2p/en_100k.txt              c2
 B  sri  250k  p2p/en_1M.txt                c2

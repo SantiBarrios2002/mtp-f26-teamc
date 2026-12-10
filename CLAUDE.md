@@ -458,6 +458,9 @@ what's pending.
   full one (only the log tells); TX with no receiver now fails after 150 s (was 31 s); a second STOP/SIGTERM
   during the save can interrupt it (temp + rename, so no corrupt file). Battery: block P + `stop=S` (pass =
   exact prefix), RX STOP fallback 60 s after the sender (the 160 s receiver would block the next run).
+- Santiago added the course's pretest file `test_files/MTP-F26-SRIPRE-C-TX.txt` (UTF-16 LE, 10 000 lines, md5
+  8437f29a…, 1 407 packets): root `.txt` = course files, git-ignored, pushed by `run_test.sh push` with MD5s
+  (EXTRA.md5); block S runs it in every mode/rate (+ C1→C2, + stop=2). Plan now 83 runs ~60 min.
 - Checks: fw 318, proto all + 116 usb, phy_config all OK.
 - **Start next session with:** `C1=… C2=… test_files/run_test.sh push`, then `--plan test_files/battery.txt A`;
   block P only after checking out `stop-saves-partial` on both Pis (merge/push it is Santiago's call).

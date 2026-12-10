@@ -9,7 +9,8 @@ sticks one at a time, sent, and checked by MD5 on the receiving stick.
 | `p2p/` (17 files) | QM / SRI / MRM: English 1 k–2 M, repetitive 1.2 M (pretest-like, ~29×), random printable 100 k–1 M (~1.2×), random bytes, multilingual UTF-8, UTF-8 BOM + CRLF, UTF-16 LE BOM, one 100 kB line, 1 B, 0 B |
 | `nm/` (8 files) | NM: 1 B, 100 B, 500 B (competition size), 854 B (NMP-1 max), **855 B (must be refused)**, UTF-8, random, binary |
 | `files.csv` | each file: size, bytes on air (zlib 6), ratio, packets, estimated send time at 250k / 1m / 2m |
-| `battery.txt` | the plan: blocks A correctness, B rate sweep SRI+MRM, R repeatability, D C1→C2, Q Quick Mode, P STOP mid-transfer, N NM (73 runs, ~55 min) |
+| `battery.txt` | the plan: blocks A correctness, B rate sweep SRI+MRM, S the course's pretest file in every mode/rate, R repeatability, D C1→C2, Q Quick Mode, P STOP mid-transfer, N NM (83 runs, ~60 min) |
+| `MTP-F26-SRIPRE-C-TX.txt` | the course's SRI pretest file (1 198 764 B, UTF-16 LE BOM, 10 000 lines, zlib 30×, md5 `8437f29a…`); any `.txt` at this folder's root is a **course file**: git-ignored (public repo), pushed to the Pis by `push` (MD5-checked), usable as `FILE` |
 | `run_test.sh` | laptop: push files, run one test or a plan, write `results/` |
 | `stage.sh`, `setrate.py`, `rates/` | Pi-side helpers (pushed to `~/test_files` on both boxes) |
 | `make_test_files.py` | regenerates `p2p/` + `nm/` (`--check` compares with disk); `MANIFEST.md5` = their MD5s |
