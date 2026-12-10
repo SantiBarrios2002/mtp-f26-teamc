@@ -1,0 +1,36 @@
+[1m== nm_nm_utf8_500B_c1src  (500 B, source c1, relay c2, STOP after 20 s)[0m
+stage: moved 2 old .txt to _old/20261210-175202
+stage: nm_utf8_500B.txt on the stick (500 B, md5 b091f032c00427335c75ecc3811e28a8)
+stage: umount failed (busy?), retry: sudo teamc-stick umount
+umount: /mnt/usb: target is busy.
+stage: moved 1 old .txt to _old/20261210-175203
+stage: stick root has no .txt
+  both nodes started (GO); STOP in 20 s
+  STOP sent (Ctrl+C) to both
+-- source (c1) --
+[17:52:08]	Initializing transceiver in NM mode as TX (nm.json, config.json overrides: tx_rx_mode)
+already mounted: /dev/sda1 on /mnt/usb
+[17:52:09]	NM: source node, file nm_utf8_500B.txt (500 bytes)
+INFO: GO; Ctrl+C envía STOP y guarda el archivo si está completo
+INFO: STOP
+INFO: Archivo guardado en /mnt/usb/output.txt
+unmounted /mnt/usb: you can pull the stick
+[17:52:27]	Stick unmounted: you can pull it out
+-- relay (c2) --
+[17:52:05]	Initializing transceiver in NM mode as RX (nm.json, config.json overrides: tx_rx_mode)
+mounted /dev/sda1 (vfat, label 'ESD-USB') on /mnt/usb
+.fseventsd
+_old
+.Spotlight-V100
+System Volume Information
+[17:52:05]	NM: relay node, starts without the file
+INFO: GO; Ctrl+C envía STOP y guarda el archivo si está completo
+INFO: Archivo completo y CRC-32 verificado; el nodo sigue ayudando
+INFO: STOP
+INFO: Archivo guardado en /mnt/usb/output.txt
+unmounted /mnt/usb: you can pull the stick
+[17:52:28]	Stick unmounted: you can pull it out
+  first read: source b091f032c00427335c75ecc3811e28a8
+MISSING, relay b091f032c00427335c75ecc3811e28a8 (want b091f032c00427335c75ecc3811e28a8): re-reading in 3 s
+  output.txt md5: source b091f032c00427335c75ecc3811e28a8, relay b091f032c00427335c75ecc3811e28a8 (want b091f032c00427335c75ecc3811e28a8)
+RESULT nm_nm_utf8_500B_c1src: output.txt  c1 (source) OK,  c2 (relay) OK   (nm_over_855B: OK = the first 854 B, NMP-1 truncates)

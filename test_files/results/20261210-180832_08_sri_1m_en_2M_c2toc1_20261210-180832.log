@@ -1,0 +1,42 @@
+== 08_sri_1m_en_2M_c2toc1_20261210-180832  (offline schedule sched-20261210-180832, phase 1 sri, est 22.3 s desk)
+-- TX (c2) [18:18:52] 08_sri_1m_en_2M_c2toc1: tx ended, code 0, attempts 1
+[18:16:08]	Initializing transceiver in SRI mode as TX (sri.json, config.json overrides: data_rate)
+mounted /dev/sda1 (vfat, label 'ESD-USB') on /mnt/usb
+en_2M.txt
+.fseventsd
+_old
+.Spotlight-V100
+System Volume Information
+[18:16:09]	SRI: TX with USB device /mnt/usb
+[18:16:09]	Successfully read file en_2M.txt (2000000 bytes)
+[18:16:09]	Radio ready on address TeamC, channel 74, 1mbps, PA min, SPI 4000 kHz
+[18:18:51]	Sent 2000000 bytes as 735126 payload bytes (zlib) in 26255 packets in 161.59s
+unmounted /mnt/usb: you can pull the stick
+[18:18:51]	Stick unmounted: you can pull it out
+
+-- RX (c1)
+[18:16:08]	Initializing transceiver in SRI mode as RX (sri.json, config.json overrides: data_rate)
+mounted /dev/sda1 (vfat, label '') on /mnt/usb
+.fseventsd
+_old
+._output.txt
+output.txt
+rx_01_sri_250k_en_100k_c2toc1.txt
+rx_02_sri_250k_en_1M_c2toc1.txt
+rx_03_sri_250k_en_2M_c2toc1.txt
+rx_04_sri_250k_rep_1M2_c2toc1.txt
+rx_05_sri_250k_rnd_500k_c2toc1.txt
+rx_06_sri_1m_en_100k_c2toc1.txt
+rx_07_sri_1m_en_1M_c2toc1.txt
+.Spotlight-V100
+System Volume Information
+[18:16:09]	SRI: RX with USB device /mnt/usb
+[18:16:09]	Radio ready on address TeamC, channel 74, 1mbps, PA min, SPI 4000 kHz
+[18:16:09]	Waiting for transmitter...
+[18:16:10]	Receiving 26255 packets
+[18:18:52]	Saved 2000000 bytes to /mnt/usb/rx_08_sri_1m_en_2M_c2toc1.txt
+unmounted /mnt/usb: you can pull the stick
+[18:18:52]	Stick unmounted: you can pull it out
+
+  RX stick: rx_08_sri_1m_en_2M_c2toc1.txt 2000000 B md5 12133ee54cbf2a8970b0346868d80d5f (original 12133ee54cbf2a8970b0346868d80d5f)
+RESULT 08_sri_1m_en_2M_c2toc1_20261210-180832: MD5_OK

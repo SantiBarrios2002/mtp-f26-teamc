@@ -216,6 +216,13 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
 
 ## Status (keep current)
 
+- **10-Dec-26 (night): block B at distance → keep 250k for SRI and MRM.** Offline gated schedule (C1 RX at 75 m, then
+  260 m; PA min, `test_files/results/20261210-180832_*`): every completed run byte-identical. Real transfer times
+  (RX first packet → TX last ACK): **SRI 75 m: 250k 3.0–4.1 ms/pkt (1 MB English 39 s, 2 MB 85 s); 1m 4.8–9.0 ms/pkt
+  (1 MB 118 s); 2m 2.7–6.2 ms/pkt (1 MB 82 s)** → at 75 m 1m/2m are SLOWER than 250k for real files (retries).
+  **MRM 260 m at 250k: 4.6–5.5 ms/pkt (2.2–2.5× desk): 1 MB 72 s, 2 MB 122 s, pretest-size (1 407 pkts) ≈ 7 s.**
+  NM 9/9 on a clean channel. Margin check, not yet done: attenuate-to-failure at 260 m (planning case +0.9 dB).
+
 - **10-Dec-26 (evening): STOP fix DEPLOYED, desk battery passed.** `modes` **052b31d** pushed to GitHub and pulled on
   both Pis (75 tests + 7 panel tests OK on each, `teamc-panel` restarted, ready; both role toggles read TX). Branch
   `stop-saves-partial` + its worktree deleted. Desk battery (boxes close, PA min; `test_files/results/`): **53 runs,
@@ -490,7 +497,13 @@ what's pending.
   `NETWORK_MODE_FILE.txt` (112 682 B, UTF-16, lines 9048–10000 of their "Equip A SRIPRE-1" file + a typed header) is
   their own stress file, not a course file; NMP-1 would send its first 854 B (rules' NM file = 0.5 kB). The board viewer lists /mnt/usb whenever it is mounted → "umount busy"
   races: close it during batteries (it is off on competition day anyway).
-- **Start next session with:** block B at the real distances (`--plan test_files/battery.txt B`); competition 11-Dec.
+- NM retest (block N) once Team A switched off: lone-relay check clean, **9/9 OK on both nodes, first read**.
+- Block B at distance with the new offline schedule (`test_files/sched.py` + `sched_run.py`, Santiago: "press to
+  start the 75 m ones, then again for 260"): C1 = RX gated by GO per phase, C2 = TX retries until the RX answers.
+  Desk dry run of the real boxes reported 0/3 saved (cause not found, Santiago chose to go on); the real run was
+  fine: **SRI at 75 m 15/15 MD5_OK (250k/1m/2m), MRM at 260 m 5/5 MD5_OK at 250k**, then cancelled on request
+  (1m/2m MRM skipped; run 21 cut after 8 s kept an exact 95 225 B prefix). Real times = RX first packet → TX "Sent".
+- **Start next session with:** competition 11-Dec (SRI + MRM at 250k); collect the 4 received files; presentation.
 
 ### 2026-12-10 — rules re-read for the competition (11-Dec); STOP saves the prefix (branch, not deployed)
 - Santiago: read the rules again in depth and check what we need. Read all 18 pages (pypdf), checked each rule

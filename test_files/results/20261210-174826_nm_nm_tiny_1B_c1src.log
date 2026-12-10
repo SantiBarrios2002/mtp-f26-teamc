@@ -1,0 +1,39 @@
+[1m== nm_nm_tiny_1B_c1src  (1 B, source c1, relay c2, STOP after 20 s)[0m
+stage: moved 2 old .txt to _old/20261210-174834
+stage: nm_tiny_1B.txt on the stick (1 B, md5 7fc56270e7a70fa81a5935b72eacbe29)
+stage: stick root has no .txt
+  both nodes started (GO); STOP in 20 s
+  STOP sent (Ctrl+C) to both
+-- source (c1) --
+[17:48:44]	Initializing transceiver in NM mode as TX (nm.json, config.json overrides: tx_rx_mode)
+mounted /dev/sda1 (vfat, label '') on /mnt/usb
+.fseventsd
+nm_tiny_1B.txt
+_old
+._output.txt
+.Spotlight-V100
+System Volume Information
+[17:48:45]	NM: source node, file nm_tiny_1B.txt (1 bytes)
+INFO: GO; Ctrl+C envía STOP y guarda el archivo si está completo
+INFO: STOP
+INFO: Archivo guardado en /mnt/usb/output.txt
+unmounted /mnt/usb: you can pull the stick
+[17:49:04]	Stick unmounted: you can pull it out
+-- relay (c2) --
+[17:48:40]	Initializing transceiver in NM mode as RX (nm.json, config.json overrides: tx_rx_mode)
+mounted /dev/sda1 (vfat, label 'ESD-USB') on /mnt/usb
+.fseventsd
+_old
+.Spotlight-V100
+System Volume Information
+[17:48:41]	NM: relay node, starts without the file
+INFO: GO; Ctrl+C envía STOP y guarda el archivo si está completo
+INFO: Archivo completo y CRC-32 verificado; el nodo sigue ayudando
+INFO: STOP
+INFO: Archivo guardado en /mnt/usb/output.txt
+unmounted /mnt/usb: you can pull the stick
+[17:49:04]	Stick unmounted: you can pull it out
+  first read: source 7fc56270e7a70fa81a5935b72eacbe29, relay 7fc56270e7a70fa81a5935b72eacbe29
+MISSING (want 7fc56270e7a70fa81a5935b72eacbe29): re-reading in 3 s
+  output.txt md5: source 7fc56270e7a70fa81a5935b72eacbe29, relay 7fc56270e7a70fa81a5935b72eacbe29 (want 7fc56270e7a70fa81a5935b72eacbe29)
+RESULT nm_nm_tiny_1B_c1src: output.txt  c1 (source) OK,  c2 (relay) OK   (nm_over_855B: OK = the first 854 B, NMP-1 truncates)
