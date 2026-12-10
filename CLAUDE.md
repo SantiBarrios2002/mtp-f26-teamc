@@ -216,6 +216,20 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
 
 ## Status (keep current)
 
+- **10-Dec-26 (evening): STOP fix DEPLOYED, desk battery passed.** `modes` **052b31d** pushed to GitHub and pulled on
+  both Pis (75 tests + 7 panel tests OK on each, `teamc-panel` restarted, ready; both role toggles read TX). Branch
+  `stop-saves-partial` + its worktree deleted. Desk battery (boxes close, PA min; `test_files/results/`): **53 runs,
+  every QM/SRI/MRM transfer byte-identical** (all 17 file types, both directions, 250k/1m/2m, QM, the course pretest
+  file in every mode/rate); **STOP mid-file → exact prefix in all 5 runs** (pretest at 2 s: 827 912 / 1 198 764 B);
+  NM block: the saved copies on the sticks were all right, but the runner flagged 3 DIFFs; reruns with the md5
+  logged showed the C2 relay ending with **our earlier 500 B file** instead of the 854/855 B one. **C2 alone as a
+  relay (C1 off air) still completed that 500 B file in < 20 s → a FOREIGN NMP-1 node on ch 79 (another team's box
+  nearby) learned our file and keeps gossiping it**; NMP-1 has no file ID, so a fresh node adopts whatever complete
+  stream it hears first. Our NM code/radios are fine (close() = CE low + power down + flush). NM tests are not
+  valid while that node runs; at the competition all nodes start together, but a box left running from practice
+  would poison the round. 855 B: NM truncates to 854 (warns), not refused. Desk ms/packet: 250k 2.15, 1m 0.85,
+  2m 0.70 (0.65–0.88). **Open:** block B at distance (SRI 70 m, MRM 260 m); NM retest away from other teams.
+
 - **10-Dec-26 (eve of the competition): rules re-read in full; fix for STOP ready, not deployed.** Found in `modes`
   0227084: a QM/SRI/MRM receiver that hears STOP before the last packet hands in **nothing** (rules count the first
   continuous range of correct lines), and both sides quit after 30/35 s without a packet (an "attack" > 35 s = no
@@ -464,8 +478,14 @@ what's pending.
   8437f29a…, 1 407 packets): root `.txt` = course files, git-ignored, pushed by `run_test.sh push` with MD5s
   (EXTRA.md5); block S runs it in every mode/rate (+ C1→C2, + stop=2). Plan now 83 runs ~60 min.
 - Checks: fw 318, proto all + 116 usb, phy_config all OK.
-- **Start next session with:** `C1=… C2=… test_files/run_test.sh push`, then `--plan test_files/battery.txt A`;
-  block P only after checking out `stop-saves-partial` on both Pis (merge/push it is Santiago's call).
+- Santiago: fold stop-saves-partial into `modes` → ff 052b31d; later "raspis are on, deploy and eliminate the
+  redundant branch" → pushed `modes`, pulled on both Pis (tests OK, panel restarted), branch + worktree deleted.
+  Then "run all that we can do here closeby": blocks S P A R D Q N (53 runs) — all p2p MD5_OK, P all PARTIAL_OK,
+  NM: 3 DIFFs flagged; stick read itself stable (8/8 repeated reads); runner now logs + re-reads the md5; reruns
+  showed C2 relay ending with our old 500 B file, and C2 alone (C1 off air) still got it → foreign NMP-1 node on
+  ch 79 gossiping our file (see Status). The board viewer lists /mnt/usb whenever it is mounted → "umount busy"
+  races: close it during batteries (it is off on competition day anyway).
+- **Start next session with:** block B at the real distances (`--plan test_files/battery.txt B`); competition 11-Dec.
 
 ### 2026-12-10 — rules re-read for the competition (11-Dec); STOP saves the prefix (branch, not deployed)
 - Santiago: read the rules again in depth and check what we need. Read all 18 pages (pypdf), checked each rule

@@ -1,0 +1,38 @@
+[1m== nm_nm_over_855B_c1src  (855 B, source c1, relay c2, STOP after 20 s)[0m
+stage: moved 2 old .txt to _old/20261210-172844
+stage: nm_over_855B.txt on the stick (855 B, md5 0ccdedbcc84748de2648fda851db02bf)
+stage: moved 1 old .txt to _old/20261210-172845
+stage: stick root has no .txt
+  both nodes started (GO); STOP in 20 s
+  STOP sent (Ctrl+C) to both
+-- source (c1) --
+[17:28:52]	Initializing transceiver in NM mode as TX (nm.json, config.json overrides: tx_rx_mode)
+mounted /dev/sda1 (vfat, label '') on /mnt/usb
+.fseventsd
+nm_over_855B.txt
+_old
+._output.txt
+.Spotlight-V100
+System Volume Information
+[17:28:52]	NM: source node, file nm_over_855B.txt (855 bytes)
+WARNING: Archivo truncado: se usarán solo los primeros 854 bytes
+INFO: GO; Ctrl+C envía STOP y guarda el archivo si está completo
+INFO: STOP
+INFO: Archivo guardado en /mnt/usb/output.txt
+unmounted /mnt/usb: you can pull the stick
+[17:29:11]	Stick unmounted: you can pull it out
+-- relay (c2) --
+[17:28:48]	Initializing transceiver in NM mode as RX (nm.json, config.json overrides: tx_rx_mode)
+mounted /dev/sda1 (vfat, label 'ESD-USB') on /mnt/usb
+.fseventsd
+_old
+.Spotlight-V100
+System Volume Information
+[17:28:48]	NM: relay node, starts without the file
+INFO: GO; Ctrl+C envía STOP y guarda el archivo si está completo
+INFO: Archivo completo y CRC-32 verificado; el nodo sigue ayudando
+INFO: STOP
+INFO: Archivo guardado en /mnt/usb/output.txt
+unmounted /mnt/usb: you can pull the stick
+[17:29:12]	Stick unmounted: you can pull it out
+RESULT nm_nm_over_855B_c1src: output.txt  c1 (source) DIFF,  c2 (relay) DIFF   (nm_over_855B: NONE on both is the pass)

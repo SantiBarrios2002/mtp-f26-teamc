@@ -5,16 +5,16 @@
     python3 test_files/make_test_files.py --check   # regenerate in memory and compare with the files on disk
 
 p2p/ = files for the point-to-point modes (QM, SRI, MRM all use the same p2p.py transfer).
-nm/  = files for NM (NMP-1 caps the file at 854 bytes; nm_over_855B.txt must be refused).
+nm/  = files for NM (NMP-1 caps the file at 854 bytes; nm_over_855B.txt is truncated to 854 with a warning).
 
 The sender sends the LARGEST .txt at the stick root, so put one file at a time on the stick
 (test_files/stage.sh does that on a Pi). The files themselves are git-ignored: rerun this script
 and compare with MANIFEST.md5 (tracked) to be sure every copy is identical.
 
 Time estimates (plan.csv) use the p2p.py framing: zlib level 6 (stored blocks when it does not
-shrink), 28 payload bytes per 32-byte packet, and a per-packet time of 2.074 ms at 250 kbps (measured
-on the desk, 9-Dec-26). The 1 Mbps / 2 Mbps per-packet times are ESTIMATES (Python/SPI overhead caps
-the gain at about 2x / 2.3x) until this battery measures them: replace them in PACKET_MS then.
+shrink), 28 payload bytes per 32-byte packet, and the per-packet times this battery measured on the
+desk on 10-Dec-26 (boxes close together, medians of blocks S/R): 2.15 ms at 250k, 0.85 at 1m, 0.70 at 2m
+(2m spread 0.65-0.88). At distance retries add to them: re-measure with block B and update PACKET_MS.
 """
 
 import argparse
@@ -30,7 +30,7 @@ HERE = Path(__file__).resolve().parent
 SEED = 20261210
 
 CHUNK = 28                                              # mtp/p2p.py: 32-byte payload - 4-byte header
-PACKET_MS = {"250k": 2.074, "1m": 1.04, "2m": 0.90}     # 250k measured; 1m/2m estimates
+PACKET_MS = {"250k": 2.15, "1m": 0.85, "2m": 0.70}      # desk 10-Dec-26 (battery S/R, medians)
 ROUND_S = {"qm": None, "sri": 120, "mrm": 120}          # rules: SRI/MRM round 2 min (NM 5 min)
 NM_MAX = 854                                            # NMP-1: 32 chunks x 27 B - 10-byte header
 
@@ -157,7 +157,7 @@ def nm_files(rng):
     for n in (100, 500, NM_MAX):
         tag = "max_854B" if n == NM_MAX else f"{n}B"
         f[f"nm_en_{tag}.txt"] = ("English prose" + (" (NMP-1 maximum)" if n == NM_MAX else ""), fit(english(rng, n).encode(), n))
-    f["nm_over_855B.txt"] = ("one byte over the NMP-1 limit: must be refused, nothing sent",
+    f["nm_over_855B.txt"] = ("one byte over the NMP-1 limit: NM sends the first 854 B (warning)",
                              fit(english(rng, NM_MAX + 1).encode(), NM_MAX + 1))
     f["nm_utf8_500B.txt"] = ("multilingual UTF-8", fit("\n".join(rng.sample(UTF8_PHRASES, len(UTF8_PHRASES))).encode() * 2, 500))
     f["nm_rnd_500B.txt"] = ("random printable ASCII", "".join(rng.choices([chr(c) for c in range(32, 127)], k=500)).encode())

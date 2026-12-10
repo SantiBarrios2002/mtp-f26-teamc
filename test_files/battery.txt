@@ -1,7 +1,7 @@
 # Test battery plan for run_test.sh --plan test_files/battery.txt [BLOCK ...]
 # One run per line:  BLOCK  MODE  RATE  FILE  TX(source box)
 # RATE is ignored for NM (NMP-1 fixes 1 Mbps). TX c2 = C2 sends to C1 (C2 has the buttons; both work over SSH).
-# Est. times = files.csv (250k measured per packet, 1m/2m estimated) + ~25 s per run for staging, RX ready, stick write, MD5, runstats.
+# Est. times = files.csv (per-packet times measured on the desk 10-Dec) + ~25 s per run for staging, RX ready, stick write, MD5, runstats.
 
 # A: correctness of the transfer path (SRI, 250k, C2 -> C1): every p2p file once          17 runs, ~11 min
 A  sri  250k  p2p/en_1k.txt                c2
@@ -95,7 +95,7 @@ P  sri  2m    p2p/en_2M.txt                c2  stop=8
 P  mrm  250k  p2p/en_2M.txt                c2  stop=30
 
 # N: NM (NMP-1, ch 79, 1 Mbps, PA min): GO both, STOP after NM_SECONDS (20 s)               9 runs, ~8 min
-#    pass = output.txt identical on BOTH sticks; nm_over_855B: pass = no output.txt anywhere (refused)
+#    pass = output.txt identical on BOTH sticks; nm_over_855B: pass = the first 854 B on both (NMP-1 truncates, warns)
 N  nm   -     nm/nm_tiny_1B.txt            c1
 N  nm   -     nm/nm_en_100B.txt            c1
 N  nm   -     nm/nm_en_500B.txt            c1

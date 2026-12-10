@@ -1,0 +1,66 @@
+[1m== sri_2m_MTP-F26-SRIPRE-C-TX_c2toc1  (1198764 B, c2 -> c1)[0m
+stage: moved 1 old .txt to _old/20261210-170610
+stage: MTP-F26-SRIPRE-C-TX.txt on the stick (1198764 B, md5 8437f29a5b11e98898fd2a6ed2f43090)
+stage: moved 1 old .txt to _old/20261210-170613
+stage: stick root has no .txt
+-- TX (c2) --
+[17:06:17]	Initializing transceiver in SRI mode as TX (sri.json, config.json overrides: data_rate)
+mounted /dev/sda1 (vfat, label 'ESD-USB') on /mnt/usb
+.fseventsd
+MTP-F26-SRIPRE-C-TX.txt
+_old
+.Spotlight-V100
+System Volume Information
+[17:06:17]	SRI: TX with USB device /mnt/usb
+[17:06:17]	Successfully read file MTP-F26-SRIPRE-C-TX.txt (1198764 bytes)
+[17:06:17]	Radio ready on address TeamC, channel 74, 2mbps, PA min, SPI 4000 kHz
+[17:06:18]	Sent 1198764 bytes as 39393 payload bytes (zlib) in 1407 packets in 0.92s
+unmounted /mnt/usb: you can pull the stick
+[17:06:18]	Stick unmounted: you can pull it out
+-- RX (c1) --
+[17:06:15]	Initializing transceiver in SRI mode as RX (sri.json, config.json overrides: data_rate)
+mounted /dev/sda1 (vfat, label '') on /mnt/usb
+.fseventsd
+_old
+._output.txt
+.Spotlight-V100
+System Volume Information
+[17:06:16]	SRI: RX with USB device /mnt/usb
+[17:06:16]	Radio ready on address TeamC, channel 74, 2mbps, PA min, SPI 4000 kHz
+[17:06:16]	Waiting for transmitter...
+[17:06:17]	Receiving 1407 packets
+[17:06:19]	Saved 1198764 bytes to /mnt/usb/rx_sri_2m_MTP-F26-SRIPRE-C-TX_c2toc1.txt
+unmounted /mnt/usb: you can pull the stick
+[17:06:19]	Stick unmounted: you can pull it out
+-- runstats --
+TX = C1, RX = C2  (last finished transfer on each)
+
+Last run: MRM  (channel 68, 250kbps, PA min)
+
+Compression
+  file                               MTP-F26-SRIPRE-C-TX.txt: 1,198,764 bytes
+  sent as                            39,393 bytes (zlib)
+  ratio                              30.43 x   (96.7 % saved, 0.26 bits per original byte)
+  packets                            1,407 x 28 data bytes = 39,396 (last one 25 bytes)
+
+Throughput (TX send time, first packet to last ACK)
+  send time                          3.42 s
+  effective (file bytes)             2,804.1 kbps   (350.5 kB/s of the original file)
+  payload on air                     92.1 kbps
+  packet rate                        411 packets/s = 2.431 ms per packet
+  radio floor at 250kbps (model)     1.868 ms per packet -> 2.63 s, max 120 kbps payload
+  time over the floor                +0.79 s (77 % of the radio floor reached)
+  vs clean desk run (2.074 ms/pkt)   +0.50 s  (> ~+1 s = retransmissions / weaker link)
+
+End to end
+  RX first packet -> file saved      9 s (log has 1 s resolution)
+  TX main.py total                   4.3 s, by itself: OK
+  RX main.py total                   19.0 s incl. waiting for the TX, by itself: OK
+  RX saved                           1,198,764 bytes to /mnt/usb/output.txt  (size matches)
+  note: later TX attempt on C1 at 19:57:07 ended FAILED: 
+  note: later TX attempt on C1 at 19:57:11 ended FAILED: 
+  note: later TX attempt on C1 at 19:57:17 ended FAILED: 
+  note: later TX attempt on C1 at 19:57:39 ended FAILED: [19:58:09] Receiver did not answer
+  note: later TX attempt on C1 at 19:57:37 ended FAILED: 
+  note: later TX attempt on C1 at 19:57:38 ended FAILED: 
+RESULT sri_2m_MTP-F26-SRIPRE-C-TX_c2toc1: MD5_OK  tx_exit=0  send=0.92s  packets=1407  ms/packet=0.654  file kbps=10424.0

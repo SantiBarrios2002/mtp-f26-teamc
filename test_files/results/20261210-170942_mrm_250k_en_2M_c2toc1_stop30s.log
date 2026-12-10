@@ -1,0 +1,67 @@
+[1m== mrm_250k_en_2M_c2toc1_stop30s  (2000000 B, c2 -> c1, STOP on both after 30 s)[0m
+stage: moved 1 old .txt to _old/20261210-170944
+stage: en_2M.txt on the stick (2000000 B, md5 12133ee54cbf2a8970b0346868d80d5f)
+stage: moved 1 old .txt to _old/20261210-170950
+stage: stick root has no .txt
+  STOP (Ctrl+C) sent to both after 30 s
+-- TX (c2) --
+[17:09:54]	Initializing transceiver in MRM mode as TX (mrm.json, config.json overrides: data_rate)
+mounted /dev/sda1 (vfat, label 'ESD-USB') on /mnt/usb
+en_2M.txt
+.fseventsd
+_old
+.Spotlight-V100
+System Volume Information
+[17:09:54]	MRM: fixed-channel 10 mW fallback (no frequency hopping yet)
+[17:09:54]	MRM: TX with USB device /mnt/usb
+[17:09:54]	Successfully read file en_2M.txt (2000000 bytes)
+[17:09:54]	Radio ready on address TeamC, channel 68, 250kbps, PA min, SPI 4000 kHz
+[17:10:22]	Stopped by STOP after 12421 of 26255 packets (27.31s)
+unmounted /mnt/usb: you can pull the stick
+[17:10:22]	Stick unmounted: you can pull it out
+-- RX (c1) --
+[17:09:53]	Initializing transceiver in MRM mode as RX (mrm.json, config.json overrides: data_rate)
+mounted /dev/sda1 (vfat, label '') on /mnt/usb
+.fseventsd
+_old
+._output.txt
+.Spotlight-V100
+System Volume Information
+[17:09:53]	MRM: fixed-channel 10 mW fallback (no frequency hopping yet)
+[17:09:53]	MRM: RX with USB device /mnt/usb
+[17:09:53]	Radio ready on address TeamC, channel 68, 250kbps, PA min, SPI 4000 kHz
+[17:09:53]	Waiting for transmitter...
+[17:09:55]	Receiving 26255 packets
+[17:10:23]	Stopped by STOP with 13833 packets missing
+[17:10:24]	Saved 944557 bytes to /mnt/usb/rx_mrm_250k_en_2M_c2toc1_stop30s.txt (PARTIAL: the transfer did not finish)
+unmounted /mnt/usb: you can pull the stick
+[17:10:24]	Stick unmounted: you can pull it out
+-- runstats --
+TX = C1, RX = C1  (last finished transfer on each)
+
+Last run: MRM  (channel 68, 250kbps, PA min)
+
+Compression
+  file                               MTP-F26-SRIPRE-C-TX.txt: 1,198,764 bytes
+  sent as                            39,393 bytes (zlib)
+  ratio                              30.43 x   (96.7 % saved, 0.26 bits per original byte)
+  packets                            1,407 x 28 data bytes = 39,396 (last one 25 bytes)
+
+Throughput (TX send time, first packet to last ACK)
+  send time                          3.11 s
+  effective (file bytes)             3,083.6 kbps   (385.5 kB/s of the original file)
+  payload on air                     101.3 kbps
+  packet rate                        452 packets/s = 2.210 ms per packet
+  radio floor at 250kbps (model)     1.868 ms per packet -> 2.63 s, max 120 kbps payload
+  time over the floor                +0.48 s (85 % of the radio floor reached)
+  vs clean desk run (2.074 ms/pkt)   +0.19 s  (> ~+1 s = retransmissions / weaker link)
+
+End to end
+  RX first packet -> file saved      29 s (log has 1 s resolution)
+  RX saved                           944,557 bytes to /mnt/usb/rx_mrm_250k_en_2M_c2toc1_stop30s.txt  (SIZE DIFFERS from the TX file)
+  note: later TX attempt on C2 at 17:08:14 ended unfinished: 
+  note: later TX attempt on C2 at 17:08:32 ended unfinished: 
+  note: later TX attempt on C2 at 17:08:58 ended unfinished: 
+  note: later TX attempt on C2 at 17:09:26 ended unfinished: 
+  note: later TX attempt on C2 at 17:09:54 ended unfinished: 
+RESULT mrm_250k_en_2M_c2toc1_stop30s: PARTIAL_OK_944557B  tx_exit=stopped  send=?s  packets=?  ms/packet=?  file kbps=?

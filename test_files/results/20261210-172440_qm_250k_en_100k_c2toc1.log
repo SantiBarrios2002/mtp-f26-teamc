@@ -1,0 +1,55 @@
+[1m== qm_250k_en_100k_c2toc1  (100000 B, c2 -> c1)[0m
+stage: moved 1 old .txt to _old/20261210-172442
+stage: en_100k.txt on the stick (100000 B, md5 2d49a7ab684be77c8ccdbc4ed6c6cbd5)
+stage: moved 1 old .txt to _old/20261210-172443
+stage: stick root has no .txt
+umount: /mnt/usb: target is busy.
+stage: umount failed (busy?), retry: sudo teamc-stick umount
+-- TX (c2) --
+[17:24:48]	Initializing transceiver in QM mode as TX (qm.json, config.json overrides: data_rate)
+mounted /dev/sda1 (vfat, label 'ESD-USB') on /mnt/usb
+en_100k.txt
+.fseventsd
+_old
+.Spotlight-V100
+System Volume Information
+[17:24:48]	QM: TX with USB device /mnt/usb
+[17:24:48]	Successfully read file en_100k.txt (100000 bytes)
+[17:24:48]	Radio ready on address TeamC, channel 74, 250kbps, PA min, SPI 4000 kHz
+[17:24:51]	Sent 100000 bytes as 37639 payload bytes (zlib) in 1345 packets in 3.00s
+unmounted /mnt/usb: you can pull the stick
+[17:24:51]	Stick unmounted: you can pull it out
+-- RX (c1) --
+[17:24:45]	Initializing transceiver in QM mode as RX (qm.json, config.json overrides: data_rate)
+already mounted: /dev/sda1 on /mnt/usb
+[17:24:46]	QM: RX with USB device /mnt/usb
+[17:24:46]	Radio ready on address TeamC, channel 74, 250kbps, PA min, SPI 4000 kHz
+[17:24:46]	Waiting for transmitter...
+[17:24:48]	Receiving 1345 packets
+[17:24:52]	Saved 100000 bytes to /mnt/usb/rx_qm_250k_en_100k_c2toc1.txt
+unmounted /mnt/usb: you can pull the stick
+[17:24:52]	Stick unmounted: you can pull it out
+-- runstats --
+TX = C2, RX = C1  (last finished transfer on each)
+
+Last run: QM  (channel 74, 250kbps, PA min)
+
+Compression
+  file                               en_100k.txt: 100,000 bytes
+  sent as                            37,639 bytes (zlib)
+  ratio                              2.66 x   (62.4 % saved, 3.01 bits per original byte)
+  packets                            1,345 x 28 data bytes = 37,660 (last one 7 bytes)
+
+Throughput (TX send time, first packet to last ACK)
+  send time                          3.00 s
+  effective (file bytes)             266.7 kbps   (33.3 kB/s of the original file)
+  payload on air                     100.4 kbps
+  packet rate                        448 packets/s = 2.230 ms per packet
+  radio floor at 250kbps (model)     1.868 ms per packet -> 2.51 s, max 120 kbps payload
+  time over the floor                +0.49 s (84 % of the radio floor reached)
+  vs clean desk run (2.074 ms/pkt)   +0.21 s  (> ~+1 s = retransmissions / weaker link)
+
+End to end
+  RX first packet -> file saved      4 s (log has 1 s resolution)
+  RX saved                           100,000 bytes to /mnt/usb/rx_qm_250k_en_100k_c2toc1.txt  (size matches)
+RESULT qm_250k_en_100k_c2toc1: MD5_OK  tx_exit=0  send=3.00s  packets=1345  ms/packet=2.230  file kbps=266.7

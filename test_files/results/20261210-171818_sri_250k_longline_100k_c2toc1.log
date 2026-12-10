@@ -1,0 +1,55 @@
+[1m== sri_250k_longline_100k_c2toc1  (100000 B, c2 -> c1)[0m
+stage: moved 1 old .txt to _old/20261210-171819
+stage: longline_100k.txt on the stick (100000 B, md5 c16c0bf6ab90a1a64dcdfb123d440bf3)
+umount: /mnt/usb: target is busy.
+stage: umount failed (busy?), retry: sudo teamc-stick umount
+stage: moved 1 old .txt to _old/20261210-171820
+stage: stick root has no .txt
+-- TX (c2) --
+[17:18:25]	Initializing transceiver in SRI mode as TX (sri.json, config.json overrides: data_rate)
+already mounted: /dev/sda1 on /mnt/usb
+[17:18:25]	SRI: TX with USB device /mnt/usb
+[17:18:25]	Successfully read file longline_100k.txt (100000 bytes)
+[17:18:26]	Radio ready on address TeamC, channel 74, 250kbps, PA min, SPI 4000 kHz
+[17:18:28]	Sent 100000 bytes as 36734 payload bytes (zlib) in 1312 packets in 2.79s
+unmounted /mnt/usb: you can pull the stick
+[17:18:28]	Stick unmounted: you can pull it out
+-- RX (c1) --
+[17:18:22]	Initializing transceiver in SRI mode as RX (sri.json, config.json overrides: data_rate)
+mounted /dev/sda1 (vfat, label '') on /mnt/usb
+.fseventsd
+_old
+._output.txt
+.Spotlight-V100
+System Volume Information
+[17:18:22]	SRI: RX with USB device /mnt/usb
+[17:18:22]	Radio ready on address TeamC, channel 74, 250kbps, PA min, SPI 4000 kHz
+[17:18:22]	Waiting for transmitter...
+[17:18:26]	Receiving 1312 packets
+[17:18:29]	Saved 100000 bytes to /mnt/usb/rx_sri_250k_longline_100k_c2toc1.txt
+unmounted /mnt/usb: you can pull the stick
+[17:18:29]	Stick unmounted: you can pull it out
+-- runstats --
+TX = C2, RX = C1  (last finished transfer on each)
+
+Last run: SRI  (channel 74, 250kbps, PA min)
+
+Compression
+  file                               longline_100k.txt: 100,000 bytes
+  sent as                            36,734 bytes (zlib)
+  ratio                              2.72 x   (63.3 % saved, 2.94 bits per original byte)
+  packets                            1,312 x 28 data bytes = 36,736 (last one 26 bytes)
+
+Throughput (TX send time, first packet to last ACK)
+  send time                          2.79 s
+  effective (file bytes)             286.7 kbps   (35.8 kB/s of the original file)
+  payload on air                     105.3 kbps
+  packet rate                        470 packets/s = 2.127 ms per packet
+  radio floor at 250kbps (model)     1.868 ms per packet -> 2.45 s, max 120 kbps payload
+  time over the floor                +0.34 s (88 % of the radio floor reached)
+  vs clean desk run (2.074 ms/pkt)   +0.07 s  (> ~+1 s = retransmissions / weaker link)
+
+End to end
+  RX first packet -> file saved      3 s (log has 1 s resolution)
+  RX saved                           100,000 bytes to /mnt/usb/rx_sri_250k_longline_100k_c2toc1.txt  (size matches)
+RESULT sri_250k_longline_100k_c2toc1: MD5_OK  tx_exit=0  send=2.79s  packets=1312  ms/packet=2.127  file kbps=286.7

@@ -7,7 +7,7 @@ sticks one at a time, sent, and checked by MD5 on the receiving stick.
 | What | Where |
 |---|---|
 | `p2p/` (17 files) | QM / SRI / MRM: English 1 k–2 M, repetitive 1.2 M (pretest-like, ~29×), random printable 100 k–1 M (~1.2×), random bytes, multilingual UTF-8, UTF-8 BOM + CRLF, UTF-16 LE BOM, one 100 kB line, 1 B, 0 B |
-| `nm/` (8 files) | NM: 1 B, 100 B, 500 B (competition size), 854 B (NMP-1 max), **855 B (must be refused)**, UTF-8, random, binary |
+| `nm/` (8 files) | NM: 1 B, 100 B, 500 B (competition size), 854 B (NMP-1 max), 855 B (one over: NM sends the first 854 B, with a warning), UTF-8, random, binary |
 | `files.csv` | each file: size, bytes on air (zlib 6), ratio, packets, estimated send time at 250k / 1m / 2m |
 | `battery.txt` | the plan: blocks A correctness, B rate sweep SRI+MRM, S the course's pretest file in every mode/rate, R repeatability, D C1→C2, Q Quick Mode, P STOP mid-transfer, N NM (83 runs, ~60 min) |
 | `MTP-F26-SRIPRE-C-TX.txt` | the course's SRI pretest file (1 198 764 B, UTF-16 LE BOM, 10 000 lines, zlib 30×, md5 `8437f29a…`); any `.txt` at this folder's root is a **course file**: git-ignored (public repo), pushed to the Pis by `push` (MD5-checked), usable as `FILE` |
@@ -63,8 +63,8 @@ Do not press GO while a script run is on. Ctrl+C on the laptop does not stop the
 
 ## Notes
 
-- Estimates in `files.csv`: 250k uses the measured 2.074 ms/packet; **1m (1.04) and 2m (0.90) are guesses**
-  (Python/SPI overhead caps the gain at ~2× / ~2.3×). After block B/R, put the measured ms/packet into
+- Estimates in `files.csv` use the desk ms/packet measured on 10-Dec (boxes close): 250k 2.15, 1m 0.85,
+  2m 0.70 (2m varied 0.65–0.88 run to run). At distance retries add to them: after block B there, update
   `PACKET_MS` in `make_test_files.py`.
 - Every file fits the 2-min SRI/MRM round at 250k (longest: `rnd_1M` ~62 s, `en_2M` ~55 s).
 - The generated English compresses 2.7× (real prose ~3×, the 9-Dec 1 MB English file 3.4×), so its times

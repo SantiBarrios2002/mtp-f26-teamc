@@ -1,0 +1,61 @@
+[1m== sri_250k_MTP-F26-SRIPRE-C-TX_c2toc1_stop2s  (1198764 B, c2 -> c1, STOP on both after 2 s)[0m
+stage: moved 1 old .txt to _old/20261210-170808
+stage: MTP-F26-SRIPRE-C-TX.txt on the stick (1198764 B, md5 8437f29a5b11e98898fd2a6ed2f43090)
+stage: moved 1 old .txt to _old/20261210-170810
+stage: stick root has no .txt
+  STOP (Ctrl+C) sent to both after 2 s
+-- TX (c2) --
+[17:08:14]	Initializing transceiver in SRI mode as TX (sri.json, config.json overrides: data_rate)
+mounted /dev/sda1 (vfat, label 'ESD-USB') on /mnt/usb
+.fseventsd
+MTP-F26-SRIPRE-C-TX.txt
+_old
+.Spotlight-V100
+System Volume Information
+[17:08:14]	SRI: TX with USB device /mnt/usb
+[17:08:14]	Successfully read file MTP-F26-SRIPRE-C-TX.txt (1198764 bytes)
+[17:08:14]	Radio ready on address TeamC, channel 74, 250kbps, PA min, SPI 4000 kHz
+[17:08:17]	Stopped by STOP after 974 of 1407 packets (2.39s)
+unmounted /mnt/usb: you can pull the stick
+[17:08:17]	Stick unmounted: you can pull it out
+-- RX (c1) --
+[17:08:13]	Initializing transceiver in SRI mode as RX (sri.json, config.json overrides: data_rate)
+mounted /dev/sda1 (vfat, label '') on /mnt/usb
+.fseventsd
+_old
+._output.txt
+.Spotlight-V100
+System Volume Information
+[17:08:13]	SRI: RX with USB device /mnt/usb
+[17:08:13]	Radio ready on address TeamC, channel 74, 250kbps, PA min, SPI 4000 kHz
+[17:08:13]	Waiting for transmitter...
+[17:08:14]	Receiving 1407 packets
+[17:08:17]	Stopped by STOP with 432 packets missing
+[17:08:18]	Saved 827912 bytes to /mnt/usb/rx_sri_250k_MTP-F26-SRIPRE-C-TX_c2toc1_stop2s.txt (PARTIAL: the transfer did not finish)
+unmounted /mnt/usb: you can pull the stick
+[17:08:18]	Stick unmounted: you can pull it out
+-- runstats --
+TX = C1, RX = C1  (last finished transfer on each)
+
+Last run: MRM  (channel 68, 250kbps, PA min)
+
+Compression
+  file                               MTP-F26-SRIPRE-C-TX.txt: 1,198,764 bytes
+  sent as                            39,393 bytes (zlib)
+  ratio                              30.43 x   (96.7 % saved, 0.26 bits per original byte)
+  packets                            1,407 x 28 data bytes = 39,396 (last one 25 bytes)
+
+Throughput (TX send time, first packet to last ACK)
+  send time                          3.11 s
+  effective (file bytes)             3,083.6 kbps   (385.5 kB/s of the original file)
+  payload on air                     101.3 kbps
+  packet rate                        452 packets/s = 2.210 ms per packet
+  radio floor at 250kbps (model)     1.868 ms per packet -> 2.63 s, max 120 kbps payload
+  time over the floor                +0.48 s (85 % of the radio floor reached)
+  vs clean desk run (2.074 ms/pkt)   +0.19 s  (> ~+1 s = retransmissions / weaker link)
+
+End to end
+  RX first packet -> file saved      4 s (log has 1 s resolution)
+  RX saved                           827,912 bytes to /mnt/usb/rx_sri_250k_MTP-F26-SRIPRE-C-TX_c2toc1_stop2s.txt  (SIZE DIFFERS from the TX file)
+  note: later TX attempt on C2 at 17:08:14 ended unfinished: 
+RESULT sri_250k_MTP-F26-SRIPRE-C-TX_c2toc1_stop2s: PARTIAL_OK_827912B  tx_exit=stopped  send=?s  packets=?  ms/packet=?  file kbps=?

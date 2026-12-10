@@ -1,0 +1,57 @@
+when,id,mode,rate,file,bytes,tx,rx,tx_exit,send_s,packets,ms_per_packet,file_kbps,result,log
+20261210-170508,qm_250k_MTP-F26-SRIPRE-C-TX_c2toc1,qm,250k,MTP-F26-SRIPRE-C-TX.txt,1198764,c2,c1,0,3.19,1407,2.267,3006.3,MD5_OK,20261210-170508_qm_250k_MTP-F26-SRIPRE-C-TX_c2toc1.log
+20261210-170531,sri_250k_MTP-F26-SRIPRE-C-TX_c2toc1,sri,250k,MTP-F26-SRIPRE-C-TX.txt,1198764,c2,c1,0,3.03,1407,2.154,3165.1,MD5_OK,20261210-170531_sri_250k_MTP-F26-SRIPRE-C-TX_c2toc1.log
+20261210-170550,sri_1m_MTP-F26-SRIPRE-C-TX_c2toc1,sri,1m,MTP-F26-SRIPRE-C-TX.txt,1198764,c2,c1,0,1.25,1407,0.888,7672.1,MD5_OK,20261210-170550_sri_1m_MTP-F26-SRIPRE-C-TX_c2toc1.log
+20261210-170607,sri_2m_MTP-F26-SRIPRE-C-TX_c2toc1,sri,2m,MTP-F26-SRIPRE-C-TX.txt,1198764,c2,c1,0,0.92,1407,0.654,10424.0,MD5_OK,20261210-170607_sri_2m_MTP-F26-SRIPRE-C-TX_c2toc1.log
+20261210-170628,mrm_250k_MTP-F26-SRIPRE-C-TX_c2toc1,mrm,250k,MTP-F26-SRIPRE-C-TX.txt,1198764,c2,c1,0,3.04,1407,2.161,3154.6,MD5_OK,20261210-170628_mrm_250k_MTP-F26-SRIPRE-C-TX_c2toc1.log
+20261210-170648,mrm_1m_MTP-F26-SRIPRE-C-TX_c2toc1,mrm,1m,MTP-F26-SRIPRE-C-TX.txt,1198764,c2,c1,0,1.19,1407,0.846,8058.9,MD5_OK,20261210-170648_mrm_1m_MTP-F26-SRIPRE-C-TX_c2toc1.log
+20261210-170705,mrm_2m_MTP-F26-SRIPRE-C-TX_c2toc1,mrm,2m,MTP-F26-SRIPRE-C-TX.txt,1198764,c2,c1,0,1.08,1407,0.768,8879.7,MD5_OK,20261210-170705_mrm_2m_MTP-F26-SRIPRE-C-TX_c2toc1.log
+20261210-170725,sri_250k_MTP-F26-SRIPRE-C-TX_c1toc2,sri,250k,MTP-F26-SRIPRE-C-TX.txt,1198764,c1,c2,0,3.10,1407,2.203,3093.6,MD5_OK,20261210-170725_sri_250k_MTP-F26-SRIPRE-C-TX_c1toc2.log
+20261210-170745,mrm_250k_MTP-F26-SRIPRE-C-TX_c1toc2,mrm,250k,MTP-F26-SRIPRE-C-TX.txt,1198764,c1,c2,0,3.11,1407,2.210,3083.6,MD5_OK,20261210-170745_mrm_250k_MTP-F26-SRIPRE-C-TX_c1toc2.log
+20261210-170805,sri_250k_MTP-F26-SRIPRE-C-TX_c2toc1_stop2s,sri,250k,MTP-F26-SRIPRE-C-TX.txt,1198764,c2,c1,stopped,,,,,PARTIAL_OK_827912B,20261210-170805_sri_250k_MTP-F26-SRIPRE-C-TX_c2toc1_stop2s.log
+20261210-170826,sri_250k_en_1M_c2toc1_stop10s,sri,250k,p2p/en_1M.txt,1000000,c2,c1,stopped,,,,,PARTIAL_OK_309396B,20261210-170826_sri_250k_en_1M_c2toc1_stop10s.log
+20261210-170851,sri_250k_rnd_500k_c2toc1_stop10s,sri,250k,p2p/rnd_500k.txt,500000,c2,c1,stopped,,,,,PARTIAL_OK_148090B,20261210-170851_sri_250k_rnd_500k_c2toc1_stop10s.log
+20261210-170915,sri_2m_en_2M_c2toc1_stop8s,sri,2m,p2p/en_2M.txt,2000000,c2,c1,stopped,,,,,PARTIAL_OK_945898B,20261210-170915_sri_2m_en_2M_c2toc1_stop8s.log
+20261210-170942,mrm_250k_en_2M_c2toc1_stop30s,mrm,250k,p2p/en_2M.txt,2000000,c2,c1,stopped,,,,,PARTIAL_OK_944557B,20261210-170942_mrm_250k_en_2M_c2toc1_stop30s.log
+20261210-171036,sri_250k_en_1k_c2toc1,sri,250k,p2p/en_1k.txt,1000,c2,c1,0,0.04,18,2.222,200.0,MD5_OK,20261210-171036_sri_250k_en_1k_c2toc1.log
+20261210-171058,sri_250k_en_10k_c2toc1,sri,250k,p2p/en_10k.txt,10000,c2,c1,0,0.33,151,2.185,242.4,MD5_OK,20261210-171058_sri_250k_en_10k_c2toc1.log
+20261210-171113,sri_250k_en_100k_c2toc1,sri,250k,p2p/en_100k.txt,100000,c2,c1,0,2.85,1345,2.119,280.7,MD5_OK,20261210-171113_sri_250k_en_100k_c2toc1.log
+20261210-171133,sri_250k_en_500k_c2toc1,sri,250k,p2p/en_500k.txt,500000,c2,c1,0,14.25,6594,2.161,280.7,MD5_OK,20261210-171133_sri_250k_en_500k_c2toc1.log
+20261210-171201,sri_250k_en_1M_c2toc1,sri,250k,p2p/en_1M.txt,1000000,c2,c1,0,28.47,13147,2.166,281.0,MD5_OK,20261210-171201_sri_250k_en_1M_c2toc1.log
+20261210-171248,sri_250k_en_2M_c2toc1,sri,250k,p2p/en_2M.txt,2000000,c2,c1,0,56.59,26255,2.155,282.7,MD5_OK,20261210-171248_sri_250k_en_2M_c2toc1.log
+20261210-171403,sri_250k_rep_1M2_c2toc1,sri,250k,p2p/rep_1M2.txt,1200000,c2,c1,0,3.13,1458,2.147,3067.1,MD5_OK,20261210-171403_sri_250k_rep_1M2_c2toc1.log
+20261210-171427,sri_250k_rnd_100k_c2toc1,sri,250k,p2p/rnd_100k.txt,100000,c2,c1,0,6.39,2979,2.145,125.2,MD5_OK,20261210-171427_sri_250k_rnd_100k_c2toc1.log
+20261210-171452,sri_250k_rnd_500k_c2toc1,sri,250k,p2p/rnd_500k.txt,500000,c2,c1,0,32.05,14890,2.152,124.8,MD5_OK,20261210-171452_sri_250k_rnd_500k_c2toc1.log
+20261210-171537,sri_250k_rnd_1M_c2toc1,sri,250k,p2p/rnd_1M.txt,1000000,c2,c1,0,63.69,29779,2.139,125.6,MD5_OK,20261210-171537_sri_250k_rnd_1M_c2toc1.log
+20261210-171659,sri_250k_bin_100k_c2toc1,sri,250k,p2p/bin_100k.txt,100000,c2,c1,0,7.61,3573,2.130,105.1,MD5_OK,20261210-171659_sri_250k_bin_100k_c2toc1.log
+20261210-171725,sri_250k_utf8_100k_c2toc1,sri,250k,p2p/utf8_100k.txt,100000,c2,c1,0,1.67,788,2.119,479.0,MD5_OK,20261210-171725_sri_250k_utf8_100k_c2toc1.log
+20261210-171743,sri_250k_utf8bom_crlf_50k_c2toc1,sri,250k,p2p/utf8bom_crlf_50k.txt,50000,c2,c1,0,1.47,685,2.146,272.1,MD5_OK,20261210-171743_sri_250k_utf8bom_crlf_50k_c2toc1.log
+20261210-171757,sri_250k_utf16le_bom_100k_c2toc1,sri,250k,p2p/utf16le_bom_100k.txt,100000,c2,c1,0,1.53,719,2.128,522.9,MD5_OK,20261210-171757_sri_250k_utf16le_bom_100k_c2toc1.log
+20261210-171818,sri_250k_longline_100k_c2toc1,sri,250k,p2p/longline_100k.txt,100000,c2,c1,0,2.79,1312,2.127,286.7,MD5_OK,20261210-171818_sri_250k_longline_100k_c2toc1.log
+20261210-171836,sri_250k_tiny_1B_c2toc1,sri,250k,p2p/tiny_1B.txt,1,c2,c1,0,0.00,1,0.000,0.0,MD5_OK,20261210-171836_sri_250k_tiny_1B_c2toc1.log
+20261210-171853,sri_250k_empty_0B_c2toc1,sri,250k,p2p/empty_0B.txt,0,c2,c1,0,0.00,1,0.000,0.0,MD5_OK,20261210-171853_sri_250k_empty_0B_c2toc1.log
+20261210-171907,sri_250k_en_1M_c2toc1,sri,250k,p2p/en_1M.txt,1000000,c2,c1,0,28.51,13147,2.169,280.6,MD5_OK,20261210-171907_sri_250k_en_1M_c2toc1.log
+20261210-171954,sri_250k_en_1M_c2toc1,sri,250k,p2p/en_1M.txt,1000000,c2,c1,0,28.23,13147,2.147,283.4,MD5_OK,20261210-171954_sri_250k_en_1M_c2toc1.log
+20261210-172038,sri_1m_en_1M_c2toc1,sri,1m,p2p/en_1M.txt,1000000,c2,c1,0,10.95,13147,0.833,730.6,MD5_OK,20261210-172038_sri_1m_en_1M_c2toc1.log
+20261210-172103,sri_1m_en_1M_c2toc1,sri,1m,p2p/en_1M.txt,1000000,c2,c1,0,10.95,13147,0.833,730.6,MD5_OK,20261210-172103_sri_1m_en_1M_c2toc1.log
+20261210-172133,sri_2m_en_1M_c2toc1,sri,2m,p2p/en_1M.txt,1000000,c2,c1,0,11.50,13147,0.875,695.7,MD5_OK,20261210-172133_sri_2m_en_1M_c2toc1.log
+20261210-172201,sri_2m_en_1M_c2toc1,sri,2m,p2p/en_1M.txt,1000000,c2,c1,0,8.50,13147,0.647,941.2,MD5_OK,20261210-172201_sri_2m_en_1M_c2toc1.log
+20261210-172228,sri_250k_en_1M_c1toc2,sri,250k,p2p/en_1M.txt,1000000,c1,c2,0,28.81,13147,2.191,277.7,MD5_OK,20261210-172228_sri_250k_en_1M_c1toc2.log
+20261210-172315,sri_250k_bin_100k_c1toc2,sri,250k,p2p/bin_100k.txt,100000,c1,c2,0,7.75,3573,2.169,103.2,MD5_OK,20261210-172315_sri_250k_bin_100k_c1toc2.log
+20261210-172338,sri_250k_utf8_100k_c1toc2,sri,250k,p2p/utf8_100k.txt,100000,c1,c2,0,1.73,788,2.195,462.4,MD5_OK,20261210-172338_sri_250k_utf8_100k_c1toc2.log
+20261210-172353,mrm_250k_en_1M_c1toc2,mrm,250k,p2p/en_1M.txt,1000000,c1,c2,0,27.89,13147,2.121,286.8,MD5_OK,20261210-172353_mrm_250k_en_1M_c1toc2.log
+20261210-172440,qm_250k_en_100k_c2toc1,qm,250k,p2p/en_100k.txt,100000,c2,c1,0,3.00,1345,2.230,266.7,MD5_OK,20261210-172440_qm_250k_en_100k_c2toc1.log
+20261210-172500,qm_250k_en_1M_c2toc1,qm,250k,p2p/en_1M.txt,1000000,c2,c1,0,29.50,13147,2.244,271.2,MD5_OK,20261210-172500_qm_250k_en_1M_c2toc1.log
+20261210-172549,qm_250k_rep_1M2_c2toc1,qm,250k,p2p/rep_1M2.txt,1200000,c2,c1,0,3.27,1458,2.243,2935.8,MD5_OK,20261210-172549_qm_250k_rep_1M2_c2toc1.log
+20261210-172609,nm_nm_tiny_1B_c1src,nm,1m,nm/nm_tiny_1B.txt,1,c1,c2,,,,,,source:OK relay:OK,20261210-172609_nm_nm_tiny_1B_c1src.log
+20261210-172648,nm_nm_en_100B_c1src,nm,1m,nm/nm_en_100B.txt,100,c1,c2,,,,,,source:OK relay:OK,20261210-172648_nm_nm_en_100B_c1src.log
+20261210-172726,nm_nm_en_500B_c1src,nm,1m,nm/nm_en_500B.txt,500,c1,c2,,,,,,source:OK relay:DIFF,20261210-172726_nm_nm_en_500B_c1src.log
+20261210-172804,nm_nm_en_max_854B_c1src,nm,1m,nm/nm_en_max_854B.txt,854,c1,c2,,,,,,source:DIFF relay:OK,20261210-172804_nm_nm_en_max_854B_c1src.log
+20261210-172844,nm_nm_over_855B_c1src,nm,1m,nm/nm_over_855B.txt,855,c1,c2,,,,,,source:DIFF relay:DIFF,20261210-172844_nm_nm_over_855B_c1src.log
+20261210-172918,nm_nm_utf8_500B_c1src,nm,1m,nm/nm_utf8_500B.txt,500,c1,c2,,,,,,source:OK relay:OK,20261210-172918_nm_nm_utf8_500B_c1src.log
+20261210-172959,nm_nm_rnd_500B_c1src,nm,1m,nm/nm_rnd_500B.txt,500,c1,c2,,,,,,source:OK relay:OK,20261210-172959_nm_nm_rnd_500B_c1src.log
+20261210-173038,nm_nm_bin_500B_c1src,nm,1m,nm/nm_bin_500B.txt,500,c1,c2,,,,,,source:OK relay:OK,20261210-173038_nm_nm_bin_500B_c1src.log
+20261210-173113,nm_nm_en_500B_c2src,nm,1m,nm/nm_en_500B.txt,500,c2,c1,,,,,,source:OK relay:OK,20261210-173113_nm_nm_en_500B_c2src.log
+20261210-173409,nm_nm_en_500B_c1src,nm,1m,nm/nm_en_500B.txt,500,c1,c2,,,,,,source:OK relay:OK,20261210-173409_nm_nm_en_500B_c1src.log
+20261210-173446,nm_nm_en_max_854B_c1src,nm,1m,nm/nm_en_max_854B.txt,854,c1,c2,,,,,,source:OK relay:DIFF,20261210-173446_nm_nm_en_max_854B_c1src.log
+20261210-173527,nm_nm_over_855B_c1src,nm,1m,nm/nm_over_855B.txt,855,c1,c2,,,,,,source:OK relay:DIFF,20261210-173527_nm_nm_over_855B_c1src.log

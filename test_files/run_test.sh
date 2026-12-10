@@ -136,6 +136,11 @@ run_p2p() {   # MODE RATE FILE TXBOX [STOP_AFTER_S]
   { echo "-- RX ($rxb) --"; logsince "$rx" "$n_rx"; } >> "$log"
   want=$(md5sum < "$HERE/$file" | cut -d' ' -f1)
   read -r size got < <(stick_stat "$rx" "$out")
+  if [ "$got" != "$want" ] && [ "$got" != MISSING ]; then      # re-read once: a transient read must not fail a run
+    echo "  RX stick: $size B md5 $got (want $want): re-reading in 3 s" >> "$log"; sleep 3
+    read -r size got < <(stick_stat "$rx" "$out")
+  fi
+  echo "  RX stick: $out $size B md5 $got (original $want)" >> "$log"
   if [ "$got" = "$want" ]; then result=MD5_OK
   elif [ "$got" = MISSING ]; then result=NOT_SAVED
   elif [ "$(head -c "$size" "$HERE/$file" | md5sum | cut -d' ' -f1)" = "$got" ]; then result="PARTIAL_OK_${size}B"
@@ -169,14 +174,21 @@ run_nm() {    # FILE TXBOX (source)
   echo "  STOP sent (Ctrl+C) to both" | tee -a "$log"
   wait_exit "$tx" 45 | tee -a "$log"; wait_exit "$rx" 45 | tee -a "$log"
   { echo "-- source ($txb) --"; logsince "$tx" "$n_tx"; echo "-- relay ($rxb) --"; logsince "$rx" "$n_rx"; } >> "$log"
-  want=$(md5sum < "$HERE/$file" | cut -d' ' -f1)
+  # NMP-1 sends at most 854 bytes: a longer file is truncated with a warning (Sofia's code), not refused
+  want=$(head -c 854 "$HERE/$file" | md5sum | cut -d' ' -f1)
   c_tx=$(stick_md5 "$tx" output.txt); c_rx=$(stick_md5 "$rx" output.txt)
+  if [ "$c_tx" != "$want" ] || [ "$c_rx" != "$want" ]; then
+    echo "  first read: source $c_tx, relay $c_rx (want $want): re-reading in 3 s" >> "$log"; sleep 3
+    [ "$c_tx" = "$want" ] || c_tx=$(stick_md5 "$tx" output.txt)
+    [ "$c_rx" = "$want" ] || c_rx=$(stick_md5 "$rx" output.txt)
+  fi
+  echo "  output.txt md5: source $c_tx, relay $c_rx (want $want)" >> "$log"
   for v in tx rx; do
     local got; [ $v = tx ] && got=$c_tx || got=$c_rx
     if [ "$got" = "$want" ]; then printf -v "r_$v" OK; elif [ "$got" = MISSING ]; then printf -v "r_$v" NONE; else printf -v "r_$v" DIFF; fi
   done
   result="source:$r_tx relay:$r_rx"
-  echo "RESULT $id: output.txt  $txb (source) $r_tx,  $rxb (relay) $r_rx   (nm_over_855B: NONE on both is the pass)" | tee -a "$log"
+  echo "RESULT $id: output.txt  $txb (source) $r_tx,  $rxb (relay) $r_rx   (nm_over_855B: OK = the first 854 B, NMP-1 truncates)" | tee -a "$log"
   csv_row "$when,$id,nm,1m,$file,$(stat -c %s "$HERE/$file"),$txb,$rxb,,,,,,$result,$(basename "$log")"
   [ "$r_tx $r_rx" = "OK OK" ]
 }
