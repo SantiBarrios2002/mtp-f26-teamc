@@ -54,7 +54,8 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
 - **`test_files/` (10-Dec): the test battery** — `make_test_files.py` (seeded: 17 p2p files 0 B–2 MB incl. random,
   binary, UTF-8/16, BOM/CRLF; 8 NM files incl. 854 B max and 855 B over; `.txt` git-ignored, `MANIFEST.md5` +
   `files.csv` with estimated times tracked), `battery.txt` (blocks A correctness, B rate sweep SRI/MRM 250k/1m/2m,
-  R repeat, D C1→C2, Q QM, N NM; 69 runs ~50 min), **`run_test.sh`** (laptop: `push`, `MODE RATE FILE TX`,
+  R repeat, D C1→C2, Q QM, P STOP mid-transfer, N NM; 73 runs ~55 min), **`run_test.sh`** (laptop: `push`,
+  `MODE RATE FILE TX [stop=S]`,
   `--plan battery.txt [BLOCK]`; rate via `--config ~/test_files/rates/<r>.json`, config.json untouched; MD5 on the RX
   stick; `results/results.csv` + per-run logs), Pi helpers `stage.sh` (one file at the stick root, old → `_old/`)
   and `setrate.py` (panel runs). See `test_files/README.md`.
@@ -449,8 +450,17 @@ what's pending.
   generator, plan, `run_test.sh`, Pi helpers (see Layout). Smoke-tested on two fake boxes (stub ssh/sudo/teamc-stick
   + a fake main.py over a shared file): push, SRI MD5_OK, NM output.txt on both, 855 B refused, plan block Q. **Not
   yet run on the real Pis.** 1m/2m per-packet times in `files.csv` are guesses (1.04 / 0.90 ms) until block B/R.
+- Santiago: check the transceiver branch **`stop-saves-partial`** too (052b31d on origin/modes 0227084, made today
+  by another session, local only, worktree `mtp_transciever/.claude/worktrees/stop-saves-partial`, clean). It: RX
+  saves the decodable zlib prefix on STOP/SIGTERM or give-up (exit 0, "PARTIAL" in the log); TX STOP logs n of N
+  packets, no traceback; SEND/RECEIVE timeouts 30/35 → 150/160 s; usb.py skips an old output.txt. 75 tests OK
+  (7 Pi-only skipped; modes 68). Reviewed: correct; notes: a partial save lights the status LED steady like a
+  full one (only the log tells); TX with no receiver now fails after 150 s (was 31 s); a second STOP/SIGTERM
+  during the save can interrupt it (temp + rename, so no corrupt file). Battery: block P + `stop=S` (pass =
+  exact prefix), RX STOP fallback 60 s after the sender (the 160 s receiver would block the next run).
 - Checks: fw 318, proto all + 116 usb, phy_config all OK.
-- **Start next session with:** `C1=… C2=… test_files/run_test.sh push`, then `--plan test_files/battery.txt A`.
+- **Start next session with:** `C1=… C2=… test_files/run_test.sh push`, then `--plan test_files/battery.txt A`;
+  block P only after checking out `stop-saves-partial` on both Pis (merge/push it is Santiago's call).
 
 ### 2026-12-10 — rules re-read for the competition (11-Dec); STOP saves the prefix (branch, not deployed)
 - Santiago: read the rules again in depth and check what we need. Read all 18 pages (pypdf), checked each rule

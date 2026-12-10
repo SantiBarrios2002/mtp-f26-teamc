@@ -73,6 +73,13 @@ Q  qm   250k  p2p/en_100k.txt              c2
 Q  qm   250k  p2p/en_1M.txt                c2
 Q  qm   250k  p2p/rep_1M2.txt              c2
 
+# P: STOP in the middle (branch stop-saves-partial): STOP on both boxes S s in; pass = the RX file is an exact
+#    prefix of the original (PARTIAL_OK_<n>B). On modes the receiver saves nothing (NOT_SAVED).    4 runs, ~3 min
+P  sri  250k  p2p/en_1M.txt                c2  stop=10
+P  sri  250k  p2p/rnd_500k.txt             c2  stop=10
+P  sri  2m    p2p/en_2M.txt                c2  stop=8
+P  mrm  250k  p2p/en_2M.txt                c2  stop=30
+
 # N: NM (NMP-1, ch 79, 1 Mbps, PA min): GO both, STOP after NM_SECONDS (20 s)               9 runs, ~8 min
 #    pass = output.txt identical on BOTH sticks; nm_over_855B: pass = no output.txt anywhere (refused)
 N  nm   -     nm/nm_tiny_1B.txt            c1

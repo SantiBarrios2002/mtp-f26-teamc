@@ -9,7 +9,7 @@ sticks one at a time, sent, and checked by MD5 on the receiving stick.
 | `p2p/` (17 files) | QM / SRI / MRM: English 1 k–2 M, repetitive 1.2 M (pretest-like, ~29×), random printable 100 k–1 M (~1.2×), random bytes, multilingual UTF-8, UTF-8 BOM + CRLF, UTF-16 LE BOM, one 100 kB line, 1 B, 0 B |
 | `nm/` (8 files) | NM: 1 B, 100 B, 500 B (competition size), 854 B (NMP-1 max), **855 B (must be refused)**, UTF-8, random, binary |
 | `files.csv` | each file: size, bytes on air (zlib 6), ratio, packets, estimated send time at 250k / 1m / 2m |
-| `battery.txt` | the plan: blocks A correctness, B rate sweep SRI+MRM, R repeatability, D C1→C2, Q Quick Mode, N NM (69 runs, ~50 min) |
+| `battery.txt` | the plan: blocks A correctness, B rate sweep SRI+MRM, R repeatability, D C1→C2, Q Quick Mode, P STOP mid-transfer, N NM (73 runs, ~55 min) |
 | `run_test.sh` | laptop: push files, run one test or a plan, write `results/` |
 | `stage.sh`, `setrate.py`, `rates/` | Pi-side helpers (pushed to `~/test_files` on both boxes) |
 | `make_test_files.py` | regenerates `p2p/` + `nm/` (`--check` compares with disk); `MANIFEST.md5` = their MD5s |
@@ -25,13 +25,23 @@ export C1=mtp-team-c1@10.154.24.69 C2=mtp-team-c2@10.154.24.209
 test_files/run_test.sh push                              # files + helpers to ~/test_files on both (MD5-checked)
 test_files/run_test.sh sri 1m p2p/en_1M.txt c2           # one test: MODE RATE FILE TX-box
 test_files/run_test.sh nm - nm/nm_en_500B.txt c1         # NM: c1 = source, c2 = relay, STOP after NM_SECONDS=20
+test_files/run_test.sh sri 250k p2p/en_1M.txt c2 stop=10   # STOP both boxes 10 s in (partial save)
 test_files/run_test.sh --plan test_files/battery.txt A   # one block (or several: A B R; none = all)
 ```
+
+**STOP mid-transfer (block P, `stop=S`)** tests the transceiver branch **`stop-saves-partial`** (052b31d, local
+only so far): on STOP the receiver saves the part of the file that decodes, and the timeouts become 150/160 s
+so only STOP ends a transfer inside a round. Pass = `PARTIAL_OK_<n>B` (the RX file is exactly the first n
+bytes of the original) or `MD5_OK` (it finished before STOP). On `modes` (what the Pis run today) the
+receiver saves nothing on STOP → `NOT_SAVED`, so block P fails there by design. To test the branch,
+check it out on both Pis first (and back to `modes` afterwards).
+A receiver still running 60 s after the sender ended gets a STOP from the script (as from the panel), so the
+next run is not blocked (the branch's receiver waits 160 s for a packet).
 
 Each run: stage the file on the TX stick (old root `.txt` → `_old/<time>/`, nothing deleted), clear the RX
 stick root, receiver in the background, sender in the foreground, wait, MD5 of `rx_<id>.txt` on the RX
 stick vs the original, then `tools/runstats.py`. One line per run in `results/results.csv` (send s, packets,
-ms/packet, file kbps, `MD5_OK` / `MD5_DIFF` / `NOT_SAVED`), full log in `results/<when>_<id>.log`.
+ms/packet, file kbps, `MD5_OK` / `PARTIAL_OK_<n>B` / `MD5_DIFF` / `NOT_SAVED`), full log in `results/<when>_<id>.log`.
 The rate goes through `--config ~/test_files/rates/<rate>.json`: the boxes' `config.json` is not touched.
 
 Do not press GO while a script run is on. Ctrl+C on the laptop does not stop the Pis: check with

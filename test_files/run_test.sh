@@ -4,6 +4,9 @@
 #   test_files/run_test.sh push                          copy files + helpers to ~/test_files on both Pis (checks MD5s)
 #   test_files/run_test.sh MODE RATE FILE [TX]           one test, e.g.  sri 1m p2p/en_1M.txt c2
 #                                                        MODE qm|sri|mrm, RATE 250k|1m|2m, TX c1|c2 (default c2)
+#   test_files/run_test.sh sri 250k p2p/en_1M.txt c2 stop=10   STOP both boxes 10 s in: the RX file must be an
+#                                                        exact prefix of the original -> PARTIAL_OK_<n>B (needs the
+#                                                        stop-saves-partial branch; modes saves nothing -> NOT_SAVED)
 #   test_files/run_test.sh nm - nm/nm_en_500B.txt [TX]   NM: TX = source, the other = relay; GO on both,
 #                                                        STOP (Ctrl+C) on both after NM_SECONDS (default 20)
 #   test_files/run_test.sh --plan test_files/battery.txt [BLOCK ...]   every line of a plan (or only those blocks)
@@ -43,6 +46,10 @@ logsince() { rsh "$1" "tail -n +$(( $2 + 1 )) ~/teamc-run.log 2>/dev/null"; }
 stick_md5() {   # md5 of a file at the stick root, or MISSING
   rsh "$1" "sudo -n teamc-stick mount >/dev/null && { md5sum 2>/dev/null < \"$MNT/$2\" | cut -d' ' -f1; }; \
             sync; sudo -n teamc-stick umount >/dev/null" | head -1 | grep . || echo MISSING
+}
+stick_stat() {  # "size md5" of a file at the stick root, or "0 MISSING"
+  rsh "$1" "sudo -n teamc-stick mount >/dev/null && { f=\"$MNT/$2\"; [ -f \"\$f\" ] && echo \"\$(stat -c %s \"\$f\") \$(md5sum < \"\$f\" | cut -d' ' -f1)\"; }; \
+            sync; sudo -n teamc-stick umount >/dev/null" | head -1 | grep . || echo "0 MISSING"
 }
 start_bg() {    # start main.py detached on a box (SIGINT stays live: setsid, not a shell background job)
   rsh "$1" "cd ~/mtp_transciever && setsid -f bash -c 'exec $PY -u main.py $2 >> ~/teamc-run.log 2>&1' \
@@ -87,28 +94,49 @@ push() {
   done
 }
 
-run_p2p() {   # MODE RATE FILE TXBOX
-  local mode=$1 rate=$2 file=$3 txb=$4 rxb tx rx id out log n_rx when txexit line sent packets ms kbps result want got
+run_p2p() {   # MODE RATE FILE TXBOX [STOP_AFTER_S]
+  local mode=$1 rate=$2 file=$3 txb=$4 stop=${5:-} rxb tx rx id out log n_rx n_tx when txexit line sent packets ms kbps
+  local result want got size args
   rxb=$(other "$txb"); tx=$(box "$txb"); rx=$(box "$rxb")
   [ -f "$HERE/$file" ] || { echo "no file $HERE/$file (run make_test_files.py)"; return 1; }
   [ -f "$HERE/rates/$rate.json" ] || { echo "rate must be 250k, 1m or 2m"; return 1; }
-  when=$(date +%Y%m%d-%H%M%S); id="${mode}_${rate}_$(basename "$file" .txt)_${txb}to${rxb}"
+  when=$(date +%Y%m%d-%H%M%S); id="${mode}_${rate}_$(basename "$file" .txt)_${txb}to${rxb}${stop:+_stop${stop}s}"
   out="rx_${id}.txt"; log="$RESULTS/${when}_${id}.log"; mkdir -p "$RESULTS"
-  say "$id  ($(stat -c %s "$HERE/$file") B, $txb -> $rxb)" | tee "$log"
+  say "$id  ($(stat -c %s "$HERE/$file") B, $txb -> $rxb${stop:+, STOP on both after $stop s})" | tee "$log"
   preflight | tee -a "$log"; [ "${PIPESTATUS[0]}" = 0 ] || return 1
   rsh "$tx" "bash ~/test_files/stage.sh ~/test_files/$file" 2>&1 | tee -a "$log"
   [ "${PIPESTATUS[0]}" = 0 ] || { echo "staging failed" | tee -a "$log"; return 1; }
   rsh "$rx" "bash ~/test_files/stage.sh --clear" 2>&1 | tee -a "$log"
-  n_rx=$(loglines "$rx")
-  start_bg "$rx" "--mode $mode --role rx --config ~/test_files/rates/$rate.json --out $out"
+  args="--config ~/test_files/rates/$rate.json"
+  n_rx=$(loglines "$rx"); n_tx=$(loglines "$tx")
+  start_bg "$rx" "--mode $mode --role rx $args --out $out"
   wait_ready "$rx" "$n_rx" 20 | tee -a "$log"
-  echo "-- TX ($txb) --" >> "$log"
-  rsh "$tx" "set -o pipefail; cd ~/mtp_transciever && $PY -u main.py --mode $mode --role tx --config ~/test_files/rates/$rate.json 2>&1 | tee -a ~/teamc-run.log" | tee -a "$log"
-  txexit=${PIPESTATUS[0]}
-  wait_exit "$rx" 90 | tee -a "$log"
+  if [ -z "$stop" ]; then
+    echo "-- TX ($txb) --" >> "$log"
+    rsh "$tx" "set -o pipefail; cd ~/mtp_transciever && $PY -u main.py --mode $mode --role tx $args 2>&1 | tee -a ~/teamc-run.log" | tee -a "$log"
+    txexit=${PIPESTATUS[0]}
+    wait_exit "$rx" 60 | tee -a "$log"
+    if [ "${PIPESTATUS[0]}" != 0 ]; then
+      # the receiver waits up to 35 s (modes) / 160 s (stop-saves-partial) for a packet: STOP it like the panel
+      echo "  receiver still running 60 s after the sender ended: STOP (Ctrl+C) to it" | tee -a "$log"
+      rsh "$rx" "pkill -INT -f '$PAT' || true"; wait_exit "$rx" 45 | tee -a "$log"
+    fi
+  else
+    start_bg "$tx" "--mode $mode --role tx $args"
+    sleep "$stop"
+    rsh "$tx" "pkill -INT -f '$PAT' || true"; rsh "$rx" "pkill -INT -f '$PAT' || true"
+    echo "  STOP (Ctrl+C) sent to both after $stop s" | tee -a "$log"
+    wait_exit "$tx" 45 | tee -a "$log"; wait_exit "$rx" 45 | tee -a "$log"
+    { echo "-- TX ($txb) --"; logsince "$tx" "$n_tx"; } >> "$log"
+    txexit=stopped
+  fi
   { echo "-- RX ($rxb) --"; logsince "$rx" "$n_rx"; } >> "$log"
-  want=$(md5sum < "$HERE/$file" | cut -d' ' -f1); got=$(stick_md5 "$rx" "$out")
-  if [ "$got" = "$want" ]; then result=MD5_OK; elif [ "$got" = MISSING ]; then result=NOT_SAVED; else result=MD5_DIFF; fi
+  want=$(md5sum < "$HERE/$file" | cut -d' ' -f1)
+  read -r size got < <(stick_stat "$rx" "$out")
+  if [ "$got" = "$want" ]; then result=MD5_OK
+  elif [ "$got" = MISSING ]; then result=NOT_SAVED
+  elif [ "$(head -c "$size" "$HERE/$file" | md5sum | cut -d' ' -f1)" = "$got" ]; then result="PARTIAL_OK_${size}B"
+  else result=MD5_DIFF; fi
   line=$(grep -oE 'Sent [0-9]+ bytes as [0-9]+ payload bytes \([a-z]+\) in [0-9]+ packets in [0-9.]+s' "$log" | tail -1)
   sent=$(sed -E 's/.* in ([0-9.]+)s$/\1/' <<<"$line"); packets=$(sed -E 's/.* in ([0-9]+) packets.*/\1/' <<<"$line")
   if [ -n "$line" ]; then
@@ -118,7 +146,7 @@ run_p2p() {   # MODE RATE FILE TXBOX
   { echo "-- runstats --"; python3 "$ROOT/tools/runstats.py" --c1 "$C1" --c2 "$C2" 2>&1; } >> "$log"
   echo "RESULT $id: $result  tx_exit=$txexit  send=${sent:-?}s  packets=${packets:-?}  ms/packet=${ms:-?}  file kbps=${kbps:-?}" | tee -a "$log"
   csv_row "$when,$id,$mode,$rate,$file,$(stat -c %s "$HERE/$file"),$txb,$rxb,$txexit,$sent,$packets,$ms,$kbps,$result,$(basename "$log")"
-  [ "$result" = MD5_OK ]
+  if [ -n "$stop" ]; then [[ "$result" == PARTIAL_OK* || "$result" == MD5_OK ]]; else [ "$result" = MD5_OK ]; fi
 }
 
 run_nm() {    # FILE TXBOX (source)
@@ -150,11 +178,12 @@ run_nm() {    # FILE TXBOX (source)
   [ "$r_tx $r_rx" = "OK OK" ]
 }
 
-run_one() {   # MODE RATE FILE [TX]
-  local mode=${1:?mode} rate=${2:?rate} file=${3:?file} txb=${4:-c2}
+run_one() {   # MODE RATE FILE [TX] [stop=S]
+  local mode=${1:?mode} rate=${2:?rate} file=${3:?file} txb=${4:-c2} stop=${5:-}
+  stop=${stop#stop=}
   box "$txb" >/dev/null || return 2
   case $mode in
-    qm|sri|mrm) run_p2p "$mode" "$rate" "$file" "$txb" ;;
+    qm|sri|mrm) run_p2p "$mode" "$rate" "$file" "$txb" "$stop" ;;
     nm) run_nm "$file" "$txb" ;;
     *) echo "mode must be qm, sri, mrm or nm"; return 2 ;;
   esac
@@ -167,7 +196,7 @@ run_plan() {  # PLAN [BLOCK ...]
     [[ -z "$b" || "$b" == \#* ]] && continue
     [ "$blocks" != "  " ] && [[ "$blocks" != *" $b "* ]] && continue
     n=$((n + 1))
-    if run_one "$mode" "$rate" "$file" "$txb"; then ok=$((ok + 1)); else fail=$((fail + 1)); fi
+    if run_one "$mode" "$rate" "$file" "$txb" ${rest%% *}; then ok=$((ok + 1)); else fail=$((fail + 1)); fi
     sleep 2
   done 3< "$plan"
   say "plan done: $n runs, $ok passed, $fail failed or not verified  (test_files/results/results.csv)"
