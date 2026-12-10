@@ -483,7 +483,8 @@ what's pending.
   Then "run all that we can do here closeby": blocks S P A R D Q N (53 runs) — all p2p MD5_OK, P all PARTIAL_OK,
   NM: 3 DIFFs flagged; stick read itself stable (8/8 repeated reads); runner now logs + re-reads the md5; reruns
   showed C2 relay ending with our old 500 B file, and C2 alone (C1 off air) still got it → foreign NMP-1 node on
-  ch 79 gossiping our file (see Status). The board viewer lists /mnt/usb whenever it is mounted → "umount busy"
+  ch 79 gossiping our file (see Status). **Santiago confirmed: another team was running their NM in the next lab.**
+  Lone-relay check repeated later: still on air (our 500 B file) → block N rerun waits until they stop. The board viewer lists /mnt/usb whenever it is mounted → "umount busy"
   races: close it during batteries (it is off on competition day anyway).
 - **Start next session with:** block B at the real distances (`--plan test_files/battery.txt B`); competition 11-Dec.
 
