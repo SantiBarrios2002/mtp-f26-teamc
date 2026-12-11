@@ -222,6 +222,8 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   on PA low. **Deployed on both** (C2 first, C1 once it rejoined the hotspot at 10.154.24.69): pulled, 80 tests OK,
   panel active, `config.json` = role only (C1 tx, C2 rx). WiFi still on on both. Laptop copy at 26da5e3.
 
+- **11-Dec-26 (13:27): WiFi OFF on both boxes** (`sudo nmcli radio wifi off`, persists; back on only via serial/keyboard). Just before, 1 min after boot, idle with the panel running: **C1 VCELL 3.856 V (SOC 63 %), C2 3.774 V (SOC 52 %)**, throttled=0x0. RI=1 (gauge reset at boot), so the SOC % is a quick-start estimate: trust VCELL.
+
 - **11-Dec-26 (morning, competition day): received file named the course way, `modes` dd75e89 deployed.** Carles's
   email: round file `MTP-F26-<Comp>-<Team>-TX.txt` (NM: `MTP-F26-NM-TX.txt`), hand back the same name with TX → RX.
   Receiver now writes `MTP-F26-<MODE>-C-RX.txt` / `MTP-F26-NM-RX.txt` (or the stick's round `…-TX.txt` → `-RX`;
@@ -497,6 +499,10 @@ what's pending.
 - Then Santiago: why 10 dBm if MRM sends only 2 min? → UN-85 is a cap at every instant (no duty-cycle trade in
   2.4 GHz; that exists at 868 MHz, UN-39 500 mW at <= 10 % duty per hour). Santiago: put MRM on PA low anyway
   (SP4 gain unmeasured) → `modes` 26da5e3, C2 deployed, C1 pending (see Status). ANNEX: MRM RF_PWR -12 dBm.
+
+### 2026-12-11 — battery check + WiFi off (competition day)
+- Santiago: check the battery % and disable the WiFi. Both boxes on the hotspot (C1 .69, C2 .209). Gauge numbers in Status;
+  WiFi off via sudo with the `.env` password (piped to `sudo -S` only); both dropped off the network as expected.
 
 ### 2026-12-10 — boardview restarted; test battery files + runner
 - Viewer started for C1 .69 / C2 .209 (both unreachable: "No route to host", laptop on the hotspot as .42).
