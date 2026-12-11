@@ -216,6 +216,13 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
 
 ## Status (keep current)
 
+- **11-Dec-26 (morning, competition day): received file named the course way, `modes` dd75e89 deployed.** Carles's
+  email: round file `MTP-F26-<Comp>-<Team>-TX.txt` (NM: `MTP-F26-NM-TX.txt`), hand back the same name with TX → RX.
+  Receiver now writes `MTP-F26-<MODE>-C-RX.txt` / `MTP-F26-NM-RX.txt` (or the stick's round `…-TX.txt` → `-RX`;
+  `--out` still overrides); TX skips old `-RX.txt`. Pushed to GitHub, pulled on both Pis, 80 tests OK, panel restarted;
+  real SRI C1 → C2 saved `MTP-F26-SRI-C-RX.txt` MD5-identical. `test_files/run_test.sh` NM block still looks for
+  `output.txt` (battery only). Laptop copy pulled; viewer stopped (boxes off to charge). Order today: SRI, NM, drop test, MRM.
+
 - **10-Dec-26 (close): both boxes prepared for 11-Dec, WiFi still ON.** To do before the rounds: WiFi off on both
   (`ssh -t <box> 'sudo nmcli radio wifi off'`, needs the password; Santiago), clean C1's stick (it was not plugged in),
   charge both cells (C1 3.67 V, C2 3.72 V). Board viewer must stay closed during runs (it lists /mnt/usb).
