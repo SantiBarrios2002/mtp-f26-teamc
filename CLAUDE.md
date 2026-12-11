@@ -219,10 +219,8 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
 - **11-Dec-26 (midday): MRM on PA low (Santiago), `modes` 26da5e3.** `configs/mrm.json` + `mtp/modes/mrm.py`:
   `pa_level` low (chip −12 dBm, +6 dB); QM/SRI/NM stay on PA min. SP4 PA gain never measured (T0) → ≈ 10.5–15.5 dBm
   e.i.r.p. by the 20–25 dB estimate, at or over the UN-85 b) 10 mW cap (said to Santiago; his call). Not tested on air
-  on PA low. **Deployed on C2 only** (pulled, 80 tests OK, panel active; C2's WiFi still on). **C1 unreachable**
-  (no answer at 10.154.24.69 / 172.22.240.69 / 192.168.1.164): on C1 run `cd ~/mtp_transciever && git pull --ff-only`,
-  or with no network `sed -i 's/"pa_level": "min"/"pa_level": "low"/' ~/mtp_transciever/configs/mrm.json`
-  (the mode file wins over the profile). Laptop copy at 26da5e3.
+  on PA low. **Deployed on both** (C2 first, C1 once it rejoined the hotspot at 10.154.24.69): pulled, 80 tests OK,
+  panel active, `config.json` = role only (C1 tx, C2 rx). WiFi still on on both. Laptop copy at 26da5e3.
 
 - **11-Dec-26 (morning, competition day): received file named the course way, `modes` dd75e89 deployed.** Carles's
   email: round file `MTP-F26-<Comp>-<Team>-TX.txt` (NM: `MTP-F26-NM-TX.txt`), hand back the same name with TX → RX.
