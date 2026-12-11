@@ -478,6 +478,17 @@ pattern had put gate/LED nets at 1 mm). ET reviews 5 points in DESIGN_NOTES, the
 Newest first. One entry per session: what was done, what was decided (and by whom),
 what's pending.
 
+### 2026-12-11 — TX power vs CNAF (competition day, question only)
+- Santiago: can we transmit with more power? Reread CNAF 2017 UN-85 in the BOE consolidated text (Orden ETU/1033/2017,
+  last change 24-Dec-2021): a) wideband/RLAN 100 mW e.i.r.p., density 100 mW/100 kHz FHSS or 10 mW/MHz other
+  modulation, access + mitigation per EN 300 328; b) generic SRD 10 mW e.i.r.p. (EN 300 440). Same as D-R6 / phy_config.
+- Answer: on a fixed channel the cap is 10 dBm e.i.r.p. either way (our 250 kbps GFSK is < 1 MHz wide). PA min =
+  chip -18 dBm -> ~ +2...+7 dBm conducted -> ~ 4.5-9.5 dBm e.i.r.p. (PA gain still an estimate: T0 never run). The next
+  step (PA low, -12) gives ~ 10.5-15.5 dBm: over the cap for any PA gain above ~19 dB, and the SP4 reaches +20 dBm
+  from 0 dBm in -> PA min stays the highest legal fixed-channel step. +10 dB only with hopping (UN-85 a, Atenea Q3
+  yes); the Python transceiver does not hop -> not for today (MRM 260 m already 5/5 at PA min, pretest-size ~ 7 s).
+  Nothing changed. ANNEX line: RF_PWR -18 dBm, ~ +2...+7 dBm conducted (estimate), <= 10 dBm e.i.r.p., UN-85 b).
+
 ### 2026-12-10 — boardview restarted; test battery files + runner
 - Viewer started for C1 .69 / C2 .209 (both unreachable: "No route to host", laptop on the hotspot as .42).
 - Santiago: files in `test_files/` for every mode at different rates + reminder of the stats tool. Built the
