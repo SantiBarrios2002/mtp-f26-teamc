@@ -4,6 +4,17 @@ Team C's repository for the **MTP F26** course project at UPC (Network Upgrade I
 radio analysis, the box hardware (KiCad), the file/Unicode module, the team's reports and tools. The software that
 runs in the boxes lives in the team's transceiver repository (see [Software](#software)).
 
+## Where things live: three repositories
+
+| Repository | What lives there | Version used on 11-Dec-26 |
+|---|---|---|
+| **This one** — [SantiBarrios2002/mtp-f26-teamc](https://github.com/SantiBarrios2002/mtp-f26-teamc) | Everything except the code that runs in the boxes: radio analysis and decisions, link budget, regulatory checks, the box hardware (KiCad, BoM, build guide), the test battery and its results, tools, the Task 11 report, PDF exports of the team pages, the NMP-1 spec PDF | `main` |
+| **Transceiver** — [ddries/mtp_transciever](https://github.com/ddries/mtp_transciever) | **The program that ran in the boxes** (Python, pyrf24): `main.py` for QM/SRI/MRM/NM, one config per mode, `panel.py` (GO/STOP button, mode switch, LEDs), stick mounting, systemd service. Use branch **`modes`**: `master` is the early single-mode version | **`modes` @ `26da5e3`** |
+| **Network Mode** — [sofiavaleero/MTP-Protocol-NM](https://github.com/sofiavaleero/MTP-Protocol-NM) | Sofia's reference implementation of **NMP-1**, the NM protocol agreed by teams A–D (README in Spanish). The transceiver carries a copy in `mtp/modes/nm/` | `main` @ `5a87a27` |
+
+The transceiver is cloned (git-ignored) into `mtp_transciever/` of a local checkout; commit inside that folder, never
+from this repository.
+
 The top level shows only what the built boxes use. Earlier designs that were never built and the C software the team
 dropped on 3-Dec-26 are in [`archive/`](archive/README.md).
 
@@ -25,7 +36,9 @@ Two boxes, **C1** and **C2**, each with:
 - **QM, SRI and MRM:** one fixed channel, **RF_CH 74 (2474 MHz) for QM/SRI, RF_CH 68 (2468 MHz) for MRM** (since 9-Dec-26),
   **250 kbps GFSK**, Enhanced ShockBurst with hardware
   ACK (15 retries), address `TeamC`, PA at its minimum step (RF_PWR −18 dBm), so the e.i.r.p. stays within the
-  **10 mW** of CNAF UN-85 b). SRI was tried at 2 Mbps and went back to 250 kbps.
+  **10 mW** of CNAF UN-85 b). SRI was tried at 2 Mbps and went back to 250 kbps. **MRM ran on the next step, PA low
+  (RF_PWR −12 dBm), from 11-Dec-26** (Santiago's call on competition day): the SP4's PA gain was never measured (T0),
+  so its e.i.r.p. is only estimated at ≈ 10.5–15.5 dBm, at or over the 10 mW cap.
 - **NM:** the team's **NMP-1** protocol (broadcast with relay and HAVE-based repair, 27 B fragments) on **RF_CH 79 (2479 MHz), 1 Mbps**,
   no hardware ACK, PA at minimum. It replaced our earlier inter-team proposal [`radio/NM_SPEC.md`](radio/NM_SPEC.md)
   (RF_CH 77, 250 kbps) in practice. The NMP-1 specification is [`radio/NMP-1_Network_Mode_Protocol.pdf`](radio/NMP-1_Network_Mode_Protocol.pdf)
@@ -38,23 +51,37 @@ Two boxes, **C1** and **C2**, each with:
   (−85 vs −94 dBm, nRF24L01+ datasheet). Distance tests decide; plan in [`radio/TEST_PLAN.md`](radio/TEST_PLAN.md).
 - **Regulatory checks:** [`radio/phy_config.py`](radio/phy_config.py) checks every nRF24 profile against CNAF UN-85 and,
   for the 20 dBm hopping design that was studied (D-R6, EN 300 328 adaptive FHSS with LBT), against EN 300 328. That
-  design was approved by the course (Atenea Q3) but only built in the archived C code; the boxes run at 10 mW.
+  design was approved by the course (Atenea Q3) but only built in the archived C code; the boxes run on one fixed
+  channel each, without hopping.
 
 ## Software
 
 The program in the boxes is the team's Python transceiver (pyrf24), in its own repository:
-**https://github.com/ddries/mtp_transciever**, branch **`modes`**, commit **`830f214`**.
+**https://github.com/ddries/mtp_transciever**, branch **`modes`**, commit **`26da5e3`** (on both boxes for the
+competition, 11-Dec-26). Its README describes every file and setting.
 
 - `main.py --mode qm|sri|mrm|nm [--role tx|rx]` with one `configs/<mode>.json` per mode; each box's `config.json`
-  holds its usual role (C1 tx, C2 rx). It mounts the USB stick before the round and unmounts it after (`teamc-stick`).
-  In QM/SRI/MRM the file goes zlib-compressed; received files are saved through a temporary file, fsync and rename.
-- `panel.py` runs it **offline from the panel**: started at boot by a systemd user service, GO reads the mode switch
-  and starts `main.py`, STOP ends it (NM saves its file), the LEDs show running / last run OK / failed; everything is
-  logged to `~/teamc-run.log`.
-- Tested on both boxes on 3-Dec-26: QM both ways, SRI, MRM and NM, received files byte-identical; SRI back at
-  250 kbps; the panel service starts by itself after a reboot. Earlier (27-Nov): 1 MB in 21 s (≈ 107 kbps of payload at
-  250 kbps, as the model predicts), eight compression test files (UTF-8 with BOM and CRLF, UTF-16, random, empty, …)
-  identical C1 → C2, QM also C2 → C1, NM relayed through the second box.
+  holds only its usual role (C1 tx, C2 rx). It mounts the USB stick before the round and unmounts it after
+  (`teamc-stick`). The sender picks the largest `.txt` at the stick root.
+- **QM/SRI/MRM:** point to point with hardware ACK, 28 data bytes per 32 B packet, the file as one zlib stream (stored
+  blocks when it does not compress), checked inflate, saved through a temporary file, fsync and rename. **STOP saves
+  the decodable prefix** (the rules score the first continuous run of correct lines); no give-up inside a round.
+- **NM:** NMP-1 from `sofiavaleero/MTP-Protocol-NM` (10-byte stream header with HCRC, files up to 854 B); every
+  complete node, the source too, writes its copy at STOP.
+- The receiver names its file the course way: `MTP-F26-<MODE>-C-RX.txt` (NM: `MTP-F26-NM-RX.txt`), or the round
+  file's name with `TX` → `RX`.
+- `panel.py` runs it **offline from the panel**: started at boot by a systemd user service (ready ≈ 25 s after power-on),
+  GO reads the mode switch and starts `main.py`, STOP ends it, the role comes from the role toggle (`--role-switch`),
+  the LEDs show running / last run OK / stopped / failed; everything is logged to `~/teamc-run.log`.
+
+**Tests before the competition** (the battery and its results are in [`test_files/`](test_files/README.md)):
+- Desk, 10-Dec: 53 runs, every QM/SRI/MRM transfer byte-identical (17 file types incl. empty, binary, UTF-16, BOM/CRLF;
+  both directions; 250 k / 1 M / 2 M; the course pretest file in every mode); STOP mid-file → exact prefix in 5/5.
+- Distance, 10-Dec, PA min: **SRI at 75 m 15/15 byte-identical** (250 kbps was the fastest: 1 MB English 39 s, 1 M and
+  2 M slower from retries); **MRM at 260 m 5/5 at 250 kbps** (1 MB 72 s; the pretest-size file ≈ 7 s); NM 9/9.
+- NM interop: Team A's NMP-1 node picked up our 500 B file on 10-Dec, byte for byte.
+- After the competition (12-Dec) one box would not boot after the drop test: its microSD card broke (the Pi itself
+  answers over USB). Fix: a new card set up like the other box.
 
 ## Repository map
 
@@ -65,6 +92,7 @@ The program in the boxes is the team's Python transceiver (pyrf24), in its own r
 | [`proto/test_encoding_text/`](proto/test_encoding_text/) | Standalone file/Unicode module (Python and C++17, C ABI): checked file reconstruction, BOM inspection, separate UTF-8 views; guide in `guide/main.pdf` |
 | [`docs/`](docs/README.md) | Task 11 report on Unicode file transfer (`docs/task_11_unicode/`, LaTeX + reproducible validation); course material stays local (not redistributed) |
 | [`briefs/`](briefs/) | PDF exports of the published pages: radio brief, hardware and protocol proposals, Pi 3 switch, NM interop spec |
+| [`test_files/`](test_files/README.md) | The test battery: seeded test-file generator (`make_test_files.py`, MD5 manifest), `battery.txt` (blocks: correctness, rate sweep, STOP, NM, …), `run_test.sh` (runs a block on both Pis over SSH, MD5 on the receiving stick), `sched.py` / `sched_run.py` (offline schedule for tests at distance) and `results/` (CSV + per-run logs of 10-Dec) |
 | [`tools/`](tools/) | `export_page.py` (page → PDF), `boardview/` (live browser view of both Pis over SSH: status, radio, stick, panel, GPIOs), `runstats.py` (compression/throughput metrics of the last QM/SRI/MRM run from both boxes' logs; `--verify` MD5, `--codecs` zlib/bz2/lzma) |
 | [`PI_ACCESS.md`](PI_ACCESS.md), [`.env.example`](.env.example) | How to reach the Pis (SSH, WiFi, serial console, no network); per-box access template |
 | [`CLAUDE.md`](CLAUDE.md) | Team, calendar, status and the session log |

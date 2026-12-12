@@ -499,7 +499,13 @@ what's pending.
 - Windows saw the Pi as `BCM2710 Boot` (WinUSB driver "Raspberry Pi USB Boot" already installed; usbipd-win present,
   no rpiboot.exe on C:). Reseat + reboot: no change. Card in the built-in reader: no disk; Santiago's homelab card in
   the same reader: detected (32 GB SDHC, not opened) → the C2 card is dead. Nothing was written to any card or the Pi.
-- **Start next session with:** new card flashed + C2 set up again (or confirm which box it was).
+- Santiago: push the note and leave the repo clean for writing the presentations. README: new "Where things live:
+  three repositories" table (this repo = analysis/hardware/tests/tools/reports; `ddries/mtp_transciever` `modes`
+  @ 26da5e3 = the code that ran on 11-Dec, `master` is the early version; `sofiavaleero/MTP-Protocol-NM` `main`
+  @ 5a87a27 = NMP-1, copied into `mtp/modes/nm/`), Software section brought to 26da5e3 + the 10-Dec test results,
+  MRM PA low noted, `test_files/` in the map. Local: merged worktrees/branches removed, empty `quick_mode/` and two
+  Windows download markers deleted, local `main` fast-forwarded.
+- **Start next session with:** presentation 18-Dec (README = the map of the three repos); new card for the dead box.
 
 ### 2026-12-11 — TX power vs CNAF (competition day, question only)
 - Santiago: can we transmit with more power? Reread CNAF 2017 UN-85 in the BOE consolidated text (Orden ETU/1033/2017,
