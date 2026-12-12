@@ -216,6 +216,14 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
 
 ## Status (keep current)
 
+- **12-Dec-26: a box (assumed C2, not confirmed) died after the drop test: its SD card is dead.** Pi shows only
+  the red power LED (no green ACT), box status LED never lit. Plugged into the laptop, the Pi enumerated as
+  **"BCM2710 Boot" (USB 0a5c:2764)** = its boot ROM fell back to USB boot because it could not read the SD card →
+  SoC + power OK. Card reseated: same. Card in the laptop's built-in reader (BayHub): **not detected at all**; a
+  known-good card in the same reader appeared at once → the card is broken (drop), not the reader. Fix: new microSD,
+  flash Pi OS like C1 (hostname/user `mtp-team-c2`, SPI/I2C/BT off/UART/isolcpus, `PI_ACCESS.md`), clone `modes`,
+  `teamc-stick` + panel service + `--role-switch` override. WiFi is off on both boxes since the competition.
+
 - **11-Dec-26 (midday): MRM on PA low (Santiago), `modes` 26da5e3.** `configs/mrm.json` + `mtp/modes/mrm.py`:
   `pa_level` low (chip −12 dBm, +6 dB); QM/SRI/NM stay on PA min. SP4 PA gain never measured (T0) → ≈ 10.5–15.5 dBm
   e.i.r.p. by the 20–25 dB estimate, at or over the UN-85 b) 10 mW cap (said to Santiago; his call). Not tested on air
@@ -485,6 +493,13 @@ pattern had put gate/LED nets at 1 mm). ET reviews 5 points in DESIGN_NOTES, the
 
 Newest first. One entry per session: what was done, what was decided (and by whom),
 what's pending.
+
+### 2026-12-12 — dead box after the drop test: SD card broken
+- Santiago: the day after the competition one box (he thinks C2) shows only the Pi's red LED; plugged into the PC.
+- Windows saw the Pi as `BCM2710 Boot` (WinUSB driver "Raspberry Pi USB Boot" already installed; usbipd-win present,
+  no rpiboot.exe on C:). Reseat + reboot: no change. Card in the built-in reader: no disk; Santiago's homelab card in
+  the same reader: detected (32 GB SDHC, not opened) → the C2 card is dead. Nothing was written to any card or the Pi.
+- **Start next session with:** new card flashed + C2 set up again (or confirm which box it was).
 
 ### 2026-12-11 — TX power vs CNAF (competition day, question only)
 - Santiago: can we transmit with more power? Reread CNAF 2017 UN-85 in the BOE consolidated text (Orden ETU/1033/2017,
