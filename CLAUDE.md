@@ -59,6 +59,8 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   `--plan battery.txt [BLOCK]`; rate via `--config ~/test_files/rates/<r>.json`, config.json untouched; MD5 on the RX
   stick; `results/results.csv` + per-run logs), Pi helpers `stage.sh` (one file at the stick root, old → `_old/`)
   and `setrate.py` (panel runs). See `test_files/README.md`.
+- **`reports/sustainability/` (16-Dec): the Sustainability Report** (rules Annex I, pp. 16–18) = `build_report.js` (all inputs
+  in `IN`, `[[...]]` = yellow gap; needs npm `docx`) → `TeamC_Sustainability_Report_DRAFT.docx`, to paste into Sofia's Google Doc.
 - **`hw/panel_wiring/` (3-Dec): panel harness page** (board picture, wire list, per-lead drawings, tests) = artifact
   https://claude.ai/artifact/D1qTMQKw99B1Lm61gsWF4p (private).
 - `docs/` — course material: competition rules PDF, Session #1 and PM slides, AN5142
@@ -493,6 +495,14 @@ pattern had put gate/LED nets at 1 mm). ET reviews 5 points in DESIGN_NOTES, the
 
 Newest first. One entry per session: what was done, what was decided (and by whom),
 what's pending.
+
+### 2026-12-16 — sustainability report draft
+- Santiago writes the Sustainability Report. Sources: rules Annex I, Eva Vidal's slides (`docs/Sustainability reporting  MTP.pdf`,
+  git-ignored), Drive (final BoM, invoices, action item list; the Drive connector cannot edit the team's files). Sofia's Drive doc
+  had only the Annex I questions. Draft: ~52 kg CO2e (laptops 24.3, two boxes 20.6, air freight 6.9, running 0.1; travel not
+  in), €146.02/box final vs €148.29 estimate, €396 spent incl. VAT + shipping.
+- Assumptions to replace: 150 h/person, 9 people, €20/h, 50 h per box, 0.4 kg per air parcel; box power 2.4 W never measured.
+- **Open:** real hours, travel, solder type, waste, personal lines (social part).
 
 ### 2026-12-12 — dead box after the drop test: SD card broken
 - Santiago: the day after the competition one box (he thinks C2) shows only the Pi's red LED; plugged into the PC.
