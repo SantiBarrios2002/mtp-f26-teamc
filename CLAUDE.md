@@ -503,8 +503,11 @@ what's pending.
   had only the Annex I questions. Draft: ~52 kg CO2e (laptops 24.3, two boxes 20.6, air freight 6.9, running 0.1; travel not
   in), €146.02/box final vs €148.29 estimate, €396 spent incl. VAT + shipping.
 - Assumptions to replace: 150 h/person, 9 people, €20/h, 50 h per box, 0.4 kg per air parcel; box power 2.4 W never measured.
-- 17-Dec: 3 slides for the team deck (footprint, suppliers, keep/change), with speaker notes; separate file because Guillem edits
-  the deck on Drive. New hours → change both scripts.
+- 17-Dec: 3 slides for the team deck (footprint, suppliers, keep/change), separate file because Guillem edits the deck on Drive.
+  New hours → change both scripts. Santiago uploaded both files to Drive `MTP/Sustainability/`.
+- 17-Dec (Santiago): **no decimals in the estimates** (all assumptions) → inputs are whole numbers now: about 50 kg CO2e (laptops 24,
+  two boxes 22, air freight 7, running < 1; replaces the 52 kg above); report Table 5 = every input, published or assumption;
+  slide notes = a script to read (~3 min) + likely questions.
 - **Open:** real hours, travel, solder type, waste, personal lines (social part).
 
 ### 2026-12-12 — dead box after the drop test: SD card broken

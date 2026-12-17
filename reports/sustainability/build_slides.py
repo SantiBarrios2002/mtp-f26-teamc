@@ -67,20 +67,16 @@ def table(x, y, widths, rowh, rows):
             + ''.join(f'<a:gridCol w="{E(w)}"/>' for w in widths) + f'</a:tblGrid>{trs}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>')
 
 # ------------------------------------------------------------------ slide 1: footprint
-s1 = head('Our project caused about 52 kg of CO2e', 'Our laptops and making the electronics account for most of it.')
-for k, (lab, val, shown) in enumerate([('Our laptops', 24.3, '24 kg'), ('Making the two boxes', 20.6, '21 kg'),
-                                       ('Air freight of parts', 6.9, '7 kg'), ('Running the boxes', 0.1, '0.1 kg')]):
-    y, w = 176 + 46 * k, max(val / 24.3 * 500, 3)
+s1 = head('Our project caused about 50 kg of CO2e', 'Our laptops and making the electronics account for most of it.')
+for k, (lab, val, shown) in enumerate([('Our laptops', 24, '24 kg'), ('Making the two boxes', 22, '22 kg'),
+                                       ('Air freight of parts', 7, '7 kg'), ('Running the boxes', 0.1, 'under 1 kg')]):
+    y, w = 176 + 46 * k, max(val / 24 * 500, 3)
     s1 += text(f'Label {lab}', 52, y, 200, 32, lab, 17.25, DARK, True)
     s1 += shape(f'Bar {lab}', 262, y + 3, w, 26, fill=TEAL if k < 2 else '8FB9B6')
-    s1 += text(f'Value {lab}', 262 + w + 10, y, 90, 32, shown, 18.75, TEAL if k < 2 else GREY, True)
-s1 += takeaway(372, 'Use less electronics', 'Making one box emits as much as running it for about 7,700 hours. Fewer parts matter more than saving power.')
-s1 += text('Footnote', 52, 452, 855, 28, 'Estimate with 150 hours of work per person. Travel is not included.', 15)
-n1 = ['About 45 seconds. The total comes from four sources. The laptops use the method from Eva Vidal’s class: 40 W, 350 g per kWh, plus the laptop’s own manufacture, 18 g per hour. We are 9 people and assume 150 hours each, the workload of 6 ECTS.',
-      'Making one box is about 10 kg. The Raspberry Pi is 6.5 kg of that. Running a box for an hour is only about 1.3 g, with an estimated 2.4 W from the battery.',
-      'The two air parcels came from China and the United States and carried less than 50 g of parts that ended in the boxes.',
-      'If asked: an elm absorbs about 22 kg per year, so 2.4 elms would need a year to compensate for the project.',
-      'TO CONFIRM before presenting: hours per person, and the power of the box (a design estimate, not a measurement).']
+    s1 += text(f'Value {lab}', 262 + w + 10, y, 120, 32, shown, 18.75, TEAL if k < 2 else GREY, True)
+s1 += takeaway(372, 'Use less electronics', 'Making one box emits as much as running it for thousands of hours. Fewer parts matter more than saving power.')
+s1 += text('Footnote', 52, 452, 855, 28, 'Rough estimate based on assumptions, such as 150 hours of work per person. Travel is not included.', 15)
+n1 = ['We estimated the carbon footprint of the whole project, and it is about 50 kilos of CO2. This is a rough number. It is based on assumptions, so we use it to compare the parts, not as an exact value.', 'The largest part is our own laptops, with about 24 kilos. We assumed 150 hours of work for each of the nine members, and we used the method from the sustainability class.', 'The second part is making the two boxes, about 22 kilos. Most of that is the Raspberry Pi.', 'Then we have 7 kilos for two small parcels that came by plane, one from China and one from the United States.', 'And running the boxes is less than one kilo. So for us, saving battery power changes very little. What really helps is using less electronics, and using it for longer.'], ['How did you get the 24 kilos? Nine people, 150 hours each, 18 grams per hour. The 18 grams come from the course slides: a 40 watt laptop, plus a share of making the laptop.', 'How much power does a box use? Between 2 and 3 watts. It is a design estimate. We did not measure it.', 'What is missing? Travel, spare parts, laboratory equipment and AI tools.', 'How many trees is that? Two or three elms growing for one year.']
 r1 = ['Team C Sustainability Report, Table 1', 'https://www.raspberrypi.com/products/carbon-removal-credit/',
       'https://doi.org/10.1145/3757892.3757910', 'https://doi.org/10.1016/j.resconrec.2022.106606', 'GLEC Framework v3.2, air freight',
       'E. Vidal, Environmental, Social and Economic Impact Assessment, course slides, pp. 84–88']
@@ -96,10 +92,7 @@ s2 += table(52, 170, [225, 200, 215, 215], 29, [
     ['IKEA (container)', 'Yes', 'Not applicable', 'Not checked'],
     ['Generic small parts', 'Not found', 'Not requested', 'Not found']])
 s2 += takeaway(398, 'In a commercial project', 'We would ask for a RoHS declaration and a minerals report before comparing prices.')
-n2 = ['About 45 seconds. Answer the question directly: we cannot assure that our materials are conflict-free or that every factory is low-risk.',
-      'RoHS limits lead, mercury, cadmium, hexavalent chromium and some flame retardants. The computer and the power boards declare it.',
-      'Only Nordic gives clear commitments. It belongs to the Responsible Business Alliance and requires its suppliers to follow the RBA Code of Conduct. Conflict-free supply is stated as a goal.',
-      '“Not found” means that we did not find it in our search. It does not mean that the supplier has nothing.']
+n2 = ['Then we looked at who makes our parts. The question was whether we can assure that our materials are safe and responsibly sourced. The honest answer is no, not for most of them.', 'For hazardous materials it is better. The Raspberry Pi and the power boards are declared RoHS compliant, so substances like lead and mercury are limited.', 'For minerals, only Nordic, who makes the radio chip, has a clear policy. Nordic also belongs to the Responsible Business Alliance.', 'For the small parts that we bought in a shop, we do not even know the manufacturer.', 'In a commercial project we would do it the other way round. First we would ask for these documents, and then we would compare prices.'], ['What is RoHS? The European directive that limits dangerous substances in electronics, such as lead, mercury and cadmium.', 'Does “not found” mean that the supplier does nothing? No. It only means that we did not find it in our search.', 'Are the Nordic minerals conflict-free? Nordic states it as a goal, so we cannot guarantee it.']
 r2 = ['Team C Sustainability Report, Table 2', 'https://www.raspberrypi.com/sustainability/', 'https://www.raspberrypi.com/products/raspberry-pi-3-model-a-plus/',
       'https://nordicsemi.com/Corporate-Social-Responsibility/Policies-and-Statements/Conflict-Minerals', 'https://www.pololu.com/product/2891 and https://www.pololu.com/product/5388',
       'https://www.ikea.com/global/en/our-business/reports/sustainability-reporting']
@@ -108,7 +101,7 @@ r2 = ['Team C Sustainability Report, Table 2', 'https://www.raspberrypi.com/sust
 s3 = head('What we would keep and what we would change', 'One decision to keep and one to change for each part of the assessment.')
 for k, (dim, keep, change) in enumerate([
     ('Environmental', 'Modules that unplug, and parts that can be soldered by hand.',
-     'Use a smaller computer. Making a Pico emits about 0.5 kg of CO2e, against 6.5 kg for our Raspberry Pi.'),
+     'Use a smaller computer. Making a Pico emits less than 1 kg of CO2e, against about 7 kg for our Raspberry Pi.'),
     ('Economic', 'A lab-milled board and a local shop. One box costs €146, close to our €148 estimate.',
      'Ask the lab for its limits first. We designed three carrier boards to build one.'),
     ('Social', 'Sharing our Network Mode protocol with other teams, and public code and designs.',
@@ -120,10 +113,7 @@ for k, (dim, keep, change) in enumerate([
     s3 += text(f'{dim} keep', x + 18, 254, 238, 76, keep, 16, anchor='t')
     s3 += text(f'{dim} change label', x + 18, 340, 238, 22, 'Change', 16, TEAL, True)
     s3 += text(f'{dim} change', x + 18, 364, 238, 96, change, 16, anchor='t')
-n3 = ['About one minute. Take one card at a time.',
-      'Environmental: the design is easy to repair, but it is not cradle to cradle. One carrier board was milled again, one Quick Mode board was never used, and one SD card failed after the drop test. The two CO2 figures come from different studies, so the comparison is approximate.',
-      'Economic: prices are without VAT. The Raspberry Pi and the fuel gauge cost €23 more per box than estimated, and cheaper small parts compensated for it. The next slide shows the bill of materials.',
-      'Social: another team’s device received and relayed our file in a test before the competition. ADD what the project changed for you or for the team, in your own words.']
+n3 = ['To finish, for each part of the assessment, this is one thing we would keep and one we would change.', 'Environmental. We would keep the modular design, because a broken part can be replaced without throwing away the box. We would change the computer. The Raspberry Pi is more powerful than we need, and making a smaller board like the Pico emits much less.', 'Economic. Milling the board at the university and buying in a local shop kept the price at 146 euros, close to our estimate. But we designed three boards to build one. We should have asked the laboratory for its limits first.', 'Social. We shared our network protocol with the other teams, and our code and designs are public. What we would change is to check who makes our parts, because we do not know their working conditions.', '[Add one sentence of your own: what did this project change in how you work or think?]'], ['Why did you use the Raspberry Pi? It let us use Linux and Python, so the software was faster to develop.', 'Are the Pico and Raspberry Pi figures comparable? Only approximately, because they come from different sources.', 'Is the design cradle to cradle? No. It can be repaired and taken apart, but it is not made from recycled material.', 'What waste did you create? One board was milled again, one was never used, and one SD card failed after the drop test.']
 r3 = ['Team C Sustainability Report, Economic and Social sections', 'Team C final bill of materials, 13 December 2026',
       'https://github.com/SantiBarrios2002/mtp-f26-teamc', 'https://github.com/sofiavaleero/MTP-Protocol-NM']
 
@@ -142,7 +132,9 @@ def notepara(t, size=12, bold=False, bullet=False):
     return f'<a:p><a:pPr {b} rtl="0" algn="l">{ch}</a:pPr>{body}</a:p>'
 
 def mknotes(n, r):
-    ps = notepara('Notes', bold=True) + ''.join(notepara(t, bullet=True) for t in n) + notepara('') + notepara('Sources', bold=True) + ''.join(notepara(t, 10, bullet=True) for t in r)
+    say, ask = n
+    ps = (notepara('What to say', bold=True) + ''.join(notepara(t) + notepara('') for t in say)
+          + notepara('If someone asks', bold=True) + ''.join(notepara(t, bullet=True) for t in ask) + notepara('')) + notepara('Sources', bold=True) + ''.join(notepara(t, 10, bullet=True) for t in r)
     i = notes.index('type="body"'); a = notes.index('<a:lstStyle/>', i) + len('<a:lstStyle/>'); b = notes.index('</p:txBody>', i)
     return notes[:a] + ps + notes[b:]
 

@@ -8,33 +8,28 @@ const d = require('docx');
 
 // ---------------------------------------------------------------- inputs
 const IN = {
+  // Whole numbers on purpose (Santiago, 17-Dec): everything here is an assumption or an approximation.
   people: 9, hours: 150,               // ASSUMPTION: 6 ECTS x 25 h, until the team gives real hours
   rate: 20,                            // ASSUMPTION: EUR/h, junior engineer
   kwh: 350,                            // g CO2e/kWh, course slides p. 84
-  laptopW: 40, laptopEmb: 4,           // course slides p. 85 (W, g CO2e/h)
-  boxW: 2.4, boxWmin: 2.0, boxWmax: 2.8, // design estimate, hw/DESIGN_NOTES.md (never measured)
+  laptop: 18,                          // g CO2e/h: 40 W x 350 g/kWh + 4 g/h manufacture, course slides p. 85
+  wallW: 4,                            // W from the socket: 2-3 W design estimate (hw/DESIGN_NOTES.md) + charger losses
   boxHours: 50,                        // ASSUMPTION: hours each box ran, bench + field + competition
-  cellWh: 12.6, usable: 0.9,           // 3.6 V x 3.5 Ah
-  chg: 0.85 * 3.7 / 5,                 // wall adapter x linear charger
-  pi: 6.5, modules: 2.6, cell: 65 / 1000, box365: 0.19 * 2, // kg CO2e: [1], [2], per Wh [3], kg PP x 2 kg/kg
-  airKg: 0.4, airKm: [9400, 8900], air: 0.936, // Las Vegas, Chengdu -> Barcelona; kg CO2e/t-km [4]
-  elm: 22,                             // kg CO2e per year, course slides p. 88
+  pi: 7, modules: 3, cellBox: 1,       // kg CO2e per box: 6.5 [1]; 2.59 [2]; battery 0.8 [3] + container 0.4
+  parcels: 2, parcelG: 400, km: 9000, air: 1, // ASSUMPTION weights; kg CO2e per tonne-km, 0.936 [4]
   spentInclVat: { Pi: 91.30, SD: 22.28, LDO: 16.49, gauge: 33.22, Diotronic: 60.55 + 10.82 + 8.23 + 17.12,
     Ebyte: 28.43 / 1.12, Pololu: 91.33 / 1.10, nRF: 10.99, CP2102: 9.99, IKEA: 6.99 },
   shipping: 8.99 / 1.12 + 26.45 / 1.10,
   bomPurchased: 302.64, bomEst: 148.29, bom: 146.02, bomVat: 166.62,
 };
-const f = (x, n = 1) => x.toFixed(n), th = x => Math.round(x).toLocaleString('en-US');
+const f = (x, n = 0) => x.toFixed(n), th = x => Math.round(x).toLocaleString('en-US');
 const H = IN.people * IN.hours;
-const lapG = IN.laptopEmb + IN.laptopW * IN.kwh / 1000;
-const laptops = H * lapG / 1000;
-const wallW = IN.boxW / IN.chg, boxG = wallW * IN.kwh / 1000;
+const laptops = H * IN.laptop / 1000;
+const boxG = IN.wallW * IN.kwh / 1000;
 const use = 2 * IN.boxHours * boxG / 1000;
-const chargeG = IN.cellWh / IN.chg * IN.kwh / 1000;
-const cell = IN.cell * IN.cellWh;
-const oneBox = IN.pi + IN.modules + cell + IN.box365, boxes = 2 * oneBox;
-const air = IN.airKg / 1000 * (IN.airKm[0] + IN.airKm[1]) * IN.air;
-const total = laptops + boxes + air + use;
+const oneBox = IN.pi + IN.modules + IN.cellBox, boxes = 2 * oneBox;
+const air = IN.parcels * IN.parcelG / 1e6 * IN.km * IN.air;
+const total = laptops + boxes + air + use, about = 10 * Math.round(total / 10);
 const spent = Object.values(IN.spentInclVat).reduce((a, b) => a + b, 0);
 const spares = spent - IN.bomPurchased - IN.shipping;
 const labour = H * IN.rate;
@@ -52,8 +47,7 @@ const cost = [
 const sum = i => cost.reduce((a, r) => a + r[i], 0);
 cost.push(['Connectors, switches, small parts, box, fixings', IN.bomEst - sum(1), IN.bom - sum(2)]);
 const small = cost[cost.length - 1];
-console.log({ H, lapG, laptops, wallW, boxG, use, chargeG, cell, oneBox, boxes, air, total, elms: total / IN.elm,
-  runtime: [IN.boxWmax, IN.boxW, IN.boxWmin].map(w => IN.cellWh * IN.usable / w), spent, spares, labour, small });
+console.log({ H, laptops, boxG, use, oneBox, boxes, air, total, about, spent, spares, labour, small });
 
 // ---------------------------------------------------------------- helpers
 const FONT = 'Calibri', INK = '1F2933', GREEN = '1E5F4B';
@@ -90,28 +84,29 @@ const W = 9638; // A4 minus 2 cm margins
 const kids = [
   new d.Paragraph({ heading: d.HeadingLevel.TITLE, children: [new d.TextRun('Sustainability Report')] }),
   P('MTP F26, Team C. December 2026.'),
-  P('[[DRAFT 16-Dec-26. Yellow text marks what the team still has to complete or confirm. Delete this line at the end.]]'),
-  P(`This chapter covers the work done in the course: planning, design, building two boxes, and the competition. There is no business phase to assess. Our estimate is about **${th(total)} kg CO2e** for the whole project. Nearly half comes from our laptops and most of the rest from making the electronics. Running the two boxes adds less than 1%.`),
+  P('[[DRAFT 17-Dec-26. Yellow text marks what the team still has to complete or confirm. Delete this line at the end.]]'),
+  P(`This chapter covers the work done in the course: planning, design, building two boxes, and the competition. There is no business phase to assess. We estimate about **${about} kg CO2e** for the whole project. Nearly half comes from our laptops and most of the rest from making the electronics. Running the two boxes adds less than 1%.`),
+  P('**All the CO2e figures are rough approximations based on assumptions, so we give them in whole numbers.** Table 5 lists every value we used and where it comes from.'),
 
   H1('Environmental'),
   H2('Impact of the device'),
-  P(`One box takes about ${IN.boxW} W from its battery (${f(IN.boxWmin)}–${f(IN.boxWmax)} W depending on the load). This is a design estimate: we did not measure the finished box. [[Carlos / Michele: confirm, or give the measured current.]] At that power the 3.5 Ah cell lasts about ${f(IN.cellWh * IN.usable / IN.boxW)} hours.`),
-  P(`With the course factor of ${IN.kwh} g CO2e per kWh and typical charger losses, an hour of use causes about ${f(boxG)} g CO2e and a full battery charge about ${f(chargeG, 0)} g. Making one box causes about ${f(oneBox, 0)} kg, as much as about ${th(100 * Math.round(oneBox * 1000 / boxG / 100))} hours of use. The way to a greener box is therefore to use less electronics and keep it in use for longer, more than to save power.`),
+  P('One box takes between 2 and 3 W from its battery. This is a design estimate: we did not measure the finished box. [[Carlos / Michele: confirm, or give the measured current.]] At that power the battery lasts about 5 hours.'),
+  P(`An hour of use causes about ${f(boxG)} g CO2e and a full battery charge about 7 g. Making one box causes about ${oneBox} kg, as much as thousands of hours of use. The way to a greener box is therefore to use less electronics and keep it in use for longer, more than to save power.`),
 
   H2('Impact of the whole project'),
-  CAP('Table 1. Estimated footprint of the project'),
+  CAP('Table 1. Approximate footprint of the project'),
   T([2900, 5238, 1500], [
     ['Source', 'How we calculated it', 'kg CO2e'],
-    ['Our laptops', `${IN.people} people × ${IN.hours} h × ${lapG} g/h, with the course method (${IN.laptopW} W plus the laptop’s own manufacture). [[${IN.hours} h per person is the 6 ECTS workload. Replace with real hours.]]`, f(laptops)],
-    ['Making the two boxes', `Per box: Raspberry Pi ${IN.pi} [1], other modules about ${IN.modules} [2], battery ${f(cell)} [3], container ${f(IN.box365)}`, f(boxes)],
-    ['Air freight of parts', `Two parcels, from China and the USA, taken as ${IN.airKg} kg each, at ${IN.air} kg CO2e per tonne-km [4]`, f(air)],
-    ['Running the boxes', `Two boxes, about ${IN.boxHours} h each. [[Confirm the hours.]]`, f(use)],
+    ['Our laptops', `${IN.people} people × ${IN.hours} h × ${IN.laptop} g/h. [[${IN.hours} h per person is the 6 ECTS workload. Replace with real hours.]]`, f(laptops)],
+    ['Making the two boxes', `2 boxes × ${oneBox} kg: Raspberry Pi ${IN.pi}, other modules ${IN.modules}, battery and container ${IN.cellBox}`, f(boxes)],
+    ['Air freight of parts', `${IN.parcels} parcels (from China and the USA) × ${IN.parcelG} g × ${th(IN.km)} km × ${IN.air} kg per tonne-km`, f(air)],
+    ['Running the boxes', `2 boxes × ${IN.boxHours} h × ${IN.wallW} W from the socket. [[Confirm the hours.]]`, 'under 1'],
     ['Travel to campus and tests', '[[Give a typical trip per person: km, transport and number of days. A car emits about 250 g CO2e per km (course slides).]]', '[[to add]]'],
-    ['Total without travel', '', f(total)],
+    ['Total without travel', '', `about ${about}`],
   ], { right: [2], last: true }),
   GAP(),
-  P(`An elm absorbs about ${IN.elm} kg of CO2 per year, so ${f(total / IN.elm)} elms would need a year to compensate for the project. These figures are estimates, good for comparing sources but not exact. The laptop hours and parcel weights are assumptions. For the other modules we used the highest value published for a small microcontroller board. The total leaves out spare parts, road deliveries, laboratory equipment and the AI assistants we used for programming and design. [[Team: confirm the AI statement.]]`),
-  P(`Two parcels with less than 50 g of parts that ended in the boxes caused about ${f(air, 0)} kg CO2e, about as much as making one of our Raspberry Pi boards. Ordering once, from European stock, would avoid most of this.`),
+  P('An elm absorbs about 22 kg of CO2 per year (course slides), so two or three elms would need a year to compensate for the project. The figures are good for comparing sources, not as exact values. The total leaves out spare parts, road deliveries, laboratory equipment and the AI assistants we used for programming and design. [[Team: confirm the AI statement.]]'),
+  P(`Two parcels with less than 50 g of parts that ended in the boxes caused about ${f(air)} kg CO2e, as much as making one of our Raspberry Pi boards. Ordering once, from European stock, would avoid most of this.`),
 
   H2('Suppliers, hazardous materials and minerals'),
   CAP('Table 2. What our main suppliers publish'),
@@ -149,28 +144,28 @@ const kids = [
     ['Spare parts and test equipment', 'Other items on the invoices, with VAT. [[Check that no invoice is missing.]]', th(spares)],
     ['Shipping', 'Ebyte and Pololu orders', th(IN.shipping)],
     ['Two lab-milled boards', 'Rate set by the course rules', '30'],
-    ['Total', '', th(labour + spent + 30)],
+    ['Total', '', 'about ' + th(1000 * Math.round((labour + spent + 30) / 1000))],
   ], { right: [2], last: true }),
   GAP(),
   P(`Time is about ${f(100 * labour / (labour + spent + 30), 0)}% of the cost. Saving some hours of work would matter more than any cheaper component.`),
 
   H2('Estimated and final cost'),
-  P(`We estimated €${f(IN.bomEst, 2)} per box on 24 October and finished at €${f(IN.bom, 2)}, ${f(100 * (IN.bomEst - IN.bom) / IN.bomEst)}% lower. The total hides larger differences that cancelled out.`),
-  CAP('Table 4. Cost per box without VAT (EUR)'),
+  P(`We estimated €${f(IN.bomEst)} per box on 24 October and finished at €${f(IN.bom)}. The total hides larger differences that cancelled out.`),
+  CAP('Table 4. Cost per box without VAT, in whole euros (rows may not add up exactly)'),
   T([5438, 1400, 1400, 1400], [
     ['Item', 'Estimate', 'Final', 'Change'],
-    ...cost.map(r => [r[0], f(r[1], 2), f(r[2], 2), Math.abs(r[2] - r[1]) < 0.005 ? '0.00' : (r[2] > r[1] ? '+' : '−') + f(Math.abs(r[2] - r[1]), 2)]),
-    ['Total', f(IN.bomEst, 2), f(IN.bom, 2), '−' + f(IN.bomEst - IN.bom, 2)],
+    ...cost.map(r => [r[0], f(r[1]), f(r[2]), Math.abs(r[2] - r[1]) < 0.5 ? '0' : (r[2] > r[1] ? '+' : '−') + f(Math.abs(r[2] - r[1]))]),
+    ['Total', f(IN.bomEst), f(IN.bom), '−' + f(IN.bomEst - IN.bom)],
   ], { right: [1, 2, 3], last: true }),
   GAP(),
-  B(`**The computer and fuel gauge cost €${f(37.73 - 22.75 + 13.73 - 5.69, 2)} more per box.** The estimate used normal shop prices, but that shop had no stock of the Raspberry Pi, and we bought both parts from online resellers at higher prices. Lesson: estimate with the price we can really buy at.`),
-  B(`**Small parts cost €${f(small[1] - small[2], 2)} less per box.** We bought most of them in a local shop in Barcelona and not in the online orders we had planned. This also avoided several shipments.`),
+  B(`**The computer and fuel gauge cost about €${f(37.73 - 22.75 + 13.73 - 5.69)} more per box.** The estimate used normal shop prices, but that shop had no stock of the Raspberry Pi, and we bought both parts from online resellers at higher prices. Lesson: estimate with the price we can really buy at.`),
+  B(`**Small parts cost about €${f(small[1] - small[2])} less per box.** We bought most of them in a local shop in Barcelona and not in the online orders we had planned. This also avoided several shipments.`),
   B('**The radio adapter board is counted with the carrier** as one lab-milled board in the final bill of materials.'),
 
   H2('Decisions that reduced the cost, and what we would change'),
   P('We reduced the cost with one radio and one antenna for all modes, a one-layer board milled at the university, a standard food container and a 3D-printed support made at UPC.'),
   P('We could repeat the project with fewer resources:'),
-  B('**A smaller computer.** Our first design used a Raspberry Pi Pico 2, at an estimated €40–55 per box. Changing to the Raspberry Pi 3 raised that estimate to €70–90, but let us use Linux and Python. A published study gives about 0.5 kg CO2e for making the original Pico [2], against 6.5 kg for our computer. It would also need far less power.'),
+  B('**A smaller computer.** Our first design used a Raspberry Pi Pico 2, at an estimated €40–55 per box. Changing to the Raspberry Pi 3 raised that estimate to €70–90, but let us use Linux and Python. Making the original Pico emits less than 1 kg CO2e according to a study [2], against about 7 kg for our computer [1]. The two figures come from different sources, so the comparison is approximate. It would also need far less power.'),
   B('**Fewer spare parts.** We bought 20 voltage regulators to use two, and four Ebyte radio modules to use two. We also bought two generic radio modules because the first order was late.'),
   B('**Fewer designs.** We designed three carrier boards and built the third. Asking the laboratory for its limits first would have saved one full design.'),
 
@@ -194,11 +189,29 @@ const kids = [
   H2('Social risks'),
   P('The impact could become negative if a damaged lithium cell caused a fire, if a higher radio power disturbed other users, or if the workload fell on a few people. We reduced the first risk with a fuse, protection against a reversed cell and a mechanical support for the drop test. [[Team: was the work shared fairly? Add one sentence.]]'),
 
-  H1('Sources'),
+  H1('Values and sources'),
+  P('“Published” means that we took the value from the source and rounded it. “Assumption” means that we chose it ourselves.'),
+  CAP('Table 5. Values used in the calculations'),
+  T([2700, 3100, 3838], [
+    ['Input', 'Value used', 'Where it comes from'],
+    ['Electricity', `${IN.kwh} g CO2e per kWh`, 'Published: course slides, p. 84'],
+    ['Laptop', `${IN.laptop} g CO2e per hour`, 'Published: course slides, p. 85 (40 W of electricity, plus 4 g per hour for making the laptop)'],
+    ['Hours of work', `${IN.people} people × ${IN.hours} h`, 'Assumption: 6 ECTS × 25 h'],
+    ['Making a Raspberry Pi', `${IN.pi} kg CO2e`, 'Published by the maker for one of its boards, not for our exact model [1]'],
+    ['Making the other modules', `${IN.modules} kg CO2e per box`, 'Assumption: the highest value in a study of small boards [2]'],
+    ['Making the battery', 'under 1 kg CO2e', 'Published range per kWh [3], for a battery of about 13 Wh'],
+    ['Making the container', 'under 1 kg CO2e', 'Assumption: 200 g of polypropylene at 2 kg CO2e per kg'],
+    ['Air freight', `${IN.air} kg CO2e per tonne-km`, 'Published [4]. Parcel weight and distance are assumptions'],
+    ['Power of one box', `2–3 W from the battery, ${IN.wallW} W from the socket`, 'Our design estimate. Charger losses are an assumption'],
+    ['Hours of use', `${IN.boxHours} h per box`, 'Assumption'],
+    ['Cost of our time', `€${IN.rate} per hour`, 'Assumption'],
+    ['Cost of parts', 'Tables 3 and 4', 'Final bill of materials and invoices. The estimate is our parts list of 24 October'],
+  ]),
+  H2('Sources'),
   ...[
     'Raspberry Pi, Carbon Removal Credit: 6.5 kg of CO2 to offset the manufacture, shipping and disposal of one board. raspberrypi.com/products/carbon-removal-credit',
     'X. Chen et al., “From Component to System: Rethinking Edge Computing Design Through a Carbon-Aware Lens”, ACM SIGENERGY Energy Informatics Review 5(2), 2025: 0.52 to 2.59 kg CO2e per board, up to the factory gate. doi.org/10.1145/3757892.3757910',
-    'C. Xu et al., “Future greenhouse gas emissions of automotive lithium-ion battery cell production”, Resources, Conservation and Recycling, 2022: 41 to 89 kg CO2e per kWh. We used 65. doi.org/10.1016/j.resconrec.2022.106606',
+    'C. Xu et al., “Future greenhouse gas emissions of automotive lithium-ion battery cell production”, Resources, Conservation and Recycling, 2022: 41 to 89 kg CO2e per kWh. We used the middle of the range. doi.org/10.1016/j.resconrec.2022.106606',
     'GLEC Framework v3.2, long-haul air freight in passenger aircraft, as listed by greencalculus.com.',
     'Raspberry Pi, Sustainability pages and news. raspberrypi.com/sustainability',
     'Raspberry Pi 3 Model A+ product page. raspberrypi.com/products/raspberry-pi-3-model-a-plus',
