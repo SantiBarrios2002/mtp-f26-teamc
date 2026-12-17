@@ -84,28 +84,27 @@ const W = 9638; // A4 minus 2 cm margins
 const kids = [
   new d.Paragraph({ heading: d.HeadingLevel.TITLE, children: [new d.TextRun('Sustainability Report')] }),
   P('MTP F26, Team C. December 2026.'),
-  P('[[DRAFT 17-Dec-26. Yellow text marks what the team still has to complete or confirm. Delete this line at the end.]]'),
   P(`This chapter covers the work done in the course: planning, design, building two boxes, and the competition. There is no business phase to assess. We estimate about **${about} kg CO2e** for the whole project. Nearly half comes from our laptops and most of the rest from making the electronics. Running the two boxes adds less than 1%.`),
   P('**All the CO2e figures are rough approximations based on assumptions, so we give them in whole numbers.** Table 5 lists every value we used and where it comes from.'),
 
   H1('Environmental'),
   H2('Impact of the device'),
-  P('One box takes between 2 and 3 W from its battery. This is a design estimate: we did not measure the finished box. [[Carlos / Michele: confirm, or give the measured current.]] At that power the battery lasts about 5 hours.'),
+  P('One box takes between 2 and 3 W from its battery. This is an estimate from the design, because we did not measure the finished box. At that power the battery lasts about 5 hours.'),
   P(`An hour of use causes about ${f(boxG)} g CO2e and a full battery charge about 7 g. Making one box causes about ${oneBox} kg, as much as thousands of hours of use. The way to a greener box is therefore to use less electronics and keep it in use for longer, more than to save power.`),
 
   H2('Impact of the whole project'),
   CAP('Table 1. Approximate footprint of the project'),
   T([2900, 5238, 1500], [
     ['Source', 'How we calculated it', 'kg CO2e'],
-    ['Our laptops', `${IN.people} people × ${IN.hours} h × ${IN.laptop} g/h. [[${IN.hours} h per person is the 6 ECTS workload. Replace with real hours.]]`, f(laptops)],
+    ['Our laptops', `${IN.people} people × ${IN.hours} h × ${IN.laptop} g/h. The hours are the official workload for 6 ECTS`, f(laptops)],
     ['Making the two boxes', `2 boxes × ${oneBox} kg: Raspberry Pi ${IN.pi}, other modules ${IN.modules}, battery and container ${IN.cellBox}`, f(boxes)],
     ['Air freight of parts', `${IN.parcels} parcels (from China and the USA) × ${IN.parcelG} g × ${th(IN.km)} km × ${IN.air} kg per tonne-km`, f(air)],
-    ['Running the boxes', `2 boxes × ${IN.boxHours} h × ${IN.wallW} W from the socket. [[Confirm the hours.]]`, 'under 1'],
-    ['Travel to campus and tests', '[[Give a typical trip per person: km, transport and number of days. A car emits about 250 g CO2e per km (course slides).]]', '[[to add]]'],
+    ['Running the boxes', `2 boxes × ${IN.boxHours} h × ${IN.wallW} W from the socket`, 'under 1'],
+    ['Travel to campus and tests', 'We did not record our trips. For scale, every 100 km by car would add about 25 kg (250 g per km, course slides)', 'not included'],
     ['Total without travel', '', `about ${about}`],
   ], { right: [2], last: true }),
   GAP(),
-  P('An elm absorbs about 22 kg of CO2 per year (course slides), so two or three elms would need a year to compensate for the project. The figures are good for comparing sources, not as exact values. The total leaves out spare parts, road deliveries, laboratory equipment and the AI assistants we used for programming and design. [[Team: confirm the AI statement.]]'),
+  P('An elm absorbs about 22 kg of CO2 per year (course slides), so two or three elms would need a year to compensate for the project. The figures are good for comparing sources, not as exact values. The total leaves out travel, spare parts, road deliveries and laboratory equipment. It also leaves out the AI assistants that we used for coding and tools (Claude and Codex), because we had no way to measure their energy use.'),
   P(`Two parcels with less than 50 g of parts that ended in the boxes caused about ${f(air)} kg CO2e, as much as making one of our Raspberry Pi boards. Ordering once, from European stock, would avoid most of this.`),
 
   H2('Suppliers, hazardous materials and minerals'),
@@ -120,7 +119,7 @@ const kids = [
     ['Diotronic (small parts)', 'No report found', 'No declaration requested', 'Generic parts, maker unknown'],
   ]),
   GAP(),
-  P('**Dangerous chemicals.** The computer and the power boards are declared RoHS compliant, which limits lead, mercury, cadmium, hexavalent chromium and two groups of brominated flame retardants. We have no such declaration for the generic parts. The solder we used was [[lead-free / leaded: Carlos to confirm]]. The lithium-ion cell is hazardous waste if it is damaged or thrown in a normal bin.'),
+  P('**Dangerous chemicals.** The computer and the power boards are declared RoHS compliant, which limits lead, mercury, cadmium, hexavalent chromium and two groups of brominated flame retardants. We have no such declaration for the generic parts. We also did not check whether the solder was lead-free, which we should have done before using it. The lithium-ion cell is hazardous waste if it is damaged or thrown in a normal bin.'),
   P('**Conflict minerals and working conditions.** We cannot assure that the raw materials are conflict-free, or that every factory is low-risk under the RBA questionnaire (formerly EICC SAQ). Only Nordic gives clear commitments, and even there conflict-free supply is stated as a goal. With small quantities from online and local shops, we could not trace the rest. In a commercial project we would choose suppliers that provide a minerals report and a RoHS declaration before comparing prices.'),
 
   H2('Recycling, repair and waste'),
@@ -128,7 +127,8 @@ const kids = [
   B('**Repair and upgrade.** The carrier board has through-hole parts on one copper layer, so it can be repaired with a basic soldering iron. The software is updated through the SD card. Raspberry Pi will make this board until at least January 2030 [6].'),
   B('**Weak point.** Nordic marks the nRF24 radio family as not recommended for new designs [10]. Because the radio sits on its own small adapter board, it could be replaced without a new carrier.'),
   B('**Cradle to cradle.** The design does not meet it. It was made to be repaired and taken apart, but not from recycled material, and the boards and cells cannot return to their makers through us.'),
-  B('**Waste.** One carrier board had mistakes and was milled again, a board made for Quick Mode was not used, the 3D-printed support needed several versions, and one microSD card failed after the drop test. We did not set up a waste plan at the start. [[What happened to these parts? Suggested: boards, card and cells to an electronic-waste and battery collection point, and unused parts to the laboratory.]]'),
+  B('**Waste.** One carrier board had mistakes and was milled again, a board made for Quick Mode was not used, the 3D-printed support needed several versions, and one microSD card failed after the drop test. We did not set up a waste plan at the start.'),
+  B('**After the competition.** One box stays with the professors. We will reuse the Raspberry Pi of the other box, and its components can be desoldered for other projects. The failed microSD card cannot be used again and has to go to an electronic-waste collection point.'),
 
   H2('Environmental risks'),
   P('The impact would have been higher if the drop test had destroyed a computer or a cell, as each replacement adds its manufacture and a new delivery. It would also grow if a late part forced another express order, or if the old boxes ended in general waste.'),
@@ -139,9 +139,9 @@ const kids = [
   CAP('Table 3. Cost of the whole project'),
   T([2900, 5238, 1500], [
     ['Item', 'Basis', 'EUR'],
-    ['Our time', `${th(H)} h × €${IN.rate}/h. [[Both values are assumptions: use real hours and agree on a rate.]]`, th(labour)],
+    ['Our time', `${th(H)} h × €${IN.rate}/h, what a customer might pay for a junior engineer. Both values are assumptions`, th(labour)],
     ['Parts in the two boxes', 'Purchased items in the final bill of materials, with VAT', th(IN.bomPurchased)],
-    ['Spare parts and test equipment', 'Other items on the invoices, with VAT. [[Check that no invoice is missing.]]', th(spares)],
+    ['Spare parts and test equipment', 'Other items on the invoices, with VAT', th(spares)],
     ['Shipping', 'Ebyte and Pololu orders', th(IN.shipping)],
     ['Two lab-milled boards', 'Rate set by the course rules', '30'],
     ['Total', '', 'about ' + th(1000 * Math.round((labour + spent + 30) / 1000))],
@@ -174,10 +174,8 @@ const kids = [
 
   H1('Social'),
   H2('Influence on the team'),
-  P('The project asked each of us to work with people from other specialities, to defend technical choices and to depend on other people’s deadlines. [[Each member: one or two honest sentences on what changed in how you work or think, for example about teamwork, responsibility, buying parts, or the impact of electronics.]]'),
-  T([2200, 7438], [['Member', 'What I take from the project'],
-    ...['Adrián', 'Bikash', 'Carlos', 'Guillem', 'Ibrahim', 'Marcos', 'Michele', 'Santiago', 'Sofia'].map(n => [n, '[[to write]]'])]),
-  GAP(),
+  P('The project asked each of us to work with people from other specialities, to defend technical choices and to depend on other people’s deadlines.'),
+  P('Our main lesson is that management tools, such as the project plan and the action item list, are a great help, but competence and skills matter more.'),
   P('On professional standards, this report marks its estimates as estimates and states where we could not trace a supplier.'),
 
   H2('Impact on other people'),
@@ -187,7 +185,7 @@ const kids = [
   B('**People in the supply chain.** Mining and assembling electronics affects workers we never meet. As explained above, we could not check their conditions for most of our parts.'),
 
   H2('Social risks'),
-  P('The impact could become negative if a damaged lithium cell caused a fire, if a higher radio power disturbed other users, or if the workload fell on a few people. We reduced the first risk with a fuse, protection against a reversed cell and a mechanical support for the drop test. [[Team: was the work shared fairly? Add one sentence.]]'),
+  P('The impact could become negative if a damaged lithium cell caused a fire, if a higher radio power disturbed other users, or if the workload fell on a few people. We reduced the first risk with a fuse, protection against a reversed cell and a mechanical support for the drop test.'),
 
   H1('Values and sources'),
   P('“Published” means that we took the value from the source and rounded it. “Assumption” means that we chose it ourselves.'),
@@ -236,5 +234,5 @@ const doc = new d.Document({
       new d.TextRun({ text: 'MTP F26 Team C   ', size: 18 }), new d.TextRun({ children: [d.PageNumber.CURRENT], size: 18 })] })] }) },
     children: kids }],
 });
-const out = path.join(__dirname, 'TeamC_Sustainability_Report_DRAFT.docx');
+const out = path.join(__dirname, 'TeamC_Sustainability_Report.docx');
 d.Packer.toBuffer(doc).then(b => { fs.writeFileSync(out, b); console.log(out); });

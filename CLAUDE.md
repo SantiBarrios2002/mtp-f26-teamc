@@ -60,7 +60,7 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   stick; `results/results.csv` + per-run logs), Pi helpers `stage.sh` (one file at the stick root, old → `_old/`)
   and `setrate.py` (panel runs). See `test_files/README.md`.
 - **`reports/sustainability/` (16-Dec): the Sustainability Report** (rules Annex I, pp. 16–18) = `build_report.js` (all inputs
-  in `IN`, `[[...]]` = yellow gap; needs npm `docx`) → `TeamC_Sustainability_Report_DRAFT.docx`, to paste into Sofia's Google Doc.
+  in `IN`, `[[...]]` = yellow gap, none left; needs npm `docx`) → `TeamC_Sustainability_Report.docx`, to paste into Sofia's Google Doc.
   `build_slides.py <team deck.pptx> <out>` → `TeamC_Sustainability_Slides.pptx` = 3 slides in the team deck's style (its slide 25).
 - **`hw/panel_wiring/` (3-Dec): panel harness page** (board picture, wire list, per-lead drawings, tests) = artifact
   https://claude.ai/artifact/D1qTMQKw99B1Lm61gsWF4p (private).
@@ -508,7 +508,9 @@ what's pending.
 - 17-Dec (Santiago): **no decimals in the estimates** (all assumptions) → inputs are whole numbers now: about 50 kg CO2e (laptops 24,
   two boxes 22, air freight 7, running < 1; replaces the 52 kg above); report Table 5 = every input, published or assumption;
   slide notes = a script to read (~3 min) + likely questions.
-- **Open:** real hours, travel, solder type, waste, personal lines (social part).
+- 17-Dec, report finished with Santiago's answers: keep 150 h (ECTS) and ~50 h per box; travel not calculated; AI = Claude and Codex
+  for coding and tools; box power never measured; solder type unknown (the report says so); one box stays with the professors, the Pi
+  of the other is reused; lesson = management tools help, competence and skills matter more. Report and slides have no gaps left.
 
 ### 2026-12-12 — dead box after the drop test: SD card broken
 - Santiago: the day after the competition one box (he thinks C2) shows only the Pi's red LED; plugged into the PC.
