@@ -61,6 +61,7 @@ Classes and tutor meetings are on **Fridays**. Week 2 = Fri 2-Oct-26.
   and `setrate.py` (panel runs). See `test_files/README.md`.
 - **`reports/sustainability/` (16-Dec): the Sustainability Report** (rules Annex I, pp. 16–18) = `build_report.js` (all inputs
   in `IN`, `[[...]]` = yellow gap; needs npm `docx`) → `TeamC_Sustainability_Report_DRAFT.docx`, to paste into Sofia's Google Doc.
+  `build_slides.py <team deck.pptx> <out>` → `TeamC_Sustainability_Slides.pptx` = 3 slides in the team deck's style (its slide 25).
 - **`hw/panel_wiring/` (3-Dec): panel harness page** (board picture, wire list, per-lead drawings, tests) = artifact
   https://claude.ai/artifact/D1qTMQKw99B1Lm61gsWF4p (private).
 - `docs/` — course material: competition rules PDF, Session #1 and PM slides, AN5142
@@ -502,6 +503,8 @@ what's pending.
   had only the Annex I questions. Draft: ~52 kg CO2e (laptops 24.3, two boxes 20.6, air freight 6.9, running 0.1; travel not
   in), €146.02/box final vs €148.29 estimate, €396 spent incl. VAT + shipping.
 - Assumptions to replace: 150 h/person, 9 people, €20/h, 50 h per box, 0.4 kg per air parcel; box power 2.4 W never measured.
+- 17-Dec: 3 slides for the team deck (footprint, suppliers, keep/change), with speaker notes; separate file because Guillem edits
+  the deck on Drive. New hours → change both scripts.
 - **Open:** real hours, travel, solder type, waste, personal lines (social part).
 
 ### 2026-12-12 — dead box after the drop test: SD card broken
