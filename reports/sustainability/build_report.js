@@ -104,7 +104,7 @@ const kids = [
     ['Total without travel', '', `about ${about}`],
   ], { right: [2], last: true }),
   GAP(),
-  P('An elm absorbs about 22 kg of CO2 per year (course slides), so two or three elms would need a year to compensate for the project. The figures are good for comparing sources, not as exact values. The total leaves out travel, spare parts, road deliveries and laboratory equipment. It also leaves out the AI assistants that we used for coding and tools (Claude and Codex), because we had no way to measure their energy use.'),
+  P('An elm absorbs about 22 kg of CO2 per year (course slides), so two or three elms would need a year to compensate for the project. The figures are good for comparing sources, not as exact values. The total leaves out travel, spare parts, road deliveries and the university facilities: classrooms, the electronics laboratory, its milling machine and the 3D printer. We used them for a small share of their life and had no data on their energy use. It also leaves out the AI assistants that we used for coding and tools (Claude and Codex), because we had no way to measure their energy use.'),
   P(`Two parcels with less than 50 g of parts that ended in the boxes caused about ${f(air)} kg CO2e, as much as making one of our Raspberry Pi boards. Ordering once, from European stock, would avoid most of this.`),
 
   H2('Suppliers, hazardous materials and minerals'),
@@ -126,7 +126,7 @@ const kids = [
   B('**Reuse.** The computer, radio, 5 V converter, ideal diode, fuel gauge and charger are separate modules. The computer, the radio adapter, the battery and the panel leads come out without desoldering. The container is a normal food box.'),
   B('**Repair and upgrade.** The carrier board has through-hole parts on one copper layer, so it can be repaired with a basic soldering iron. The software is updated through the SD card. Raspberry Pi will make this board until at least January 2030 [6].'),
   B('**Weak point.** Nordic marks the nRF24 radio family as not recommended for new designs [10]. Because the radio sits on its own small adapter board, it could be replaced without a new carrier.'),
-  B('**Cradle to cradle.** The design does not meet it. It was made to be repaired and taken apart, but not from recycled material, and the boards and cells cannot return to their makers through us.'),
+  B('**Cradle to cradle.** The design does not meet it. It was made to be repaired and taken apart, but not from recycled material, and the boards and cells cannot return to their makers through us. It could be built again with reused parts: the computer, radio and power modules plug in, so only a new carrier board and new small parts would be needed.'),
   B('**Waste.** One carrier board had mistakes and was milled again, a board made for Quick Mode was not used, the 3D-printed support needed several versions, and one microSD card failed after the drop test. We did not set up a waste plan at the start.'),
   B('**After the competition.** One box stays with the professors. We will reuse the Raspberry Pi of the other box, and its components can be desoldered for other projects. The failed microSD card cannot be used again and has to go to an electronic-waste collection point.'),
 
