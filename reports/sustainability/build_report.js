@@ -126,12 +126,13 @@ const kids = [
   B('**Reuse.** The computer, radio, 5 V converter, ideal diode, fuel gauge and charger are separate modules. The computer, the radio adapter, the battery and the panel leads come out without desoldering. The container is a normal food box.'),
   B('**Repair and upgrade.** The carrier board has through-hole parts on one copper layer, so it can be repaired with a basic soldering iron. The software is updated through the SD card. Raspberry Pi will make this board until at least January 2030 [6].'),
   B('**Weak point.** Nordic marks the nRF24 radio family as not recommended for new designs [10]. Because the radio sits on its own small adapter board, it could be replaced without a new carrier.'),
+  B('**Fragile antenna mounting.** We stuck the flex antennas to the inside wall of the box with their adhesive, and one broke when it was peeled off too quickly. A clip or a small holder would let the antenna come out for a repair without damage.'),
   B('**Cradle to cradle.** The design does not meet it. It was made to be repaired and taken apart, but not from recycled material, and the boards and cells cannot return to their makers through us. It could be built again with reused parts: the computer, radio and power modules plug in, so only a new carrier board and new small parts would be needed.'),
-  B('**Waste.** One carrier board had mistakes and was milled again, a board made for Quick Mode was not used, the 3D-printed support needed several versions, and one microSD card failed after the drop test. We did not set up a waste plan at the start.'),
+  B('**Waste.** One carrier board had mistakes and was milled again, a board made for Quick Mode was not used, the 3D-printed support needed several versions, one microSD card failed after the drop test, and one flex antenna broke when it was peeled off the box wall too quickly. We did not set up a waste plan at the start.'),
   B('**After the competition.** One box stays with the professors. We will reuse the Raspberry Pi of the other box, and its components can be desoldered for other projects. The failed microSD card cannot be used again and has to go to an electronic-waste collection point.'),
 
   H2('Environmental risks'),
-  P('The impact would have been higher if the drop test had destroyed a computer or a cell, as each replacement adds its manufacture and a new delivery. It would also grow if a late part forced another express order, or if the old boxes ended in general waste.'),
+  P('Fragile parts such as the flex antennas and the microSD card were the ones that failed. The impact would have been higher if the drop test had destroyed a computer or a cell, as each replacement adds its manufacture and a new delivery. It would also grow if a late part forced another express order, or if the old boxes ended in general waste.'),
 
   H1('Economic'),
   H2('Cost of the project'),
